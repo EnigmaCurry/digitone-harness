@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Digitone harness proof of concept. Standard library only.
+"""Digitone harness. Standard library only.
 
-  digitone.py info                 show how Linux sees the Digitone
-  digitone.py note [--note 60]     play one note on a track
-  digitone.py demo                 arpeggio with a filter sweep (CC automation)
-  digitone.py monitor              print MIDI coming from the Digitone
-                                   (turn a knob to learn its CC number)
-  digitone.py record out.wav       record the Digitone's USB audio, then
-                                   print level stats (needs USB AUDIO/MIDI mode)
+  digitone.py info                   show how Linux sees the Digitone
+  digitone.py params                 list parameter names and CC numbers
+  digitone.py play SONG.toml         play a song file (see README.md)
+  digitone.py note [--note C4]       play one note on a track
+  digitone.py set NAME VALUE         set one sound parameter (0-127)
+  digitone.py probe NAME             record a note at two values of a
+                                     parameter and compare the sound
+  digitone.py record OUT.wav         record the Digitone's USB audio
+  digitone.py monitor                print MIDI coming from the Digitone
 
-Add --record out.wav to `note` or `demo` to capture what was played.
+`play` and `note` take --record OUT.wav to capture what was played.
+Recording needs the Digitone in USB AUDIO/MIDI mode.
 """
 import argparse
 import array
@@ -20,13 +23,12 @@ import select
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import wave
 
-# Digitone (original) CC numbers. Taken from memory of the manual's MIDI
-# appendix: confirm with `monitor` before relying on them.
-CC_FILTER_FREQ = 23
-CC_FILTER_RESO = 24
+import params
+import song
 
 
 def find_card():
@@ -91,10 +93,11 @@ class Recorder:
             sys.exit("pw-record failed: " + self.proc.stderr.read().decode())
 
     def stop(self, tail=1.5):
-        time.sleep(tail)  # catch the release and effects tail
+        """Keep recording for `tail` seconds (release and effects), then stop."""
+        time.sleep(tail)
         self.proc.terminate()
         self.proc.wait()
-        analyze(self.path)
+        return analyze(self.path)
 
 
 def pipewire_source():
@@ -106,18 +109,32 @@ def pipewire_source():
 
 
 def analyze(path):
+    """Return level and brightness stats for a 16-bit WAV file.
+
+    Brightness is the zero-crossing rate of the left channel in crossings per
+    second: a rough stand-in for spectral content that needs no FFT.
+    """
     with wave.open(path, "rb") as w:
         if w.getsampwidth() != 2:
             sys.exit(f"{path}: expected 16-bit audio")
-        rate, frames = w.getframerate(), w.getnframes()
+        rate, frames, chans = w.getframerate(), w.getnframes(), w.getnchannels()
         samples = array.array("h", w.readframes(frames))
     if not samples:
-        print(f"{path}: empty recording")
-        return
-    peak = max(abs(s) for s in samples) / 32768
-    rms = math.sqrt(sum(s * s for s in samples) / len(samples)) / 32768
-    db = lambda x: f"{20 * math.log10(x):.1f} dBFS" if x > 0 else "silent"
-    print(f"{path}: {frames / rate:.2f}s, peak {db(peak)}, rms {db(rms)}")
+        return {"seconds": 0.0, "peak_db": -math.inf, "rms_db": -math.inf, "zero_cross": 0.0}
+    db = lambda x: 20 * math.log10(x) if x > 0 else -math.inf
+    left = samples[::chans]
+    crossings = sum(1 for a, b in zip(left, left[1:]) if (a < 0) != (b < 0))
+    return {
+        "seconds": frames / rate,
+        "peak_db": db(max(abs(s) for s in samples) / 32768),
+        "rms_db": db(math.sqrt(sum(s * s for s in samples) / len(samples)) / 32768),
+        "zero_cross": crossings / (frames / rate),
+    }
+
+
+def show(label, s):
+    print(f"{label}: {s['seconds']:.2f}s, peak {s['peak_db']:.1f} dBFS, "
+          f"rms {s['rms_db']:.1f} dBFS, {s['zero_cross']:.0f} zero crossings/s")
 
 
 def cmd_info(args):
@@ -132,36 +149,68 @@ def cmd_info(args):
         print("Digitone: SETTINGS > SYSTEM > USB CONFIG > USB AUDIO/MIDI")
 
 
+def cmd_params(args):
+    for title, table in (("Track parameters (track channel)", params.TRACK),
+                         ("FX parameters (FX channel)", params.FX)):
+        print(title)
+        for name, num in table.items():
+            print(f"  {name:20s} CC {num}")
+
+
+def cmd_play(args):
+    try:
+        setup, events, duration = song.build(song.load(args.song))
+    except (song.SongError, OSError) as e:
+        sys.exit(f"{args.song}: {e}")
+    if args.dry_run:
+        print(song.describe(setup, events, duration))
+        return
+    midi = Midi()
+    rec = Recorder(args.record, midi.card) if args.record else None
+    try:
+        song.play(midi, setup, events, duration)
+    except KeyboardInterrupt:
+        print("stopped")
+    if rec:
+        show(args.record, rec.stop(args.tail))
+
+
 def cmd_note(args):
     midi = Midi()
+    note = song.parse_pitch(args.note)
     rec = Recorder(args.record, midi.card) if args.record else None
-    midi.note_on(args.channel, args.note, args.velocity)
+    midi.note_on(args.channel, note, args.velocity)
     time.sleep(args.length)
-    midi.note_off(args.channel, args.note)
+    midi.note_off(args.channel, note)
     if rec:
-        rec.stop()
+        show(args.record, rec.stop())
 
 
-def cmd_demo(args):
+def track_cc(name):
+    if name not in params.TRACK:
+        sys.exit(f"unknown parameter {name!r} (run `digitone.py params` for the list)")
+    return params.TRACK[name]
+
+
+def cmd_set(args):
+    Midi().cc(args.channel, track_cc(args.name), args.value)
+
+
+def cmd_probe(args):
+    """Play the same note at two values of one parameter and compare."""
+    num = track_cc(args.name)
     midi = Midi()
-    rec = Recorder(args.record, midi.card) if args.record else None
-    ch = args.channel
-    notes = [48, 55, 60, 63, 67, 72, 67, 63]  # C minor arpeggio
-    step = 60 / args.bpm / 2  # eighth notes
-    total = len(notes) * 2
-    try:
-        for i in range(total):
-            # Filter closes over the first bar and opens over the second.
-            midi.cc(ch, CC_FILTER_FREQ, 127 - 97 * math.sin(math.pi * i / (total - 1)))
-            note = notes[i % len(notes)]
-            midi.note_on(ch, note, 110 if i % 4 == 0 else 85)
-            time.sleep(step * 0.8)
-            midi.note_off(ch, note)
-            time.sleep(step * 0.2)
-    finally:
-        midi.cc(ch, CC_FILTER_FREQ, 127)  # leave the filter open
-    if rec:
-        rec.stop()
+    note = song.parse_pitch(args.note)
+    with tempfile.TemporaryDirectory() as tmp:
+        for val in (args.lo, args.hi):
+            midi.cc(args.channel, num, val)
+            time.sleep(0.1)
+            rec = Recorder(os.path.join(tmp, "probe.wav"), midi.card)
+            midi.note_on(args.channel, note, 100)
+            time.sleep(1.0)
+            midi.note_off(args.channel, note)
+            show(f"{args.name}={val}", rec.stop())
+    print(f"{args.name} is left at {args.hi} on the Digitone.")
 
 
 def cmd_monitor(args):
@@ -195,28 +244,45 @@ def cmd_record(args):
         sys.exit("Digitone not found.")
     rec = Recorder(args.path, card)
     print(f"Recording {args.seconds}s...")
-    rec.stop(tail=args.seconds)
+    show(args.path, rec.stop(tail=args.seconds))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
+    channel = dict(type=int, default=1, help="MIDI channel = track number (default 1)")
 
     sub.add_parser("info").set_defaults(fn=cmd_info)
+    sub.add_parser("params").set_defaults(fn=cmd_params)
+
+    s = sub.add_parser("play")
+    s.add_argument("song")
+    s.add_argument("--record", metavar="WAV")
+    s.add_argument("--tail", type=float, default=2.0, help="seconds to keep recording after the song ends")
+    s.add_argument("--dry-run", action="store_true", help="print the MIDI events instead of sending them")
+    s.set_defaults(fn=cmd_play)
 
     s = sub.add_parser("note")
-    s.add_argument("--channel", type=int, default=1, help="MIDI channel = track (default 1)")
-    s.add_argument("--note", type=int, default=60)
+    s.add_argument("--channel", **channel)
+    s.add_argument("--note", default="C4", help="note name or MIDI number (C4 = 60)")
     s.add_argument("--velocity", type=int, default=100)
     s.add_argument("--length", type=float, default=1.0, help="seconds")
     s.add_argument("--record", metavar="WAV")
     s.set_defaults(fn=cmd_note)
 
-    s = sub.add_parser("demo")
-    s.add_argument("--channel", type=int, default=1)
-    s.add_argument("--bpm", type=float, default=120)
-    s.add_argument("--record", metavar="WAV")
-    s.set_defaults(fn=cmd_demo)
+    s = sub.add_parser("set")
+    s.add_argument("name")
+    s.add_argument("value", type=int)
+    s.add_argument("--channel", **channel)
+    s.set_defaults(fn=cmd_set)
+
+    s = sub.add_parser("probe")
+    s.add_argument("name")
+    s.add_argument("--lo", type=int, default=0)
+    s.add_argument("--hi", type=int, default=127)
+    s.add_argument("--note", default="C3")
+    s.add_argument("--channel", **channel)
+    s.set_defaults(fn=cmd_probe)
 
     sub.add_parser("monitor").set_defaults(fn=cmd_monitor)
 
@@ -227,7 +293,10 @@ def main():
 
     args = p.parse_args()
     sys.stdout.reconfigure(line_buffering=True)
-    args.fn(args)
+    try:
+        args.fn(args)
+    except song.SongError as e:
+        sys.exit(str(e))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,37 @@
+# Two bars in C minor across all four tracks, played twice.
+# Uses whatever sounds are loaded: it sets no sound parameters, and the only
+# automation is the filter on track 1.
+
+bpm = 110
+steps = 32          # two bars of 16th notes
+loops = 2
+
+[track.1]           # arpeggio
+notes = [
+  [0,  "C3",  2, 110], [2,  "G3",  2], [4,  "C4",  2], [6,  "Eb4", 2],
+  [8,  "G4",  2, 110], [10, "Eb4", 2], [12, "C4",  2], [14, "G3",  2],
+  [16, "Ab2", 2, 110], [18, "Eb3", 2], [20, "Ab3", 2], [22, "C4",  2],
+  [24, "Bb2", 2, 110], [26, "F3",  2], [28, "Bb3", 2], [30, "D4",  2],
+]
+
+[track.1.automation]
+filter_freq = [[0, 50], [16, 127], [31, 50]]
+
+[track.2]           # bass
+notes = [
+  [0,  "C2",  6, 115], [8,  "C2",  3], [12, "G1", 4],
+  [16, "Ab1", 6, 115], [24, "Bb1", 6, 110],
+]
+
+[track.3]           # chords
+notes = [
+  [0,  ["C4", "Eb4", "G4"],  14, 80],
+  [16, ["C4", "Eb4", "Ab4"], 7,  80],
+  [24, ["D4", "F4", "Bb4"],  7,  80],
+]
+
+[track.4]           # off-beat stabs
+notes = [
+  [2, "C5", 1, 90], [6, "C5", 1, 70], [10, "C5", 1, 90], [14, "C5", 1, 70],
+  [18, "C5", 1, 90], [22, "C5", 1, 70], [26, "D5", 1, 90], [30, "D5", 1, 70],
+]

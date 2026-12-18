@@ -1,0 +1,84 @@
+"""Tests for song building. No hardware needed: python3 -m unittest"""
+import unittest
+
+import params
+import song
+
+
+class PitchTest(unittest.TestCase):
+    def test_names(self):
+        self.assertEqual(song.parse_pitch("C4"), 60)
+        self.assertEqual(song.parse_pitch("A4"), 69)
+        self.assertEqual(song.parse_pitch("F#3"), 54)
+        self.assertEqual(song.parse_pitch("Bb2"), 46)
+        self.assertEqual(song.parse_pitch("C-1"), 0)
+        self.assertEqual(song.parse_pitch(72), 72)
+
+    def test_bad(self):
+        for bad in ("H2", "C", "C99", 128, -1):
+            with self.assertRaises(song.SongError):
+                song.parse_pitch(bad)
+
+
+class BuildTest(unittest.TestCase):
+    def test_note_timing(self):
+        # 120 bpm, 16th notes: one step is 0.125 s.
+        setup, events, duration = song.build(
+            {"bpm": 120, "steps": 16, "track": {"2": {"notes": [[4, "C4", 2, 90]]}}}
+        )
+        self.assertEqual(setup, [])
+        self.assertEqual(duration, 2.0)
+        self.assertEqual(events, [
+            (0.5, song.ON, bytes([0x91, 60, 90])),
+            (0.75, song.OFF, bytes([0x81, 60, 0])),
+        ])
+
+    def test_chord_and_loops(self):
+        _, events, duration = song.build(
+            {"steps": 4, "loops": 3, "track": {"1": {"notes": [[0, ["C4", "E4"], 1]]}}}
+        )
+        self.assertEqual(sum(1 for e in events if e[1] == song.ON), 6)
+        self.assertEqual(duration, 3 * 4 * 0.125)
+
+    def test_retrigger_releases_before_it_restarts(self):
+        _, events, _ = song.build(
+            {"steps": 4, "track": {"1": {"notes": [[0, "C4", 1], [1, "C4", 1]]}}}
+        )
+        self.assertEqual([e[1] for e in events], [song.ON, song.OFF, song.ON, song.OFF])
+
+    def test_sound_and_fx_go_in_setup(self):
+        setup, events, _ = song.build({
+            "fx": {"channel": 12, "reverb_mix": 70},
+            "track": {"3": {"sound": {"filter_freq": 64}}},
+        })
+        self.assertEqual(events, [])
+        self.assertEqual(setup, [
+            bytes([0xBB, params.FX["reverb_mix"], 70]),
+            bytes([0xB2, params.TRACK["filter_freq"], 64]),
+        ])
+
+    def test_automation_interpolates_and_holds(self):
+        _, events, _ = song.build({
+            "steps": 4,
+            "track": {"1": {"automation": {"filter_freq": [[1, 0], [2, 8]]}}},
+        })
+        values = [(t, m[2]) for t, _, m in events]
+        # Flat at 0 until step 1, a ramp to 8 at step 2, then held.
+        self.assertEqual(values, [(0.0, 0), (0.15625, 2), (0.1875, 4), (0.21875, 6), (0.25, 8)])
+
+    def test_errors(self):
+        bad_songs = [
+            {"track": {"1": {"sound": {"nope": 1}}}},
+            {"track": {"1": {"sound": {"filter_freq": 200}}}},
+            {"track": {"1": {"notes": [[99, "C4", 1]]}}},
+            {"track": {"1": {"notes": [[0, "C4"]]}}},
+            {"track": {"lead": {"notes": []}}},
+            {"fx": {"nope": 1}},
+        ]
+        for bad in bad_songs:
+            with self.assertRaises(song.SongError, msg=bad):
+                song.build(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
