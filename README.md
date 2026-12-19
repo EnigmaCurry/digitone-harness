@@ -37,6 +37,12 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 Recording prints peak and RMS level and a zero-crossing rate (a rough measure
 of brightness).
 
+Hearing it: over USB the Digitone's sound reaches the computer only as an
+input, so nothing would come out of the computer's speakers or headphones.
+While `play`, `stems` and `note` run, the harness routes that input to the
+default output (with `pw-loopback`) and removes the route when it finishes.
+Pass `--no-listen` if you monitor the Digitone's own outputs instead.
+
 Sound parameters sent to the Digitone change the working state of the pattern
 that is currently selected, and the Digitone cannot report the old values.
 Work on a scratch pattern, or reload the pattern afterwards.

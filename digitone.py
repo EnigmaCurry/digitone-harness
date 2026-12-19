@@ -13,6 +13,8 @@
   digitone.py monitor                print MIDI coming from the Digitone
 
 `play` and `note` take --record OUT.wav to capture what was played.
+While `play`, `stems` and `note` run, the Digitone's sound is routed to the
+computer's default output so you can hear it (--no-listen turns that off).
 Recording needs the Digitone in USB AUDIO/MIDI mode.
 """
 import argparse
@@ -108,6 +110,32 @@ class Recorder:
         return analyze(self.path)
 
 
+class Monitor:
+    """Lets you hear the Digitone through the computer while it plays.
+
+    Over USB the Digitone's sound only reaches the computer as an input, so
+    nothing is heard unless it is routed to an output. This routes it to the
+    default output for as long as the object lives.
+    """
+
+    def __init__(self, card, enabled=True):
+        self.proc = None
+        if enabled and has_audio(card) and shutil.which("pw-loopback"):
+            self.proc = subprocess.Popen(
+                ["pw-loopback", "--name", "digitone-monitor", "--capture", pipewire_source()],
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            time.sleep(0.3)  # let the route come up before the first note
+
+    def stop(self, tail=0.0):
+        """Keep listening for `tail` seconds (release and effects), then stop."""
+        if self.proc:
+            time.sleep(tail)
+            self.proc.terminate()
+            self.proc.wait()
+            self.proc = None
+
+
 def pipewire_source():
     out = subprocess.run(["pw-cli", "ls", "Node"], capture_output=True, text=True).stdout
     names = re.findall(r'node\.name = "(alsa_input[^"]*Digitone[^"]*)"', out)
@@ -183,13 +211,18 @@ def cmd_play(args):
         print(song.describe(setup, events, duration))
         return
     midi = Midi()
+    listen = Monitor(midi.card, not args.no_listen)
     rec = Recorder(args.record, midi.card) if args.record else None
+    tail = args.tail
     try:
         song.play(midi, setup, events, duration)
     except KeyboardInterrupt:
         print("stopped")
+        tail = 0.0
     if rec:
-        show(args.record, rec.stop(args.tail))
+        show(args.record, rec.stop(tail))
+        tail = 0.0
+    listen.stop(tail)
 
 
 def cmd_stems(args):
@@ -213,6 +246,7 @@ def cmd_stems(args):
 
     os.makedirs(args.outdir, exist_ok=True)
     midi = Midi()
+    listen = Monitor(midi.card, not args.no_listen)
     with tempfile.TemporaryDirectory() as tmp:
         whole = os.path.join(tmp, "stems.wav")
         rec = Recorder(whole, midi.card)
@@ -224,8 +258,10 @@ def cmd_stems(args):
                 song.play(midi, setup if i == 0 else [], own, duration, start=base + i * slot)
         except KeyboardInterrupt:
             rec.proc.terminate()
+            listen.stop()
             sys.exit("stopped: no stems written")
         rec.stop(max(0, base + len(tracks) * slot - time.monotonic()))
+        listen.stop()
 
         with wave.open(whole, "rb") as w:
             fmt, rate = w.getparams(), w.getframerate()
@@ -244,12 +280,16 @@ def cmd_stems(args):
 def cmd_note(args):
     midi = Midi()
     note = song.parse_pitch(args.note)
+    listen = Monitor(midi.card, not args.no_listen)
     rec = Recorder(args.record, midi.card) if args.record else None
     midi.note_on(args.channel, note, args.velocity)
     time.sleep(args.length)
     midi.note_off(args.channel, note)
     if rec:
         show(args.record, rec.stop())
+        listen.stop()
+    else:
+        listen.stop(1.5)
 
 
 def track_cc(name):
@@ -317,6 +357,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     channel = dict(type=int, default=1, help="MIDI channel = track number (default 1)")
+    no_listen = dict(action="store_true",
+                     help="do not route the Digitone's sound to the computer's default output")
 
     sub.add_parser("info").set_defaults(fn=cmd_info)
     sub.add_parser("params").set_defaults(fn=cmd_params)
@@ -324,8 +366,10 @@ def main():
     s = sub.add_parser("play")
     s.add_argument("song")
     s.add_argument("--record", metavar="WAV")
-    s.add_argument("--tail", type=float, default=2.0, help="seconds to keep recording after the song ends")
+    s.add_argument("--tail", type=float, default=2.0,
+                   help="seconds to keep listening and recording after the song ends")
     s.add_argument("--dry-run", action="store_true", help="print the MIDI events instead of sending them")
+    s.add_argument("--no-listen", **no_listen)
     s.set_defaults(fn=cmd_play)
 
     s = sub.add_parser("stems")
@@ -333,6 +377,7 @@ def main():
     s.add_argument("outdir", help="folder to write track-N.wav files into")
     s.add_argument("--tail", type=float, default=4.0,
                    help="seconds of silence to leave after each pass for echoes and reverb to die away")
+    s.add_argument("--no-listen", **no_listen)
     s.set_defaults(fn=cmd_stems)
 
     s = sub.add_parser("note")
@@ -341,6 +386,7 @@ def main():
     s.add_argument("--velocity", type=int, default=100)
     s.add_argument("--length", type=float, default=1.0, help="seconds")
     s.add_argument("--record", metavar="WAV")
+    s.add_argument("--no-listen", **no_listen)
     s.set_defaults(fn=cmd_note)
 
     s = sub.add_parser("set")
