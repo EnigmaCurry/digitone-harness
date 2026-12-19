@@ -1,4 +1,4 @@
-# Slack Water. Generated from compositions/trial/ by `./compose.py build trial`:
+# Slack Water. Generated from compositions/slack-water/ by `./compose.py build slack-water`:
 # edit the source there, then copy the result here again.
 bpm = 120
 steps = 1760

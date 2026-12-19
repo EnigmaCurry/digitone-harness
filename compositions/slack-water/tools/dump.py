@@ -2,7 +2,7 @@
 """Print the notes of song.toml between two song bars, and every automated
 parameter's value at the start of a bar.
 
-    python3 compositions/trial/tools/dump.py FIRST_BAR LAST_BAR [AT_BAR]
+    python3 compositions/slack-water/tools/dump.py FIRST_BAR LAST_BAR [AT_BAR]
 
 Notes are printed as bar.step pitch length velocity, per track. With AT_BAR,
 the automation table gives each line's value at that bar's first step and

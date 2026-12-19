@@ -3,7 +3,7 @@
 
     tools/voices.py [LIMIT] [FIRST_BAR LAST_BAR]
 
-Reads compositions/trial/song.toml (run `./compose.py build trial` first) and
+Reads compositions/slack-water/song.toml (run `./compose.py build slack-water` first) and
 uses the same estimate as `song.voice_load`: each note holds a voice until
 its release has mostly faded, by the track's *starting* envelope values.
 Bars are song bars, counted from 1. Tracks are printed as channel numbers

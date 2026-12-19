@@ -3,7 +3,7 @@
 instead of each track's starting ones (the build's estimate does not follow
 automation).
 
-    python3 compositions/trial/tools/voices_real.py LIMIT FIRST_BAR LAST_BAR T1DECAY T2DECAY T2REL T3REL T4REL
+    python3 compositions/slack-water/tools/voices_real.py LIMIT FIRST_BAR LAST_BAR T1DECAY T2DECAY T2REL T3REL T4REL
 
 For `turn`: 66 46 22 32 25. Tracks are printed counted from 0.
 """

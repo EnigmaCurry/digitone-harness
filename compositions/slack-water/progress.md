@@ -58,7 +58,7 @@ bar, and the pad's moving voice rises a whole tone instead of a semitone.
 **What this stage did.** Designed the four sounds by experiment on the
 Digitone (six test recordings, then five takes of the audition), wrote the
 motifs and helpers in `common.py`, the audition in `audition.py`, and
-`instruments.md` and `motifs.md`. `./compose.py build trial` prints no
+`instruments.md` and `motifs.md`. `./compose.py build slack-water` prints no
 PROBLEM lines. The final audition take: peak -13.1 dBFS, no flat-topped
 runs, no clipping; the only clicks listed are the onsets of track 2's noise
 ticks.
@@ -164,7 +164,7 @@ asked only for more level: busiest bars of the audition peaking between -8
 and -5 dBFS, balance unchanged. Nothing else was touched: no notes, no
 motifs, no sound parameter other than `volume`, no effect other than
 `pattern_volume`. `audition.py` is unchanged. Two audition runs were used
-of the three allowed. `./compose.py build trial` prints no PROBLEM lines.
+of the three allowed. `./compose.py build slack-water` prints no PROBLEM lines.
 
 - `pattern_volume` 96 to 127 (its maximum), still set by `pin_levels`.
 - Track volumes, every state, times about 1.167: track 1 108 to 126; track
@@ -227,7 +227,7 @@ measurement, though their RMS is the lowest in the audition.
 ## 2026-12-19, section 1, `sluice`
 
 **What this stage did.** Wrote `sections/01_sluice.py` (12 bars) and
-`continuity.md`. `./compose.py build trial` prints no PROBLEM lines; voices
+`continuity.md`. `./compose.py build slack-water` prints no PROBLEM lines; voices
 up to 6 of 8. Two previews were recorded; the second is
 `previews/sluice.wav`.
 
@@ -307,7 +307,7 @@ bar 3 steps 0 and 6, and so on), and 36 is exactly the number of ticks played
 
 **What this stage did.** Wrote `sections/02_current.py` (16 bars) and the
 "State at the end of `current`" entry in `continuity.md`. `./compose.py
-build trial` prints no PROBLEM lines; voices up to 7 of 8. Three previews
+build slack-water` prints no PROBLEM lines; voices up to 7 of 8. Three previews
 were recorded: the section at the first draft's level, bars 1 to 28 after
 the revision (`previews/bars-1-28.wav`), and the section again so that
 `previews/current.wav` matches the final score.
@@ -424,7 +424,7 @@ from `sluice`: can the high E be heard at 0:13 and 0:21?
 
 **What this stage did.** Wrote `sections/03_eddies.py` (20 bars), the
 "State at the end of `eddies`" entry in `continuity.md`, and three small
-tools. `./compose.py build trial` prints no PROBLEM lines; voices up to 7
+tools. `./compose.py build slack-water` prints no PROBLEM lines; voices up to 7
 of 8. Three previews were recorded: the section (first draft), bars 16 to
 48 (`previews/bars-16-48.wav`, with the pad's held notes sounding and the
 boundary with `current`), and the section again so that
@@ -578,7 +578,7 @@ left alone with its echoes, worth the exposure? And is the bass Bb (0:59,
   with send 48 and feedback above 45 on a long-decay tune in a long reverb,
   watch the level (untested above 45).
 - The tune's velocities are at 0.84 of the motif's.
-- `python3 compositions/trial/tools/voices.py 7 FIRST LAST` lists where
+- `python3 compositions/slack-water/tools/voices.py 7 FIRST LAST` lists where
   the voice estimate reaches 7 between two song bars, per track;
   `tools/clicks.py RECORDING` prints every click by bar; `tools/near.py
   RECORDING BAR STEP` shows the samples around one. Run them with
@@ -592,7 +592,7 @@ left alone with its echoes, worth the exposure? And is the bass Bb (0:59,
 
 **What this stage did.** Wrote `sections/04_slack.py` (10 bars), the "State
 at the end of `slack`" entry in `continuity.md`, and brought
-`arrangement.md` section 4 up to date. `./compose.py build trial` prints no
+`arrangement.md` section 4 up to date. `./compose.py build slack-water` prints no
 PROBLEM lines; voices up to 7 of 8 in the piece, 5 at most in this section
 (at its first step, while the Eb4 of `eddies` releases). Two previews were
 recorded, both of song bars 30 to 60 so that the pad's held pair and track
@@ -710,7 +710,7 @@ seconds long enough?
   step 4.
 - A preview of `turn` or of its boundary needs no early start: no note
   struck before `slack` bar 10 is still held.
-- `python3 compositions/trial/tools/clicks.py RECORDING` and
+- `python3 compositions/slack-water/tools/clicks.py RECORDING` and
   `tools/voices.py` ran in this session as single commands; commands joined
   with `&&` or a pipe were refused.
 
@@ -719,7 +719,7 @@ seconds long enough?
 **What this stage did.** Wrote `sections/05_turn.py` (24 bars), the "State
 at the end of `turn`" entry in `continuity.md`, two small tools, and brought
 `arrangement.md` section 5 (and two lines of section 6 and of the parameter
-table) up to date. `./compose.py build trial` prints no PROBLEM lines;
+table) up to date. `./compose.py build slack-water` prints no PROBLEM lines;
 voices up to 7 of 8. Two previews of the section were recorded; the second
 is `previews/turn.wav` and matches the final score. No other section's file
 was changed. No notes from a listener had arrived (`state.json` has none).
@@ -844,7 +844,7 @@ bars? 2:27: one beat with no kick. 2:28 on: the tune thinning and jumping;
 - Track 2: `delay_send` 62, `pan` 46, `amp_decay` 46, `a_level` 95; fx
   `delay_feedback` 46, `delay_width` 84. The octave notes were played at
   0.72 of their velocity.
-- `python3 compositions/trial/tools/dump.py FIRST LAST [AT_BAR]` prints the
+- `python3 compositions/slack-water/tools/dump.py FIRST LAST [AT_BAR]` prints the
   notes of a range of song bars and every automated value at a bar;
   `tools/voices_real.py` counts voices with envelope values you give.
 
@@ -853,7 +853,7 @@ bars? 2:27: one beat with no kick. 2:28 on: the tune thinning and jumping;
 **What this stage did.** Wrote `sections/06_open.py` (16 bars), the "State
 at the end of `open`" entry in `continuity.md`, and brought `arrangement.md`
 section 6 (with a few lines of section 7 and two rows of the parameter
-table) up to date. `./compose.py build trial` prints no PROBLEM lines.
+table) up to date. `./compose.py build slack-water` prints no PROBLEM lines.
 Four previews of the section were recorded; the fourth is
 `previews/open.wav` and matches the final score. No other section's file
 was changed (`HELD_INTO_OPEN` in `05_turn.py` is as `turn` left it). No
@@ -980,7 +980,7 @@ has gone? 3:00: the falling line. 3:06: a bar with almost nothing in it.
 **What this stage did.** Wrote `sections/07_estuary.py` (8 bars), the
 "State at the end of `estuary`" entry in `continuity.md`, and corrected
 `arrangement.md` section 7 where the score differs from it. `./compose.py
-build trial` prints no PROBLEM lines. Three previews were recorded; the
+build slack-water` prints no PROBLEM lines. Three previews were recorded; the
 third is `previews/estuary.wav` and matches the final score. No other
 section's file was changed. No notes from a listener had arrived
 (`state.json` has none).
@@ -1097,7 +1097,7 @@ long. The test is now on the step (`st == 8`), with an `assert` that the
 four lengths are 2, 2, 2, 3, so the build fails if it slips again.
 `song.toml` now has `[1640, 74, 3, 67]`. Nothing else in the section
 changed; the source comment and the continuity entry already said 3.
-`./compose.py build trial` prints no PROBLEM lines.
+`./compose.py build slack-water` prints no PROBLEM lines.
 
 **Measured** (fourth take, `previews/estuary.wav`, the whole section, which
 replaces the third; the entry above describes the third take and differs
