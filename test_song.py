@@ -52,9 +52,12 @@ class BuildTest(unittest.TestCase):
             "track": {"3": {"sound": {"filter_freq": 64}}},
         })
         self.assertEqual(events, [])
-        self.assertEqual(setup[0], bytes([0xBB, params.FX["reverb_mix"], 70]))
-        sent = {m[1]: m[2] for m in setup[1:]}
-        self.assertTrue(all(m[0] == 0xB2 for m in setup[1:]))
+        fx = {m[1]: m[2] for m in setup if m[0] == 0xBB}
+        self.assertEqual(len(fx), len(params.FX))
+        self.assertEqual(fx[params.FX["reverb_mix"]], 70)
+        self.assertEqual(fx[params.FX["delay_time"]], params.FX_INIT["delay_time"])
+        sent = {m[1]: m[2] for m in setup if m[0] == 0xB2}
+        self.assertEqual(len(fx) + len(sent), len(setup))
         self.assertEqual(len(sent), len(params.TRACK))
         self.assertEqual(sent[params.TRACK["filter_freq"]], 64)
         self.assertEqual(sent[params.TRACK["volume"]], params.INIT["volume"])

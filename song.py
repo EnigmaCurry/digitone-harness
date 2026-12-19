@@ -99,11 +99,14 @@ def build(song):
 
     setup, events = [], []
 
-    fx = song.get("fx", {})
-    fx_status = 0xB0 | (fx.get("channel", 9) - 1)
-    for name, v in fx.items():
-        if name != "channel":
-            setup.append(bytes([fx_status, cc_number(params.FX, name, "fx"), cc_value(v, f"fx.{name}")]))
+    if "fx" in song:
+        fx = dict(song["fx"])
+        fx_status = 0xB0 | (fx.pop("channel", 9) - 1)
+        for name in fx:
+            cc_number(params.FX, name, "fx")
+        # Like track sounds, the effects start from a known state.
+        for name, v in (params.FX_INIT | fx).items():
+            setup.append(bytes([fx_status, params.FX[name], cc_value(v, f"fx.{name}")]))
 
     for key, track in song.get("track", {}).items():
         where = f"track.{key}"

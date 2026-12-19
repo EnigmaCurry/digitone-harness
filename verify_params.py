@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Check that each track parameter in params.py audibly does something.
+"""Check that each parameter in params.py audibly does something.
 
-Sets a plain baseline sound on one track, then for every parameter records the
-same note at a low, middle and high value and compares the recordings. Needs the
-Digitone in USB AUDIO/MIDI mode.
+Sets a plain baseline sound on one track and a known state on the effects, then
+for every parameter records the same note at a low, middle and high value and
+compares the recordings. Needs the Digitone in USB AUDIO/MIDI mode.
 
 WARNING: this overwrites the sound on the chosen track of the pattern that is
-currently selected on the Digitone, and leaves the baseline sound there.
+currently selected on the Digitone, and its effect settings, and leaves the
+baseline there.
 
-  verify_params.py [--channel 1] [NAME ...]
+  verify_params.py [--channel 1] [NAME ...]     track parameters
+  verify_params.py --fx [NAME ...]              effect parameters
 """
 import argparse
 import array
@@ -34,7 +36,14 @@ LFO_DEST = 21          # a destination value measured to change the sound audibl
 
 # The sound every probe starts from and returns to: the init patch, but with
 # both outputs mixed so that the B operators are audible.
-BASELINE = params.INIT | {"mix": 64}
+BASELINE = params.INIT | {"mix": 64} | params.FX_INIT
+
+# Values to try, where the usual three would be wrong or unsafe.
+PROBE_VALUES = {
+    "lfo1_dest": (0, LFO_DEST, 2 * LFO_DEST),
+    "lfo2_dest": (0, LFO_DEST, 2 * LFO_DEST),
+    "delay_feedback": (0, 28, 56),  # echoes build up without limit by 70
+}
 
 # Parameters that only do something when others are set a certain way.
 CONTEXT = {
@@ -66,6 +75,26 @@ for n in ("1", "2"):
         CONTEXT[f"lfo{n}_{p}"] = {f"lfo{n}_dest": LFO_DEST, f"lfo{n}_depth": 127}
     CONTEXT[f"lfo{n}_dest"] = {f"lfo{n}_depth": 127}
     CONTEXT[f"lfo{n}_depth"] = {f"lfo{n}_dest": LFO_DEST}
+
+# Effects are only heard on a track that sends to them. A short pluck leaves
+# room to hear echoes and reverb tails.
+PLUCK = {"amp_sustain": 0, "amp_decay": 20}
+CHORUS = {"chorus_send": 127, "chorus_mix": 127}
+DELAY = PLUCK | {"delay_send": 127, "delay_mix": 127}
+REVERB = PLUCK | {"reverb_send": 127, "reverb_mix": 127}
+for p in params.FX:
+    if p.startswith("chorus_"):
+        CONTEXT[p] = CHORUS
+    elif p.startswith("delay_"):
+        CONTEXT[p] = DELAY
+    elif p.startswith("reverb_"):
+        CONTEXT[p] = REVERB
+CONTEXT["chorus_delay_send"] = CHORUS | {"delay_mix": 127}
+CONTEXT["chorus_reverb_send"] = CHORUS | {"reverb_mix": 127}
+CONTEXT["delay_reverb_send"] = DELAY | {"reverb_mix": 127}
+CONTEXT["chorus_mix"] = {"chorus_send": 127}
+CONTEXT["delay_mix"] = PLUCK | {"delay_send": 127}
+CONTEXT["reverb_mix"] = PLUCK | {"reverb_send": 127}
 
 # (feature, unit, smallest difference that counts as a change)
 FEATURES = [
@@ -155,14 +184,20 @@ def changed(a, b):
 
 
 class Bench:
-    def __init__(self, channel):
+    def __init__(self, channel, fx_channel=9):
         self.midi = digitone.Midi()
         self.channel = channel
+        self.fx_channel = fx_channel
+        self.tail = TAIL_SECONDS
         self.tmp = tempfile.TemporaryDirectory()
 
     def set(self, values):
+        """Set track and effect parameters, each on its own channel."""
         for name, val in values.items():
-            self.midi.cc(self.channel, params.TRACK[name], val)
+            if name in params.FX:
+                self.midi.cc(self.fx_channel, params.FX[name], val)
+            else:
+                self.midi.cc(self.channel, params.TRACK[name], val)
 
     def measure(self):
         time.sleep(0.1)
@@ -171,7 +206,7 @@ class Bench:
         self.midi.note_on(self.channel, NOTE, 100)
         time.sleep(NOTE_SECONDS)
         self.midi.note_off(self.channel, NOTE)
-        time.sleep(TAIL_SECONDS)
+        time.sleep(self.tail)
         rec.proc.terminate()
         rec.proc.wait()
         return features(path)
@@ -186,13 +221,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*", help="parameters to check (default: all)")
     ap.add_argument("--channel", type=int, default=1)
+    ap.add_argument("--fx", action="store_true", help="check the effect parameters")
+    ap.add_argument("--fx-channel", type=int, default=9)
     args = ap.parse_args()
-    names = args.names or list(params.TRACK)
+    table = params.FX if args.fx else params.TRACK
+    names = args.names or list(table)
     for n in names:
-        if n not in params.TRACK:
+        if n not in table:
             ap.error(f"unknown parameter {n!r}")
 
-    bench = Bench(args.channel)
+    bench = Bench(args.channel, args.fx_channel)
+    if args.fx:
+        bench.tail = 2.5  # room for echoes and reverb tails
     bench.set(BASELINE)
 
     # How much do two identical takes differ? Anything below is noise.
@@ -210,7 +250,7 @@ def main():
         ctx = CONTEXT.get(name, {})
         bench.set(ctx)
         results = []
-        values = (0, LFO_DEST, 2 * LFO_DEST) if name.endswith("_dest") else VALUES
+        values = PROBE_VALUES.get(name, VALUES)
         for val in values:
             bench.set({name: val})
             results.append(bench.measure())
@@ -221,7 +261,7 @@ def main():
         if not diff:
             silent.append(name)
         bench.set({k: BASELINE[k] for k in (name, *ctx)})
-        if name.endswith("_send"):
+        if name.endswith("_send") or name in params.FX:
             time.sleep(ECHO_SECONDS)
 
     print(f"\n{len(names) - len(silent)} of {len(names)} parameters changed the sound.")

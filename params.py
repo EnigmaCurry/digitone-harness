@@ -135,3 +135,18 @@ INIT = {
     "lfo2_wave": 0, "lfo2_phase": 0, "lfo2_mode": 0, "lfo2_depth": 64,
 }
 assert INIT.keys() == TRACK.keys()
+
+# The effects' starting state, by the same idea as INIT: a song with an `[fx]`
+# table starts from this. Chosen values, not the Digitone's own defaults.
+# delay_feedback: echoes barely fade at 56 and build up without limit by 70.
+FX_INIT = {
+    "chorus_depth": 64, "chorus_speed": 40, "chorus_highpass": 0, "chorus_width": 100,
+    "chorus_delay_send": 0, "chorus_reverb_send": 0, "chorus_mix": 100,
+    "delay_time": 18, "delay_pingpong": 0, "delay_width": 64, "delay_feedback": 40,
+    "delay_highpass": 0, "delay_lowpass": 127, "delay_reverb_send": 0, "delay_mix": 100,
+    "reverb_predelay": 8, "reverb_decay": 70, "reverb_shelf_freq": 64, "reverb_shelf_gain": 64,
+    "reverb_highpass": 0, "reverb_lowpass": 127, "reverb_mix": 100,
+    "overdrive": 0, "pattern_volume": 100,
+}
+assert FX_INIT.keys() == FX.keys()
+assert not FX.keys() & TRACK.keys()  # names say which channel a parameter is on
