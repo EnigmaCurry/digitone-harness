@@ -116,6 +116,27 @@ as many passes as there are tracks with notes.
 Only one program can use the Digitone's MIDI port at a time. A second
 `digitone.py` started while another is running stops with a message.
 
+## Repeatable takes
+
+By default a song with LFOs sounds a little different on every play. Measured
+causes, and what makes a take repeat (`songs/cold-case.toml` does all of it):
+
+- **Free-running LFOs** start from a different point each time. Nothing sent
+  over MIDI was found to reset one. Use `automation` for slow movement
+  instead. An LFO set to restart per note (`lfo1_mode = 1`) still varied on a
+  fast tremolo.
+- **Oscillator phase.** `phase_reset = 1` (all operators restart with each
+  note) made two takes of a bass line match within 0.01 dB. With 0, 2, 4 or
+  the 127 that the plain patch sends, they differed by about 1.5 dB.
+- **Chorus** sweeps on its own clock. `chorus_speed = 0` with
+  `chorus_depth = 0` leaves a fixed doubling that repeats.
+
+With all three, two takes of `cold-case` matched within 0.4 dB per bar on
+average; 3 of 37 bars still differed by 1.5 to 2.5 dB.
+
+When comparing takes, let the reverb die away before starting the next one
+(`--tail 14`), or the second take does not start from silence.
+
 ## Voices
 
 The Digitone has 8 voices across all four tracks. Measured: with 8 notes

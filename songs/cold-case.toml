@@ -50,6 +50,7 @@ notes = [
 ]
 
 [track.1.sound]
+phase_reset = 1  # all operators restart with each note, so every take is the same
 volume = 112
 a_level = 45
 ratio_a = 6
@@ -61,13 +62,6 @@ amp_sustain = 50
 amp_release = 30
 delay_send = 105
 reverb_send = 85
-# LFO 1: light tremolo, about 5 Hz, restarted by each note so every take
-# is the same.
-lfo1_mode = 1
-lfo1_dest = 72
-lfo1_speed = 123
-lfo1_mult = 5
-lfo1_depth = 72
 # Slow drift across the stereo field.
 [track.1.automation]
 pan = [[128, 50], [156, 78], [184, 50], [212, 78], [240, 50], [268, 78], [296, 50], [324, 78], [352, 50], [380, 78], [408, 50], [436, 78], [464, 50], [492, 78], [512, 64]]
@@ -88,6 +82,7 @@ notes = [
 ]
 
 [track.2.sound]
+phase_reset = 1  # all operators restart with each note, so every take is the same
 a_level = 75
 a_decay = 45
 a_end = 20
@@ -116,6 +111,7 @@ notes = [
 ]
 
 [track.3.sound]
+phase_reset = 1  # all operators restart with each note, so every take is the same
 volume = 120
 mix = 40
 a_level = 35
@@ -146,6 +142,7 @@ notes = [
 ]
 
 [track.4.sound]
+phase_reset = 1  # all operators restart with each note, so every take is the same
 volume = 100
 a_level = 70
 ratio_a = 7
