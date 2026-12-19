@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import sys
 import tempfile
 import unittest
 
@@ -186,63 +187,101 @@ class MakeTest(unittest.TestCase):
 
 
 class BackendTest(unittest.TestCase):
-    """--backend openai: a stage is run by agent.py against the endpoint, not by Claude Code."""
+    """--backend opencode: a stage is run by `opencode run`, not by Claude Code."""
+
+    # A stand-in for the opencode program: it records how it was called and prints events like the real one.
+    FAKE = """#!{python}
+import json, sys
+json.dump({{"argv": sys.argv[1:], "prompt": sys.stdin.read()}}, open({record!r}, "w"))
+for e in {events!r}:
+    print(json.dumps(e))
+sys.exit({code})
+"""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.saved = compose.ROOT, os.environ.get("TEST_KEY")
+        self.saved = compose.ROOT, os.environ["PATH"]
         compose.ROOT = self.tmp.name
         compose.create("piece", "brief", "1-2", False)
-        self.endpoint = None
+        self.record = os.path.join(self.tmp.name, "called.json")
 
     def tearDown(self):
-        compose.ROOT = self.saved[0]
-        os.environ.pop("TEST_KEY", None)
-        if self.endpoint:
-            self.endpoint.close()
+        compose.ROOT, os.environ["PATH"] = self.saved
         self.tmp.cleanup()
 
-    def state(self):
-        return json.load(open(os.path.join(compose.cdir("piece"), "state.json")))
+    def fake(self, events, code=0):
+        bindir = os.path.join(self.tmp.name, "bin")
+        os.makedirs(bindir, exist_ok=True)
+        path = os.path.join(bindir, "opencode")
+        with open(path, "w") as f:
+            f.write(self.FAKE.format(python=sys.executable, record=self.record, events=events, code=code))
+        os.chmod(path, 0o755)
+        os.environ["PATH"] = bindir + os.pathsep + self.saved[1]
 
-    def test_a_stage_runs_on_the_endpoint(self):
-        import test_agent
-        self.endpoint = test_agent.FakeEndpoint([
-            {"role": "assistant", "content": "", "tool_calls": [
-                test_agent.call("write_file", path="compositions/piece/concept.md", content="the concept"),
-                test_agent.call("write_file", path="compose.py", content="x")]},
-            {"role": "assistant", "content": "wrote the concept"}])
-        os.environ["TEST_KEY"] = "sk-secret"
-        compose.set_backend("piece", argparse.Namespace(backend="openai", base_url=self.endpoint.url,
-                                                        model="m1", api_key_env="TEST_KEY"))
-        self.assertEqual(self.state()["backend"], {"kind": "openai", "base_url": self.endpoint.url,
-                                                   "model": "m1", "key_env": "TEST_KEY"})
-        self.assertEqual(compose.claude("piece", "concept", "write the concept"), "wrote the concept")
-        d = compose.cdir("piece")
-        self.assertEqual(compose.read(os.path.join(d, "concept.md")), "the concept")
-        self.assertFalse(os.path.exists(os.path.join(self.tmp.name, "compose.py")))   # outside the composition
-        self.assertEqual(self.endpoint.requests[0]["auth"], "Bearer sk-secret")
-        self.assertEqual(self.endpoint.requests[0]["body"]["model"], "m1")
-        # the key is in no file the run left behind
-        for folder, _, files in os.walk(self.tmp.name):
-            for f in files:
-                self.assertNotIn("sk-secret", compose.read(os.path.join(folder, f)), f)
+    def state(self):
+        with open(os.path.join(compose.cdir("piece"), "state.json")) as f:
+            return json.load(f)
+
+    def use(self, backend):
+        compose.set_backend("piece", argparse.Namespace(backend=backend))
+
+    EVENTS = [
+        {"type": "step_start", "part": {}},
+        {"type": "text", "part": {"text": "Starting."}},
+        {"type": "tool_use", "part": {"tool": "write", "state": {"status": "completed"}}},
+        {"type": "step_finish", "part": {"tokens": {"input": 100, "output": 20, "reasoning": 5}, "cost": 0}},
+        {"type": "step_start", "part": {}},
+        {"type": "text", "part": {"text": "Wrote the concept."}},
+        {"type": "step_finish", "part": {"tokens": {"input": 10, "output": 5}, "cost": 0, "reason": "stop"}},
+    ]
+
+    def test_a_stage_runs_in_opencode(self):
+        self.fake(self.EVENTS)
+        self.use("opencode")
+        self.assertEqual(self.state()["backend"], "opencode")
+        self.assertEqual(compose.claude("piece", "concept", "--write the concept"), "Wrote the concept.")
+        with open(self.record) as f:
+            called = json.load(f)
+        self.assertEqual(called["prompt"], "--write the concept")
+        self.assertEqual(called["argv"], ["run", "--agent", "compose", "--auto", "--format", "json", "--archived",
+                                          "--title", "piece: concept"])
+        compose.claude("piece", "concept", "p", model="prov/m1")
+        with open(self.record) as f:
+            self.assertEqual(json.load(f)["argv"][-2:], ["--model", "prov/m1"])
+        logs = os.listdir(os.path.join(compose.cdir("piece"), "logs"))
+        self.assertTrue(any(f.endswith("-concept.jsonl") for f in logs))
+
+    def test_failures_are_reported(self):
+        self.use("opencode")
+        self.fake([{"type": "error", "error": {"name": "ProviderAuthError"}}])
+        with self.assertRaises(compose.Failed) as e:
+            compose.claude("piece", "concept", "p")
+        self.assertIn("ProviderAuthError", str(e.exception))
+        self.fake(self.EVENTS, code=1)
+        with self.assertRaises(compose.Failed):
+            compose.claude("piece", "concept", "p")
+        self.fake([])
+        with self.assertRaises(compose.Failed):
+            compose.claude("piece", "concept", "p")
+        os.environ["PATH"] = os.path.join(self.tmp.name, "nowhere")
+        with self.assertRaises(compose.Failed) as e:
+            compose.claude("piece", "concept", "p")
+        self.assertIn("not installed", str(e.exception))
 
     def test_the_choice_is_remembered_and_can_be_changed(self):
-        ns = lambda **kw: argparse.Namespace(**{"backend": None, "base_url": None, "model": None, "api_key_env": None, **kw})
-        compose.set_backend("piece", ns())
+        self.use(None)
         self.assertNotIn("backend", self.state())
-        compose.set_backend("piece", ns(base_url="http://localhost:8080/v1", model="local"))
-        self.assertEqual(self.state()["backend"]["key_env"], "OPENAI_API_KEY")
-        compose.set_backend("piece", ns(model="other"))       # a model alone leaves the backend as it is
-        self.assertEqual(self.state()["backend"]["model"], "local")
-        compose.set_backend("piece", ns(backend="openai", model="other"))
-        self.assertEqual(self.state()["backend"]["model"], "other")
-        self.assertEqual(self.state()["backend"]["base_url"], "http://localhost:8080/v1")
-        compose.set_backend("piece", ns(backend="claude"))
+        self.use("opencode")
+        self.use(None)
+        self.assertEqual(self.state()["backend"], "opencode")
+        self.use("claude")
         self.assertNotIn("backend", self.state())
-        with self.assertRaises(SystemExit):
-            compose.set_backend("piece", ns(backend="openai"))
+
+    def test_the_agent_definition_limits_writes_and_commands(self):
+        text = compose.read(os.path.join(os.path.dirname(os.path.abspath(compose.__file__)),
+                                         ".opencode", "agents", "compose.md"))
+        for line in ('"*": deny', '"compositions/**": allow', '"./compose.py *": allow', "webfetch: deny"):
+            self.assertIn(line, text)
 
 
 if __name__ == "__main__":

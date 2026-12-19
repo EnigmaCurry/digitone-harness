@@ -25,13 +25,11 @@ section. A stage that fails its checks is run again with the reasons.
 The agents cannot hear. The driver stops at listening points (after the
 palette, and after the second section) and waits for `approve` or `revise`.
 
-By default the agents are Claude Code. `--backend openai` uses any
-OpenAI-compatible chat completions endpoint instead, through the small agent
-in agent.py:
+By default the agents are Claude Code. `--backend opencode` runs them with
+opencode instead, on whatever model opencode is set up to use (or on
+`--model PROVIDER/MODEL`):
 
-  export OPENAI_API_KEY=...          (leave unset for a local server that needs none)
-  compose.py make "idea" --backend openai --base-url https://api.openai.com/v1 --model MODEL
-  compose.py make "idea" --backend openai --base-url http://localhost:8080/v1 --model local
+  compose.py make "idea" --backend opencode
 
 The choice is remembered per composition; `--backend claude` switches back.
 """
@@ -45,7 +43,6 @@ import subprocess
 import sys
 import time
 
-import agent
 import analyze as analysis
 import score
 import song
@@ -331,26 +328,20 @@ def prompt_for(name, stage, feedback):
     return text
 
 
+BACKENDS = ("claude", "opencode")
+
+
 def set_backend(name, args):
-    """Remember which agent a composition uses, when the command line says."""
+    """Remember which program runs a composition's agents, when the command line says."""
     kind = getattr(args, "backend", None)
-    base, model, key_env = (getattr(args, k, None) for k in ("base_url", "model", "api_key_env"))
-    if not (kind or base or key_env):
+    if not kind:
         return
     spath = os.path.join(cdir(name), "state.json")
     st = load_json(spath)
-    old = st.get("backend") or {}
-    kind = kind or old.get("kind") or "openai"      # a --base-url alone means the OpenAI kind
     if kind == "claude":
         st.pop("backend", None)
     else:
-        new = {"kind": "openai",
-               "base_url": base or old.get("base_url") or os.environ.get("OPENAI_BASE_URL"),
-               "model": model or old.get("model") or os.environ.get("OPENAI_MODEL"),
-               "key_env": key_env or old.get("key_env") or "OPENAI_API_KEY"}
-        if not new["base_url"] or not new["model"]:
-            sys.exit("--backend openai needs --base-url and --model (or OPENAI_BASE_URL and OPENAI_MODEL)")
-        st["backend"] = new
+        st["backend"] = kind
     save_json(spath, st)
 
 
@@ -363,21 +354,63 @@ def claude(name, label, prompt, model=None):
     with open(os.path.join(logs, f"{stamp}-{label}.prompt.md"), "w") as f:
         f.write(prompt)
     backend = (load_json(os.path.join(cdir(name), "state.json"), {}) or {}).get("backend")
-    if backend:
-        print(f"[{time.strftime('%H:%M:%S')}] {label}: running {backend['model']} at {backend['base_url']}...", flush=True)
-        t = time.time()
-        try:
-            # The key is read from the environment each time and is never written to a file.
-            result, usage = agent.run(prompt, backend["base_url"], backend["model"], ROOT, rel(cdir(name)),
-                                      key=os.environ.get(backend.get("key_env") or "OPENAI_API_KEY"),
-                                      log=os.path.join(logs, f"{stamp}-{label}.json"), seconds=STAGE_TIMEOUT)
-        except agent.AgentError as e:
-            raise Failed(f"{label}: {e}")
-        print(f"[{time.strftime('%H:%M:%S')}] {label}: finished in {(time.time() - t) / 60:.1f} min, "
-              f"{usage['requests']} requests, {usage['tool_calls']} tool calls, "
-              f"{usage['prompt_tokens'] + usage['completion_tokens']} tokens", flush=True)
-        return result
+    if backend == "opencode":
+        return opencode(name, label, prompt, model, logs, stamp)
     return claude_code(name, label, prompt, model, logs, stamp)
+
+
+def opencode(name, label, prompt, model, logs, stamp):
+    """One headless run of opencode in the repository.
+
+    It runs as the agent defined in .opencode/agents/compose.md, which may
+    write only under compositions/ and run only the harness's own commands;
+    --auto approves what that agent does not deny, so nothing waits for an
+    answer. The model, endpoint and key are opencode's own configuration."""
+    cmd = ["opencode", "run", "--agent", "compose", "--auto", "--format", "json", "--archived",
+           "--title", f"{name}: {label}"]
+    if model:
+        cmd += ["--model", model]
+    print(f"[{time.strftime('%H:%M:%S')}] {label}: running opencode{' with ' + model if model else ''}...", flush=True)
+    t = time.time()
+    try:
+        # The prompt goes in on standard input: as an argument, one that began with "-" would be read as a flag.
+        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=ROOT, timeout=STAGE_TIMEOUT)
+    except FileNotFoundError:
+        raise Failed(f"{label}: opencode is not installed (or not on PATH)")
+    except subprocess.TimeoutExpired:
+        raise Failed(f"{label}: opencode did not finish in {STAGE_TIMEOUT // 60} minutes")
+    with open(os.path.join(logs, f"{stamp}-{label}.jsonl"), "w") as f:
+        f.write(r.stdout or r.stderr)
+    # The output is one JSON event per line. The answer is the text after the last step began.
+    text, tokens, cost, tools, errors = [], 0, 0.0, 0, []
+    for line in r.stdout.splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(e, dict):
+            continue
+        part = e.get("part") or {}
+        kind = e.get("type")
+        if kind == "step_start":
+            text = []
+        elif kind == "text":
+            text.append(part.get("text") or "")
+        elif kind == "tool_use":
+            tools += 1
+        elif kind == "step_finish":
+            tk = part.get("tokens") or {}
+            tokens += sum(tk.get(k) or 0 for k in ("input", "output", "reasoning"))
+            cost += part.get("cost") or 0
+        elif kind == "error":
+            errors.append(json.dumps(e.get("error") or e)[:400])
+    if errors:
+        raise Failed(f"{label}: opencode reported an error: {errors[-1]}")
+    if r.returncode or not tools and not "".join(text).strip():
+        raise Failed(f"{label}: opencode failed: {(r.stderr or r.stdout).strip()[-400:] or 'no output'}")
+    print(f"[{time.strftime('%H:%M:%S')}] {label}: finished in {(time.time() - t) / 60:.1f} min, "
+          f"{tools} tool calls, {tokens} tokens" + (f", ${cost:.2f}" if cost else ""), flush=True)
+    return "\n".join(text).strip()
 
 
 def claude_code(name, label, prompt, model, logs, stamp):
@@ -692,8 +725,7 @@ def cmd_make(args):
         print(f"created {rel(cdir(name))}")
     run = argparse.Namespace(name=name, once=False, stage=None, until=None, no_hardware=args.no_hardware,
                              listen=args.listen, auto_approve=True, model=args.model,
-                             backend=getattr(args, "backend", None), base_url=getattr(args, "base_url", None),
-                             api_key_env=getattr(args, "api_key_env", None))
+                             backend=getattr(args, "backend", None))
     if load_json(os.path.join(cdir(name), "state.json"))["done"].get("concept") != "passed":
         run.until = "concept"
         cmd_run(run)
@@ -747,12 +779,9 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     def backend_options(s):
-        s.add_argument("--backend", choices=("claude", "openai"),
-                       help="which agent composes: Claude Code (default) or an OpenAI-compatible endpoint")
-        s.add_argument("--base-url", help="with --backend openai: the endpoint, up to and including /v1 "
-                                          "(default: $OPENAI_BASE_URL)")
-        s.add_argument("--api-key-env", metavar="NAME",
-                       help="name of the environment variable that holds the API key (default OPENAI_API_KEY)")
+        s.add_argument("--backend", choices=BACKENDS,
+                       help="which program runs the agents: Claude Code (default) or opencode. "
+                            "Remembered for the composition")
     s = sub.add_parser("make", help="from an idea to a finished song, unattended")
     s.add_argument("idea", help="what the piece should be, in a sentence or a paragraph")
     s.add_argument("--minutes", default="4-6", help="range the finished song must fall in (default 4-6)")
@@ -761,7 +790,8 @@ def main():
                    help="craft notes to go with the idea (default prompts/briefs/craft.md)")
     s.add_argument("--no-hardware", action="store_true", help="compose from the score alone; record nothing")
     s.add_argument("--listen", action="store_true", help="play recordings through the computer as they are made")
-    s.add_argument("--model", help="model name (with --backend openai: default $OPENAI_MODEL)")
+    s.add_argument("--model", help="model for this run (opencode: PROVIDER/MODEL). "
+                                   "Default: whatever the backend is set up to use")
     backend_options(s)
     s.set_defaults(fn=cmd_make)
     s = sub.add_parser("finish", help="record a completed composition and copy it to songs/ and recordings/")
@@ -773,7 +803,6 @@ def main():
     s.add_argument("--brief", required=True)
     s.add_argument("--minutes", default="10-20", help="range the finished song must fall in (default 10-20)")
     s.add_argument("--no-hardware", action="store_true")
-    s.add_argument("--model")
     backend_options(s)
     s.set_defaults(fn=cmd_new)
     s = sub.add_parser("run")
@@ -785,7 +814,8 @@ def main():
     s.add_argument("--listen", action="store_true", help="play recordings through the computer as they are made")
     s.add_argument("--auto-approve", action="store_true",
                    help="do not stop at listening points (the result is then unheard until the end)")
-    s.add_argument("--model", help="model name (with --backend openai: default $OPENAI_MODEL)")
+    s.add_argument("--model", help="model for this run (opencode: PROVIDER/MODEL). "
+                                   "Default: whatever the backend is set up to use")
     backend_options(s)
     s.set_defaults(fn=cmd_run)
     for cmd, fn in (("status", cmd_status), ("approve", cmd_approve), ("build", cmd_build)):

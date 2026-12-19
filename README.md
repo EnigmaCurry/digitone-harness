@@ -454,36 +454,34 @@ recordings through the computer as they are made, and `--brief FILE` swaps
 the general craft notes (`prompts/briefs/craft.md`) for a style brief such as
 `prompts/briefs/ambient-techno.md`.
 
-### Another model in place of Claude
+### opencode in place of Claude Code
 
-By default each stage is a run of Claude Code. `--backend openai` uses any
-OpenAI-compatible chat completions endpoint instead (OpenAI, OpenRouter,
-vLLM, llama.cpp's `llama-server`, Ollama, LM Studio):
+By default each stage is a run of Claude Code. `--backend opencode` runs the
+stages with [opencode](https://opencode.ai) instead, so any model opencode
+is set up for can compose:
 
 ```
-export OPENAI_API_KEY=...        # leave unset for a local server that needs none
-./compose.py make "idea" --backend openai --base-url https://api.openai.com/v1 --model MODEL
-./compose.py make "idea" --backend openai --base-url http://localhost:8080/v1 --model local
+./compose.py make "idea" --backend opencode                        # opencode's default model
+./compose.py make "idea" --backend opencode --model PROVIDER/MODEL
 ```
 
-`--base-url` and `--model` fall back to `$OPENAI_BASE_URL` and
-`$OPENAI_MODEL`; `--api-key-env NAME` reads the key from another variable.
-The choice is saved in the composition's `state.json` (never the key
-itself), so later `run` commands keep using it; `--backend claude` switches
-back, and you can change backend between stages.
+There is nothing else to configure: the endpoint, key and default model are
+opencode's own. The choice of backend is saved in the composition's
+`state.json`, so later `run` commands keep using it; `--backend claude`
+switches back, and you can change backend between stages. `--model` applies
+to the run it is given on.
 
-An endpoint only supplies the model, so `agent.py` supplies what Claude Code
-otherwise does: a loop with six tools (read, write, edit, list, search, run).
-The model can read the whole repository, write only inside its own
-`compositions/NAME/` folder, and run only `./compose.py`, `./digitone.py`,
-`python3` and `ls`, with no shell. `python3` is unrestricted, as it is under
-Claude Code, so use an endpoint you trust.
+The stages run as the agent defined in `.opencode/agents/compose.md`. It may
+write only under `compositions/`, run only `./compose.py`, `./digitone.py`,
+`python3` and `ls`, and has no web access; `--auto` approves everything else
+so that nothing waits for an answer. `python3` is unrestricted, as it is
+under Claude Code.
 
-The model must support tool calling and needs a large context (the stage
-prompts and the files they point to run to tens of thousands of tokens) and
-the stamina for a hundred or more tool calls per stage. The driver's checks
-and the reviewing agent apply to any model, so a weak one fails stages
-rather than producing a broken song. Cost is reported in tokens, not dollars.
+The model needs tool calling, a large context (the stage prompts and the
+files they point to run to tens of thousands of tokens) and the stamina for
+a hundred or more tool calls per stage. The driver's checks and the
+reviewing agent are the same for any model, so a weak one fails stages
+rather than producing a broken song.
 
 Step by step, with you listening in between:
 
