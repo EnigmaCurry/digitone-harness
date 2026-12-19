@@ -2,8 +2,10 @@
  "minutes": "20.22-20.22",
  "hardware": true,
  "done": {
-  "concept": "passed"
+  "concept": "passed",
+  "palette": "passed"
  },
  "template": "underscore",
- "underlay_db": -12
+ "underlay_db": -12,
+ "awaiting": "compositions/starwitch-ch1/previews/audition.wav (after palette)"
 }

@@ -97,6 +97,95 @@ Decisions the later stages should not have to rediscover:
   seconds. Use `--bars` with song bar numbers for a wider look.
 - The second section, `kneeling`, is a listening point.
 
+## 2026-12-19: sounds and motifs (palette)
+
+**What this stage did.** Wrote `common.py` (four patches, their states,
+the effects, the motifs and helpers), `audition.py` (60 bars, one minute),
+`instruments.md`, `motifs.md` and `tools/win.py`. Five recordings on the
+Digitone: three experiments (`experiments/e1.py` to `e3.py`) and the
+audition twice. `./compose.py build starwitch-ch1` has no PROBLEM lines.
+
+**For the listener: `previews/audition.wav`.** It is the music alone (the
+audition is not mixed under the voice). In order:
+
+| Time | What | Listen for |
+|---|---|---|
+| 0:00 | Heartbeat, three times | Is it felt and not heard as a note? It is a 49 Hz sine: on small speakers it may be nothing at all |
+| 0:03 | Clock: tick and tock | Dry, exact, above the voice's range. Is it a clock or a hi-hat? |
+| 0:06 | Two clanks | Armoured feet? They are the least certain percussion |
+| 0:07 | One impact, in the reverb | Heavy enough to open a scene with |
+| 0:10 | Drone on G | |
+| 0:13 | Muted bass on the rhythm CELL, the mute coming off | CELL is the piece's rhythm: is it a rhythm you would know again? |
+| 0:17 | Dark pad, filter opening | |
+| 0:21 | The same fifth as muted chugs turning into the driven riff sound | **The main gesture of the piece.** Does it go from palm-muted to saw-edged, and is the end of it a guitar or a buzz? |
+| 0:25 | TEARS, three notes far back over the drone | Quiet on purpose: it will sit 26 dB under the narrator |
+| 0:31 | SWISH, centre to left and away | A dress, or a hiss? |
+| 0:36 | The Queen: THRONE twice, out of time, wet, with the shriek; stops dead at 0:43 | Does it have no pulse? Is the shriek (4.2 kHz, rising) bearable? |
+| 0:45 | Tick and CELL on a muted B | The same rhythm as at 0:13, now with the clock |
+| 0:49 | MOUSE, the riff, twice; the second time with hats and the lead | Kick and snare: are they a kit? Is the riff the 0:21 sound and the 0:13 rhythm? |
+| 0:57 | One last B, the drive taken out of the ringing chord; one far note | |
+
+Measured: peak −5.8 dBFS, no flat-topped samples; the flood −17.1 dBFS and
+the riff −17.3, which is the ladder's 8, with 11 to 12.6 dB between the
+music's speech band and the narrator's (6 is needed).
+
+**What I am least sure of.**
+
+- **Whether track 3 reads as a guitar.** The numbers say the saw edge
+  arrives between `filter_freq` 55 and 70 and that 70 is as far as the
+  voice allows. They do not say it is a riff and not a buzz.
+- **The snare and the hats.** Built from the B pair's noise over a 200 Hz
+  body, measured as noise from 1.5 kHz up. Hats were never recorded alone.
+- **Track 1's patch has a fault I worked round and did not explain.** With
+  the B pair on but its feedback off, a plain thud came out harsh and
+  hissing. The body states switch B off, and the kit switches four
+  parameters before each hit. Measured clean, but if a kick ever sounds
+  wrong, look there first (`instruments.md`, track 1).
+- **The bottom of the level ladder.** I changed it (below).
+- **The shriek and the squeal** (C8 and F#8, 4 to 6 kHz) are out of the
+  voice's band by measurement and may be unpleasant by ear.
+- **Nothing with the delay was recorded.** Its time (12 steps) is by the
+  README's formula.
+
+**Changed in the plan, and why.**
+
+- `concept.md`, the level ladder: 3 dB a step instead of 4 (energy 2 at
+  −35, not −42; energy 1 below −45). The top was measured and stays at
+  −17. The bottom was changed because −42 as recorded is −54 after the
+  mix's −12 dB. A judgement, not a measurement. `common.LADDER` has it.
+- `arrangement.md`, `ignite`: the bass falls **D2 → C2 → B1**, not D1 →
+  C1 → B0. B0 records as loud as G1 but is under the mix's 35 Hz low-cut.
+  The riff's bass is B1.
+- The shriek is on C8, D8, E8, not "above A7": A7 measured too near the
+  band (speech −25.5 alone).
+- Track 1 is played at real pitch (G1 for the heartbeat, B1 for the kick).
+
+**What the section stages should know.**
+
+- Read `instruments.md` ("How the tracks work") before writing a note. A
+  track's role is a state: `c.state(sec, track, c.STATE, at)` while the
+  track is silent, `c.morph(...)` to cross slowly. The starting states are
+  HEART, DRONE, PAD and FAR, so `credits` needs none.
+- **The build's voice count undercounts** long releases (drone, pad, wall,
+  far, impact): count those yourself. `instruments.md` says why.
+- Levels: play to `c.LADDER` with velocity first (14 dB from 20 to 100),
+  then `volume`. Do not raise the loud states' volumes: 2 dB more peaked
+  at −3.5 dBFS.
+- Track 3 under the voice: `filter_freq` is the control. 70 at most for
+  the riff; the table is in `instruments.md`.
+- Drones on C#1 and D1 should sound with their octave (C#2, D2): 35 Hz is
+  the mix's low-cut.
+- `inventory`: the glide C# → D was tested once; the recipe and its 4.5 dB
+  dip for one step are in `instruments.md`, track 2. Preview it.
+- `mouse` bars 25–32: the held note is F#8 in `SHRIEK`, not F#5
+  (`instruments.md`, track 4). Stage 4 with double kick was measured only
+  at the earlier, hotter level: preview it and expect a peak near −5.5.
+- `tools/win.py previews/NAME.wav A-B …` gives the speech band for any
+  bars of a preview.
+- Not recorded, so preview where first used: `SOFT_KICK`, the hammer, hats
+  alone, the delay, `FAR` close and dry, `WALL` quiet and dry (`whisper`),
+  `c.breathe`, the pad's three-note chords.
+
 ## Harness wishes
 
 - Outline cues inside a row have no time. The subtitle file the outline was
@@ -107,3 +196,11 @@ Decisions the later stages should not have to rediscover:
 - A preview option that reports the speech-band level of the music per bar
   beside the voice's level per bar, not only per row, would make the wall
   and the riff much easier to fit under the voice.
+- The audition preview prints no speech-band figures (it has no place in
+  the outline), and the palette is where they are needed most.
+  `tools/win.py` in this composition does it.
+- The voice estimate reads each track's starting `amp_decay` and
+  `amp_release` only. With one patch per track changing role by
+  automation, it is wrong in one direction or the other all the time; an
+  estimate that followed the automated values would let the build be
+  trusted.

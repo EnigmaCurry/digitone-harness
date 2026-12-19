@@ -281,9 +281,13 @@ reachable and correct this table if not):
 
 | Energy | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
-| Row level, dBFS | below −50 | −42 | −37 | −33 | −29 | −25 | −21 | −17 |
+| Row level, dBFS | below −45 | −35 | −32 | −29 | −26 | −23 | −20 | −17 |
 
-About 4 dB a step, so rows 3 apart differ by 12 dB and cannot be confused.
+About 3 dB a step, so rows 3 apart differ by 9 dB and cannot be confused.
+(Corrected in the palette stage from 4 dB a step, which put energy 2 at −42:
+after the mix's −12 dB a drone there is at −54 dBFS under a voice at −26. The
+top of the ladder was measured and stands: the flood and the riff both
+record at −17 with peaks near −6. The table is `common.LADDER`.)
 Peaks at energy 8 between −9 and −4 dBFS. A row marked "5 → 2" follows the
 ladder from one to the other.
 

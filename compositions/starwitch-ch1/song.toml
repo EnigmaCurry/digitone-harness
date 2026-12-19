@@ -31,3 +31,152 @@ sections = [
   {name = "orbit", start = 8992, steps = 360},
   {name = "book", start = 9352, steps = 320},
 ]
+
+[fx]
+delay_time = 95
+delay_feedback = 36
+delay_mix = 100
+delay_width = 64
+delay_lowpass = 90
+reverb_decay = 100
+reverb_mix = 100
+reverb_lowpass = 90
+reverb_highpass = 24
+reverb_predelay = 20
+pattern_volume = 127
+
+[fx.automation]
+pattern_volume = [
+  [0, 127],
+]
+
+[track.1]
+notes = [
+]
+
+[track.1.sound]
+phase_reset = 1
+algorithm = 1
+level = 127
+ratio_a = 3
+a_decay = 30
+a_end = 0
+ratio_b = 60
+amp_attack = 0
+amp_sustain = 0
+lfo1_dest = 42
+lfo1_wave = 4
+lfo1_mode = 3
+lfo1_speed = 127
+delay_send = 0
+pan = 64
+filter_freq = 127
+mix = 0
+b_level = 0
+feedback = 0
+a_level = 50
+lfo1_depth = 66
+lfo1_mult = 4
+amp_decay = 46
+amp_release = 14
+drive = 0
+volume = 104
+reverb_send = 6
+
+[track.1.automation]
+amp_release = [
+  [0, 14],
+]
+
+[track.2]
+notes = [
+]
+
+[track.2.sound]
+phase_reset = 1
+algorithm = 1
+mix = 0
+level = 127
+ratio_a = 3
+a_decay = 100
+a_end = 100
+filter_reso = 0
+pan = 64
+amp_attack = 100
+amp_decay = 127
+amp_sustain = 127
+amp_release = 14
+a_level = 56
+drive = 0
+filter_freq = 127
+volume = 64
+reverb_send = 0
+delay_send = 0
+
+[track.2.automation]
+amp_release = [
+  [0, 64],
+]
+
+[track.3]
+notes = [
+]
+
+[track.3.sound]
+phase_reset = 1
+algorithm = 1
+mix = 0
+level = 127
+ratio_a = 3
+a_decay = 100
+a_end = 100
+filter_reso = 0
+pan = 64
+delay_send = 0
+amp_attack = 96
+amp_decay = 127
+amp_sustain = 127
+amp_release = 12
+a_level = 35
+drive = 0
+filter_freq = 50
+volume = 72
+reverb_send = 50
+
+[track.3.automation]
+amp_release = [
+  [0, 56],
+]
+
+[track.4]
+notes = [
+]
+
+[track.4.sound]
+phase_reset = 1
+algorithm = 1
+level = 127
+ratio_a = 7
+a_decay = 60
+a_end = 30
+ratio_b = 60
+b_level = 127
+feedback = 127
+filter_reso = 0
+mix = 0
+a_level = 36
+amp_attack = 18
+amp_decay = 110
+amp_sustain = 70
+amp_release = 16
+drive = 0
+filter_base = 0
+volume = 46
+reverb_send = 112
+delay_send = 0
+pan = 64
+
+[track.4.automation]
+amp_release = [
+  [0, 70],
+]

@@ -744,11 +744,13 @@ no lead, no hats, one measure only, key of D.
 Bars 27–48: cold. Bass alone on D1, long plain notes re-struck every
 phrase, a tick on every bar line (the clock again), pad silent. Borrowed
 power gone; the level sits at the ladder's 5 on low end only.
-**Bar 49 (17:55): the rigging drops to C.** The bass moves D1 → C1 on the
+**Bar 49 (17:55): the rigging drops to C.** The bass moves D2 → C2 on the
 bar line (a short glide by bend is allowed; the arrival is on the step).
-**Bar 53 (17:59): C1 → B0.** Use B0 only if the palette stage measured
-that the bass still has level there; otherwise the whole fall is an octave
-up (D2 → C2 → B1). Track 4 `far` doubles the fall very quietly two octaves
+**Bar 53 (17:59): C2 → B1.** The whole fall is an octave up, **D2 → C2 →
+B1** (so bar 49 is D2 → C2, the bass having moved from D1 to D2 at one of
+its re-strikes before then): the palette stage measured B0 as loud as G1 in
+the recording, but its 31 Hz lies under the mix's 35 Hz low-cut, and the
+riff's bass is B1. Track 4 `far` doubles the fall very quietly two octaves
 up: it is TEARS, augmented. Ticks continue on every bar to bar 56: four
 ticks on B, then the riff. **No swell, no fill, no pickup into 18:03.**
 The entry of `mouse` is a wall arriving on a tick.
