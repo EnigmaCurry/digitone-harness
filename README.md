@@ -26,6 +26,7 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 ./digitone.py play SONG.toml         play a song
 ./digitone.py play SONG.toml --record out.wav
 ./digitone.py play SONG.toml --dry-run    print the MIDI events, send nothing
+./digitone.py stems SONG.toml DIR    record each track on its own
 ./digitone.py note --note C3 --channel 2
 ./digitone.py set filter_freq 64 --channel 1
 ./digitone.py probe filter_freq      same note at two values, compare the sound
@@ -89,6 +90,25 @@ filter_freq = [[0, 50], [16, 127], [31, 50]]
 
 `examples/four-tracks.toml` plays notes on whatever sounds are loaded.
 `songs/first-light.toml` is a complete piece with its own sound design.
+
+## Stems
+
+Over USB the Digitone sends only its stereo mix, so `stems` plays the song once
+per track, with only that track's notes, and writes `DIR/track-N.wav`. It takes
+as many passes as there are tracks with notes.
+
+- All passes go into one continuous recording that is cut into equal slots, so
+  the stems line up with each other (measured: within about 2 ms). Each starts
+  with the same half second or so of lead-in.
+- Each stem includes that track's own share of the chorus, delay and reverb.
+- `--tail` (default 4 s) is the gap left after each pass for echoes to die
+  away. Raise it for long reverbs or high delay feedback.
+- The stems are not a perfect split of one performance: free-running LFOs are
+  at a different point in each pass, and a track alone never runs out of
+  voices the way the full mix can.
+
+Only one program can use the Digitone's MIDI port at a time. A second
+`digitone.py` started while another is running stops with a message.
 
 ## Voices
 

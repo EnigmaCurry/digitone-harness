@@ -169,13 +169,17 @@ def build(song):
     return setup, events, loops * steps * step_dur
 
 
-def play(midi, setup, events, duration):
-    """Stream events to the Digitone in real time. Always releases held notes."""
+def play(midi, setup, events, duration, start=None):
+    """Stream events to the Digitone in real time. Always releases held notes.
+
+    start: time.monotonic() value at which step 0 falls (default: right away).
+    """
     for msg in setup:
         midi.send(*msg)
-    time.sleep(0.05)  # let the sound settle before the first note
+    if start is None:
+        start = time.monotonic() + 0.05  # let the sound settle before the first note
+    time.sleep(max(0, start - time.monotonic()))
     held = set()
-    start = time.monotonic()
     try:
         for t, order, msg in events:
             delay = start + t - time.monotonic()

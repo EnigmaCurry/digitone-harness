@@ -4,6 +4,7 @@
   digitone.py info                   show how Linux sees the Digitone
   digitone.py params                 list parameter names and CC numbers
   digitone.py play SONG.toml         play a song file (see README.md)
+  digitone.py stems SONG.toml DIR    record each track on its own into DIR
   digitone.py note [--note C4]       play one note on a track
   digitone.py set NAME VALUE         set one sound parameter (0-127)
   digitone.py probe NAME             record a note at two values of a
@@ -16,6 +17,7 @@ Recording needs the Digitone in USB AUDIO/MIDI mode.
 """
 import argparse
 import array
+import errno
 import math
 import os
 import re
@@ -51,7 +53,13 @@ class Midi:
         if card is None:
             sys.exit("Digitone not found. Is it plugged in and switched on?")
         self.card = card
-        self.fd = os.open(f"/dev/snd/midiC{card}D0", os.O_RDWR | os.O_NONBLOCK)
+        try:
+            self.fd = os.open(f"/dev/snd/midiC{card}D0", os.O_RDWR | os.O_NONBLOCK)
+        except OSError as e:
+            if e.errno != errno.EBUSY:
+                raise
+            sys.exit("The Digitone's MIDI port is in use by another program, probably another\n"
+                     "digitone.py. Only one can use it at a time: wait for it to finish.")
 
     def send(self, *data):
         os.write(self.fd, bytes(data))
@@ -184,6 +192,55 @@ def cmd_play(args):
         show(args.record, rec.stop(args.tail))
 
 
+def cmd_stems(args):
+    """Record each track on its own, in one continuous recording cut into
+    equal slots, so that the stems line up with each other sample for sample."""
+    try:
+        data = song.load(args.song)
+        setup, events, duration = song.build(data)
+    except (song.SongError, OSError) as e:
+        sys.exit(f"{args.song}: {e}")
+    tracks = []
+    for key, track in sorted(data.get("track", {}).items()):
+        ch = track.get("channel", int(key)) - 1
+        own = [e for e in events if e[2][0] & 0x0F == ch]
+        if any(e[1] == song.ON for e in own):
+            tracks.append((key, own))
+    if not tracks:
+        sys.exit(f"{args.song}: no track has any notes")
+    slot = duration + args.tail
+    print(f"{len(tracks)} stems, {slot:.0f} s each: about {len(tracks) * slot / 60:.1f} minutes")
+
+    os.makedirs(args.outdir, exist_ok=True)
+    midi = Midi()
+    with tempfile.TemporaryDirectory() as tmp:
+        whole = os.path.join(tmp, "stems.wav")
+        rec = Recorder(whole, midi.card)
+        base = time.monotonic() + 0.05
+        try:
+            for i, (key, own) in enumerate(tracks):
+                print(f"track {key}...")
+                # Sounds and effects are set once; every pass plays through them.
+                song.play(midi, setup if i == 0 else [], own, duration, start=base + i * slot)
+        except KeyboardInterrupt:
+            rec.proc.terminate()
+            sys.exit("stopped: no stems written")
+        rec.stop(max(0, base + len(tracks) * slot - time.monotonic()))
+
+        with wave.open(whole, "rb") as w:
+            fmt, rate = w.getparams(), w.getframerate()
+            frames = w.readframes(w.getnframes())
+    size = fmt.sampwidth * fmt.nchannels
+    for i, (key, _) in enumerate(tracks):
+        # Slot i of the recording. Each stem keeps the same short lead-in.
+        a, b = round(i * slot * rate) * size, round((i + 1) * slot * rate) * size
+        path = os.path.join(args.outdir, f"track-{key}.wav")
+        with wave.open(path, "wb") as out:
+            out.setparams(fmt)
+            out.writeframes(frames[a:b].ljust(b - a, b"\0"))
+        show(path, analyze(path))
+
+
 def cmd_note(args):
     midi = Midi()
     note = song.parse_pitch(args.note)
@@ -270,6 +327,13 @@ def main():
     s.add_argument("--tail", type=float, default=2.0, help="seconds to keep recording after the song ends")
     s.add_argument("--dry-run", action="store_true", help="print the MIDI events instead of sending them")
     s.set_defaults(fn=cmd_play)
+
+    s = sub.add_parser("stems")
+    s.add_argument("song")
+    s.add_argument("outdir", help="folder to write track-N.wav files into")
+    s.add_argument("--tail", type=float, default=4.0,
+                   help="seconds of silence to leave after each pass for echoes and reverb to die away")
+    s.set_defaults(fn=cmd_stems)
 
     s = sub.add_parser("note")
     s.add_argument("--channel", **channel)
