@@ -1,0 +1,155 @@
+# Undertow
+#
+# Thirteen slow bars in D minor: Dm | Bb | F | C, three times, then home to Dm.
+#   bars 1-4    pad and high plucks
+#   bars 5-8    bass and the lead melody come in
+#   bars 9-12   the lead's second phrase
+#   bar 13      resolves on Dm
+#
+# Where First Light moves by automation, this one moves by LFO: every track
+# has at least one LFO working on it. LFO destinations are the measured values
+# (54 filter frequency, 71 pan, 72 volume); rates come from the README's
+# formula and assume the Digitone's own tempo is about 81.5 bpm, as measured.
+# The LFO settings have not been played or recorded yet.
+#
+# Tempo: the delay's echo at delay_time 18 measured 414 ms. At 72.46 bpm that
+# is exactly two steps, so echoes land on eighth notes.
+
+bpm = 72.46
+steps = 208
+
+[fx]
+delay_time = 18
+delay_feedback = 50
+delay_mix = 127
+delay_width = 100
+reverb_decay = 100
+reverb_mix = 115
+chorus_mix = 110
+
+# Lead: a soft, round voice with a slow attack on the modulator so each note
+# blooms. LFO 1 adds vibrato-like movement to the tone.
+[track.1]
+repeat = 128
+play = [[64, 208]]
+notes = [
+  # second phrase (bars 9-12)
+  [0,  "A5",  8, 100], [8,  "G5",  4, 85],  [12, "F5",  4, 85],
+  [16, "D5",  6, 95],  [22, "F5",  2, 80],  [24, "Bb4", 8, 90],
+  [32, "A4",  4, 90],  [36, "C5",  4, 85],  [40, "F5",  8, 100],
+  [48, "E5",  8, 95],  [56, "G4",  8, 80],
+  # first phrase (bars 5-8), and its opening again in bar 13 to end on D
+  [64,  "A4", 6, 95],  [70,  "F4", 2, 80],  [72,  "D5", 8, 100],
+  [80,  "D5", 6, 90],  [86,  "Bb4", 2, 80], [88,  "F5", 8, 100],
+  [96,  "F5", 4, 95],  [100, "E5", 4, 85],  [104, "C5", 8, 90],
+  [112, "E5", 6, 95],  [118, "D5", 2, 80],  [120, "C5", 4, 85], [124, "E5", 4, 90],
+]
+
+[track.1.sound]
+volume = 118
+a_level = 32
+a_attack = 40
+a_decay = 80
+a_end = 40
+amp_attack = 20
+amp_release = 60
+delay_send = 110
+reverb_send = 75
+# LFO 1: gentle tremolo, about 5 Hz.
+lfo1_dest = 72
+lfo1_speed = 123
+lfo1_mult = 5
+lfo1_depth = 76
+# LFO 2: slow drift across the stereo field, one cycle in about 8 s.
+lfo2_dest = 71
+lfo2_speed = 111
+lfo2_mult = 0
+lfo2_depth = 82
+
+# Bass: a low, driven sub. LFO 1 slowly moves its tone so held notes breathe.
+[track.2]
+repeat = 64
+play = [[64, 208]]
+notes = [
+  [0,  "D2",  11, 110], [12, "D2",  3, 90],
+  [16, "Bb1", 11, 110], [28, "Bb1", 3, 90],
+  [32, "F2",  11, 110], [44, "F2",  3, 90],
+  [48, "C2",  11, 110], [60, "C2",  3, 90],
+]
+
+[track.2.sound]
+a_level = 45
+a_decay = 90
+a_end = 60
+feedback = 20
+drive = 45
+filter_freq = 50
+filter_reso = 15
+amp_release = 35
+# LFO 1: opens and closes the filter once per bar (3.3 s), restarted by each
+# note (trig mode 1) so every bar breathes the same way.
+lfo1_dest = 54
+lfo1_speed = 121
+lfo1_mult = 1
+lfo1_mode = 1
+lfo1_depth = 89
+
+# Pad: wide, detuned chords with a slow attack. LFO 1 drifts the tone and
+# LFO 2 works on a second destination at a different rate, so the two never
+# line up the same way twice.
+[track.3]
+repeat = 64
+notes = [
+  [0,  ["D3", "A3",  "F4"], 15, 80],
+  [16, ["D3", "Bb3", "F4"], 15, 80],
+  [32, ["C3", "A3",  "F4"], 15, 80],
+  [48, ["C3", "G3",  "E4"], 15, 80],
+]
+
+[track.3.sound]
+volume = 88
+a_level = 30
+feedback = 25
+detune = 55
+harmonics = 78
+filter_freq = 70
+filter_reso = 15
+amp_attack = 50
+amp_release = 85
+chorus_send = 115
+reverb_send = 90
+# LFO 1: filter sweep, one cycle in about 6 s.
+lfo1_dest = 54
+lfo1_speed = 127
+lfo1_mult = 0
+lfo1_depth = 84
+# LFO 2: pan, one cycle in about 4 s. Against LFO 1 the pattern repeats only
+# every 12 s, longer than the 3.3 s bar.
+lfo2_dest = 71
+lfo2_speed = 111
+lfo2_mult = 1
+lfo2_depth = 94
+
+# Plucks: short high notes that scatter through the delay.
+[track.4]
+repeat = 16
+notes = [
+  [0, "D6", 1, 80], [3, "A5", 1, 60], [6, "G5", 1, 70], [10, "C6", 1, 65], [13, "F5", 1, 60],
+]
+
+[track.4.sound]
+volume = 105
+a_level = 40
+a_decay = 30
+a_end = 0
+amp_decay = 25
+amp_sustain = 0
+amp_release = 30
+delay_send = 127
+reverb_send = 60
+# LFO 1: full-depth auto-pan, about 0.6 s per cycle, so successive plucks land
+# in different places.
+lfo1_dest = 71
+lfo1_speed = 103
+lfo1_mult = 4
+lfo1_depth = 127

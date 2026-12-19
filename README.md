@@ -134,9 +134,51 @@ Value mappings learned along the way (raw CC values):
 - `filter_type`: 1 is a lowpass. 0 and 2 let the sound through with the cutoff
   at zero.
 - `pan`: 0 is hard left, 127 hard right.
-- `lfo1_dest` / `lfo2_dest`: 0, 64 and above do nothing audible; 17, 18, 21,
-  24, 30, 34, 42, 44 and 45 are among the values that do. Which destination
-  each value selects is not mapped yet.
+
+## LFO notes
+
+All of this is from measurement on one Digitone (2026-12-18).
+
+Destination values (`lfo1_dest`, `lfo2_dest`). They do not follow the order of
+the manual's Appendix C. Found by putting a fast, full-depth LFO on each of the
+128 values and measuring how the note wobbled:
+
+| Value | Destination | Evidence |
+|------:|-------------|----------|
+| 0 | none | no wobble |
+| 17 | algorithm (likely) | timbre changes on a pure sine |
+| 18 | ratio C | pitch of a pure sine jumps |
+| 19 | ratio A (likely) | silent on a pure sine, audible once A is turned up |
+| 20 | ratio B (likely) | silent on a pure sine, audible with both outputs mixed |
+| 24 | mix (likely) | brings the second output into a pure sine |
+| 54 | filter frequency | opens a closed filter and lets the brightness through |
+| 55 | filter resonance | makes a closed filter louder but not brighter |
+| 57 | filter envelope (attack or depth) | opens a closed filter with a slower rise |
+| 62 | filter base or width (likely) | level of a pure sine swings, pitch steady |
+| 70 | drive (likely) | level changes; sits just before pan |
+| 71 | pan | stereo balance swings 11 dB, nothing else moves |
+| 72 | volume | level swings 7 to 8 dB, pitch steady |
+| 73-75 | reverb, delay, chorus send (likely) | follows the manual's amp order; 75 shows a stereo effect |
+
+Values 34, 42, 44, 45 and 50 also modulate pitch or timbre strongly but are
+not identified. Other values showed no wobble on the test sounds.
+
+Rates. The LFOs and the delay both follow the Digitone's own tempo (PTN/TEMPO
+on the device), not the song's `bpm`. Measured: `delay_time` 18 gives 414 ms,
+and an LFO with `lfo1_speed` 110, `lfo1_mult` 8 cycles every 30 ms. Both fit a
+device tempo of about 81.5 bpm (a 2.94 s bar) if:
+
+- delay time is in 1/128 notes: `delay_time` x bar / 128
+- one LFO cycle lasts bar x 128 / ((speed - 64) x 2^mult)
+
+The LFO formula rests on that one rate measurement; other settings were not
+measured reliably. If the tempo is changed on the Digitone, both scale with it.
+
+Other LFO findings:
+
+- `lfo1_depth` is bipolar: 64 is no modulation, 0 and 127 are full depth in
+  opposite directions.
+- `lfo1_mode` 1 (and 3, 4) restarts the LFO on each note; 0 and 2 do not.
 
 ## Tests
 
