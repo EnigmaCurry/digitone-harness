@@ -1,0 +1,14 @@
+{
+  "2": {
+    "role": "tenor bass, off the kick",
+    "summary": "A dry FM bass an octave above the kick (F2 to G3). Bars 5-12 one G per bar between the kick's two hits; from 13 off-beat eighths (steps 2, 6, 14) that repeat whatever pitch the kick has just played (F, Bb, C), with octave pops in 37-44 and 59-74. In the kick's silence (49-58) it holds long notes, two bars each: G, F, Bb, C, D. In 83-90 it takes the steps the kick has left (4 and 12); 91-105 it thins and fades with the kick."
+  },
+  "3": {
+    "role": "dub chord stabs, held chords in the break",
+    "summary": "Short three-note chords in G minor (G3 to Bb4) on the 16th after the kick's hits (steps 3 and 11), sent to the dotted-eighth delay. One every two bars in 3-12, up to three a bar by 37-44 and 67-74; the chord after step 10 follows the kick's pitch (F, Bb or C). In the kick's silence (49-58) the same sound is held as slow chords, two bars each (Gm, F, Bb, C, Dm), with the filter opening. Thins from 75; a last stab in bar 105 is left to the delay and reverb."
+  },
+  "4": {
+    "role": "hat, 3 against 4",
+    "summary": "An FM noise hat that ticks every 3 steps (the length of one delay echo) against the kick's four, loudest where it lands on an off-beat eighth, restarted every 4 bars. Silent in 1-12; every 6 steps in 13-16; full pattern 17-44 and 59-82 with an open hat at phrase ends from bar 32; thins in 45-48, silent 49-52, builds alone through 53-58 to a 16th-note bar before the kick returns; halves in 83-90, sparse to 104, then out."
+  }
+}

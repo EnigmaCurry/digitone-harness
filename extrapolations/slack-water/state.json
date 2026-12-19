@@ -4,7 +4,10 @@
  "key": false,
  "tail": 4,
  "trials": {
-  "2": "passed"
+  "2": "passed",
+  "1": "passed",
+  "3": "passed",
+  "4": "passed"
  },
  "feedback": {}
 }

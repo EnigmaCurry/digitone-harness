@@ -1,0 +1,14 @@
+{
+  "1": {
+    "role": "pulsing sub bass",
+    "summary": "A 3+3+2 pulse below the seed's pad, measured almost entirely below 150 Hz. Long D2 notes from bar 9, the pulse from bar 17 on a D pedal, stepping to Eb2 with the seed in bars 31-46. Out for bars 47-58. From bar 59 it alternates A1 and G1 two bars each under the seed's E and D, busiest in 59-90, thinning to 96; one long G1 under the last chord, bars 99-105."
+  },
+  "2": {
+    "role": "plucked echo figure",
+    "summary": "Short plucks two octaves above the seed (A5 to E7) sent into the dotted-eighth delay, using only the seed's pitches and changing Eb/E/D with it. One note a bar from bar 7, growing to four or five a bar by bar 31; thins to single G and A notes through the seed's hold in 49-56; silent 57-58; densest in 59-81, thinning to 97; climbs the last chord once, a note a bar, in 99-102."
+  },
+  "4": {
+    "role": "hat",
+    "summary": "An FM hat, mostly above 8 kHz: offbeat eighths with quiet sixteenths, and a rise-and-fall run of sixteenths in the bars where the seed's tone swells (its Eb and E bars). Plays bars 17-46, a rising one-bar roll in bar 57 into the seed's silent bar 58, then 59-96 with sixteenths throughout, fading from 87. Silent in 1-16, 47-56, 58 and from 97 to the end."
+  }
+}

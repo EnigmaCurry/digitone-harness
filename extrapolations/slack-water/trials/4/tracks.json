@@ -1,0 +1,14 @@
+{
+  "1": {
+    "role": "bass",
+    "summary": "Roots under the seed's motifs, A1 to G2, centred on G. Enters in the seed's silence at bar 13 with four-bar notes; climbs A C D E through bars 49-58; a pulse on steps 0, 6 and 12 in bars 59-76 and 79-90 (held G under the Bb in 77-78); long notes again from bar 91, ending on G under the last call. Dry, centred, silent in bars 1-12."
+  },
+  "2": {
+    "role": "hats",
+    "summary": "FM noise hats on the seed's three-step echo spacing (steps 0 3 6 9 12, then 14). One hat every four bars at step 12 through the seed's silence (bars 15-27), continuing the seed's two calls; the pattern fills in over bars 29-48, thins to one hat a bar in 49-56, is complete in 59-76, fullest with open hats in 83-90, thins out by 98; single hats at bars 99 and 107. Heavy delay send on the sparse hats. Silent in bars 1-14."
+  },
+  "3": {
+    "role": "pad",
+    "summary": "Two soft, dark voices between D3 and E4, below the seed, playing from bar 1 to bar 108. The upper voice is the seed's melody at one note per four bars: D C A G in bars 29-48, G A C D E in bars 59-76, D to E after the calls at the start and the end. The lower voice follows six steps later in fifths, fourths and sevenths; it takes the Bb only after the seed has (bars 79-80 and 87-88). Chorus and reverb, slightly left."
+  }
+}
