@@ -351,7 +351,616 @@ voice, from 0:23).
   its first appearance as a move in the bass.
 - The impact here was velocity 60. `flood`'s can be full.
 
+## 2026-12-19: concept and arrangement, second version
+
+**Why.** A person listened to `credits` and `kneeling` under the narrator:
+"It did not work well, I hear a very low note in the background, repeating
+every so often, not music." Both sections measured 30 to 40 dB under the
+voice in the speech band. The plan had asked for exactly that, so the plan
+was rewritten. **Everything above this entry describes the first version**
+and is kept as a record; where it disagrees with `concept.md` and
+`arrangement.md` as they now stand, they are right.
+
+**What this stage did.** Rewrote `concept.md` and `arrangement.md` in
+full, changed the values of `common.LADDER`, added `tools/rows.py`. No
+notes, no recordings. `./compose.py build starwitch-ch1` has no PROBLEM
+lines (it still assembles the two old section files).
+
+Kept, as asked: the title, 120 bpm in 2/4 (a bar a second),
+`arrangement.json` (untouched: 24 sections, the same bars, times and
+energies), the motifs and their names, the four sounds.
+
+Changed:
+
+- **The point of view.** The band is Amelia's and plays from the first
+  step: a picked figure on a clean track 3, a bass line that moves,
+  something on the bar line. The Queen has no band; THRONE, drive and
+  reverb are laid across it. What is withheld until 18:03 is MOUSE's two
+  measures in succession, its key, the open drive for more than nine
+  bars, hats and double kick. Not sound.
+- **CELL is heard from 0:00** as the picking rhythm of "the picked
+  figure" (three notes at steps 0, 6, 10 and a pickup at 14). Its three
+  pitches change through the piece (squeezed 1–5–b9 in the Queen's hall,
+  open 1–5–9 = MASTS on the ship, 1–5–3 in `brownies`, 1–5 and a gap at
+  the end). Process C is now "the figure becomes the riff".
+- **Harmony moves.** Each scene has a round of roots for the bass: the G
+  round (G G Ab G | G G Db G, whose last two measures are VERDICT), the
+  ship's changes of shape over the hum, the contour round G F Eb D in
+  `alone`, the coda round B G A B.
+- **The level ladder** has three columns now: the row level (what the
+  energy check compares), the speech band as recorded, and what the band
+  plays. Speech band from −32 (energy 2) to −25 (energy 8): about 1 dB a
+  step, 18 to 11 dB under the voice in the mix. Row level −30 to −17.
+  `common.LADDER` = {1: −42, 2: −30, 3: −28.5, 4: −27, 5: −25, 6: −22.5,
+  7: −20, 8: −17}.
+- **Drums before 18:03.** The first version refused any snare before the
+  peak. The brief asks for half-time kick and snare at energies 4 to 5,
+  so the kit is in `kneeling` (a heartbeat for a kick, a soft snare),
+  `flood` (half-time under THRONE, which is how THRONE's 27 steps are
+  heard to cross a bar line), `surge`, `alone`, `wake`, `cat`, `ignite`.
+- **The silences.** Only 0:21–0:25 (the last chord's reverb), 5:30–5:33
+  (the C#5 alone) and the end. The first version's "nothing" at 3:14–3:23,
+  10:49–11:32 and 19:47–19:50 are rows of energy 2 with the voice
+  speaking, and the check requires them to be heard: they are now one
+  guitar, held chords with a plucked bass, and the figure's two notes.
+- Every section's plan. Scene 1 (`credits` to `verdict`) is worked out
+  bar by bar; the later sections say what each track plays, the roots,
+  the cues and the hand-overs.
+
+**Facts found on the way.**
+
+- The window for the music's speech band **as recorded** is voice − 10 to
+  voice + 6: **−36 to −20 dBFS** for the average row, −34 to −21.5 safe in
+  every row. `python3 compositions/starwitch-ch1/tools/rows.py` prints it
+  per row. (The note handed to the palette stage says "about −42 to −26
+  as recorded"; by the check's own arithmetic in `compose.py`,
+  `under = voice − (band − 12)`, that is 6 dB too low at both ends. A
+  sound recorded at −42 in the band is 28 dB under the voice and fails.)
+- 19:47–19:50 is a row of energy 2 in which the voice speaks (−24.1), so
+  it needs the band at −34.1 or more. It cannot be silent.
+- The energy check compares the level of everything, not the speech band,
+  and wants rows three energies apart to differ by 1 dB or more.
+- Pauses of one second in the narration: 0:27.5, 4:06, 4:39, 7:36.5,
+  10:26.5 (just before the clock's first tick), 14:09 (just before
+  `brownies`).
+
+**What I am unsure about.**
+
+- **The bottom of the ladder is not measured.** Energies 2 to 5 depend on
+  sounds that do not exist yet. If the clean guitar alone cannot reach
+  −32 in the band without sounding loud as a whole, or the chug cannot
+  reach −29 while still muted, the table in `concept.md` must be
+  corrected by the palette stage, early.
+- **Whether a clean picked figure under a narrator is pleasant or
+  distracting** for six minutes of ship scenes. The plan changes its
+  speed or kind in every section and adds no tunes, but only a listener
+  can say.
+- **`flood` with a kit.** The measured flood had impacts, not a snare,
+  and sat at −26.7 in the band. A snare adds there. The section has the
+  wall's filter to pull, and may have to drop the snare to a lower
+  velocity.
+- **The row 3:13–3:23** is carried by one clean guitar from its first
+  bar, because the SWISH is above the band. If the state change on track
+  3 at the end of `whisper` leaves a hole, the row fails.
+- **Track 3 changes state about thirty times.** Each needs half a bar of
+  silence, named in the section plans. I have not counted voices through
+  them.
+- **The clean figure's ring against the voice budget**: notes at steps 0,
+  6, 10, 14 that each ring 4 to 6 steps overlap in twos.
+- Events placed inside rows without a time in the outline are still
+  guesses (the surge at 4:18, "they held" at 11:41, the fourth mast at
+  14:48, C → B at 17:59).
+
+**What the palette stage should know.**
+
+- The listener approved the four sounds: keep every existing state. Add:
+  1. **Track 3 `clean`**: picked, fast attack, a note that rings 4 to 6
+     steps, short release (voices), no drive, enough FM depth for a pluck,
+     some reverb send. Record the squeezed figure (G3 D4 Ab4, pickup D4)
+     on CELL and the open one (C#4 G#4 D#5) and write down the speech band
+     of each. Target alone: about −33.
+  2. **Track 2 `line`**: a bass in octave 2 (G2, Ab2, Db3) heard as pitch
+     above 300 Hz. `a_level` is the control (82 with drive 55 measured
+     −27.6 in the band, which is too much: find the setting for about
+     −36 to −34).
+  3. **The chug in the band.** As it stands its speech band is −39.
+     Record it with `filter_freq` from 56 to 66 and with drive 0, 30 and
+     60, on G2 with fifths and on a single G3 and D3; the plan needs it
+     at about −30 without drive (`whisper`, `grit`, `orbit`) and −29 with
+     a little (`kneeling`, `wake`).
+  4. **`pad` in the middle register** (C#3+G#3+D#4) with the filter open,
+     at the ladder's 2: `inventory` holds it for 43 bars.
+  5. **A soft kick that is heard as a knock** (the heartbeat is steps 0
+     and 3 of it), and the kit's snare at low velocity as a rim.
+- Add the speech-band column of the ladder to `common.py` (I was allowed
+  to change `LADDER`'s values only). The comment over `LADDER` ("3 dB a
+  step") and `SPEECH_LIMIT`'s comment ("aim for −24") are now stale, as
+  is the "aim for −24" in `instruments.md`: the aim is the ladder's
+  column, −32 to −25.
+- `motifs.md` needs the picked figure and the rounds; `concept.md`
+  defines them.
+- The audition should begin with ten seconds of `credits`' texture: it is
+  the thing the first version did not have.
+
+**What the section stages should know.**
+
+- `sections/01_credits.py`, `sections/02_kneeling.py` and `continuity.md`
+  belong to the first version. Write them again from `arrangement.md`;
+  from the old `kneeling` only the hit at bar 1 (impact, bass, half-driven
+  chord cleaning as it rings) is kept, with a G3 added to the chord.
+- Read the three columns of the ladder. Reach a row's speech band with
+  track 3 first (`filter_freq`, velocity), then check the row level.
+- A figure repeats. Changes go where `arrangement.md` puts them.
+
+## 2026-12-19: sounds and motifs, second palette (the quiet band)
+
+The stage was run again after a person listened to `credits` and
+`kneeling` under the narrator and heard "a very low note in the
+background, repeating every so often, not music". "Measured" below is
+from recordings made in this stage; nobody has listened to any of it.
+
+**What this stage did.** Kept every sound and motif of the first palette
+as it was (the listener approved them). Added the states and helpers the
+revised plan needs for the band when it is quiet, recorded them, and put
+26 seconds of them at the front of the audition. Four recordings: each
+new sound alone (`experiments/e4.py`), the band together at energies 2 to
+5 (`e5.py`), and the audition twice.
+
+New in `common.py`:
+
+- Track 3 `CLEAN` (the picked guitar: a pluck, no drive, filter open,
+  short release), `MUTED` (palm mute without drive, in the band),
+  `GROOVE` (`CHUG` with its filter at 70), `PAD_MID` (held chords in
+  octaves 3 and 4). `a_decay` and `a_end` are now keys of every track 3
+  state, so the approved four carry `STEADY` (100, 100: what the patch
+  had).
+- Track 2 `LINE`: a bass in octave 2 with `a_level` 80 and drive 35, at
+  a low `volume`, heard as pitch above 300 Hz.
+- Track 1 `KNOCK`: the soft kick with more of operator A at its front.
+- `figure()` and `SHAPES` (the picked figure in its six shapes),
+  `arpeggio()`, `muted()`, `bass_line()` and the four rounds (`G_ROUND`,
+  `SHIP_WALK`, `CONTOUR_ROUND`, `CODA_ROUND`).
+- `LADDER` corrected from the measurements, and `LADDER_SPEECH` and
+  `SPEECH_WINDOW` added.
+
+**The speech-band level of each, as recorded** (the window is −36 to
+−20; the full table is in `instruments.md`, "The quiet band"):
+
+| What | Level | Speech band | Under the voice in the mix |
+|---|---:|---:|---:|
+| Clean figure and bass line, energy 2 (audition bars 1–10) | −28.0 | −31.6 | 17.5 |
+| Clean arpeggio, bass, knock (bars 11–14) | −27.7 | −29.8 | 15.7 |
+| Muted 8ths without drive, soft kick, rim, bass (bars 15–18) | −27.0 | −28.9 | 14.8 |
+| The groove: muted 16ths with fifths, bass, heartbeat kick, snare (bars 19–22) | −23.1 | −29.5 | 15.4 |
+| Held chord and plucked bass (bars 23–25) | −28.5 | −33.2 | 19.1 |
+| `CLEAN` alone, squeezed figure, at `volume` 80 | −27.3 | −30.1 | |
+| `LINE` alone, G2 held, at `volume` 90 | −27.3 | −30.7 | |
+| `KNOCK` alone, once a bar | −35.6 | −38.9 | |
+
+The approved part of the audition measures as it did: flood −17.1 with
+its speech band at −26.5, MOUSE −17.3 and −25.6, with hats and lead
+−16.8 and −24.5. Whole-file peak −4.9 (in the flood; it was −5.8 with
+the same notes in the first palette).
+
+**Changed in the plan files, and why.**
+
+- `concept.md`: the ladder's rows 2, 3 and 5 (row levels −29, −28,
+  −24.5; speech band of 2: −31.5) and the paragraph that said the bottom
+  was not measured. The clean figure with a bass under it cannot be much
+  below −29 as a whole while its speech band is safely above −34, so
+  energies 2 to 4 are only 2 dB apart in level. They differ in what is
+  played. The energy check compares rows three or more apart (2 against
+  5: 4.5 dB; 3 against 6; 5 against 8), and those are clear.
+- `concept.md`: the track table now names the new states.
+- `arrangement.json`: `audition_bars` 60 → 86. Nothing else.
+- `instruments.md`: a new first section, "The quiet band"; the stale
+  "aim for −24" replaced by the window and the ladder's column.
+- `motifs.md`: the picked figure and the rounds.
+
+**For the listener: what to listen for in `previews/audition.wav`** (and
+`previews/audition.mix.wav` if the driver wrote one):
+
+- **0:00–0:10** is the question this stage exists for: is this music? A
+  clean guitar picks three notes and a pickup, a bass moves under it (G,
+  G, A flat, G), a tick joins at 0:04 and a heartbeat at 0:08. This is
+  the level and kind of the quietest passages of the piece. Is the bass
+  heard as notes or as a rumble? Is the guitar pleasant, or too plain,
+  too bright, too percussive?
+- **0:10–0:14**: the same guitar running in 8th notes. Too pretty, too
+  much like a music box?
+- **0:14–0:18** and **0:18–0:22**: the palm-muted guitar without drive,
+  then with a little drive and fifths. Do these read as a guitar being
+  muted, and does the second read as a band with a kick and snare?
+- **0:22–0:25**: a held chord with a plucked bass. It is the least
+  musical of the five by design (43 seconds of the piece rest on it).
+- From **0:26** the audition is the one already approved.
+
+**What I am least sure of.**
+
+- **Whether `CLEAN` is a guitar or a toy.** It is an FM pluck with one
+  modulator; measured it is nearly a sine after the attack. If it is too
+  plain, `a_level` (50, tested to 72) and `a_end` are the controls; if
+  it is too sweet, a little drive (not tested).
+- **The level against the voice.** Everything new sits 15 to 19 dB under
+  the narrator in the speech band by measurement. That number is a
+  guess of the harness's, never confirmed by ear. If the band is still
+  too far back, `CLEAN`'s `volume` has 6 dB of room before the row
+  passes −28 in the band; if it crowds the words, 3 dB down is still
+  inside the window.
+- **Two takes of the same bars differed by 1.7 dB in the speech band**
+  (bars 1–4: −31.4, then −33.1). A row planned near −34 can fail on a
+  bad take.
+- **`PAD_MID`** is 5 dB louder as a whole than in the speech band, and
+  19 dB under the voice with its attack counted. `inventory` should
+  measure it early and may need the chord an octave higher.
+- **The reverb tail of `CLEAN`** is nothing at send 30 (the bar after a
+  chord: −74.8). The plan's "its reverb tail dies" at 0:21 needs the
+  send raised for that chord, and that is not recorded.
+- **`KNOCK`** was measured, not compared by ear with the heartbeat the
+  listener approved. It has less low end (−38 against −33).
+
+**What the section stages should know.**
+
+- Start from the audition's first 26 bars: they are `credits`,
+  `sails`, `whisper`/`grit`, `kneeling` and `inventory` in miniature,
+  with the velocities that gave the levels above.
+- In a groove the level is the bass and the kick. At full velocity the
+  `kneeling` groove peaked at −7.2, as loud as the peaks; the audition
+  has `BASS_MUTED` at 0.55 velocity and kicks at 72 and 56.
+- The ship's figures (C#4 and up) are about 2 dB hotter in the speech
+  band than scene 1's at the same `volume`.
+- `SOFT_KICK` is a thud with nothing in the band; the plan's "soft
+  kick" is `KNOCK`. The ticks have nothing in the band either: where the
+  plan says "the picking is the pulse", it is.
+- `sections/01_credits.py` and `02_kneeling.py` are still the first
+  version's and still build; they are to be written again.
+
+## 2026-12-19: sounds and motifs, second palette, run again (one fix)
+
+**Why.** The stage's check failed on one thing: in the audition's groove
+(bars 19–22) track 3 struck G2 again at step 145 while the accent's G2
+from step 144 was still held.
+
+**What this stage did.** Nothing but that fix. `common.muted()` wrote an
+accent as one two-note chord of `length` steps (2 in the groove), and with
+16ths the root comes again one step later. The accent is now two notes:
+the root, never longer than the grid (1 step in 16ths, 2 in 8ths), and
+the fifth above, which rings the full `length` (2 steps at most, the
+smallest gap between accents, 14 → 16). The fix is in the helper, so
+`kneeling` and `wake`, which use it, inherit it. No sound, state, motif
+or note of the audition was otherwise changed.
+
+Checked: the driver's own check on the audition returns no problems; the
+build has no PROBLEM lines. The audition was recorded once more.
+**Measured**, bars 19–22: level −23.1, speech band −29.5, 15.4 dB under
+the voice in the mix: the same as before the fix to the decimal. The
+other quiet-band rows are within 0.3 dB of the table in the entry above
+(1–10: −27.9 / −31.5; 11–14: −27.8 / −29.9; 15–18: −27.0 / −28.9; 23–25:
+−28.8 / −33.5). Whole file: peak −4.9 dBFS, no flat-topped samples.
+
+**For the listener.** The notes on what to listen for in the entry above
+stand unchanged. By design the only audible difference is at 0:18–0:22:
+the root of each accent is now one clean 16th, not a note retriggered
+under itself.
+
+**What I am unsure of.** Nothing new; the list in the entry above stands.
+The audition's voice count reads 8 of 8 in the Queen's passage (it did
+before): `flood` should count its long releases.
+
+**What the section stages should know.** A helper that repeats one pitch
+on a grid must not hold a note past the next strike of that pitch: the
+build reports it as a PROBLEM. `muted()` is safe for any `length` now;
+`figure()`, `arpeggio()` and `bass_line()` were not changed and passed
+the same check in the audition.
+
+## 2026-12-19: section 1, `credits`, second version
+
+**Why.** The first `credits` was a drone and a pad, 40 dB under the voice
+in the speech band; the listener heard "a very low note … not music".
+This one is written from the revised plan. "Measured" is from recordings
+of this stage; nobody has listened to it.
+
+**What this stage did.** Rewrote `sections/01_credits.py` and the
+`credits` entry of `continuity.md`. Three previews. The build has no
+PROBLEM lines; voices up to 4.
+
+By design: from step 0 a clean guitar (track 3) picks the squeezed figure
+on CELL, ten measures (bars 1–20), over a bass (track 2) that walks the G
+round once and then leans Ab–G again; a tick (track 1) on the first bar
+line of measures 3 to 8. The figure's top note, Ab4, is in every measure
+and the bass and lower notes move under it (G3 D4 Ab4; over Ab: Ab3 Eb4
+Ab4; over Db: Db4 Ab4 with the third hit left out). The second half of
+the round rises to the Db: velocities, a brighter pluck, the guitar's
+reverb send opening. Measures 9 and 10 have no tick and no pickups. At
+bar 21 (0:20) the figure's three notes are strummed as one chord, ending
+on the bar line of 0:21; nothing is played in bars 22–25, and the chord's
+reverb is what is left.
+
+**Measured (third take, `previews/credits.wav`).**
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 0:00–0:21 | 2 | −27.3 (ladder −29) | −30.3 (ladder −31.5) | 16.7 |
+| 0:21–0:25 | 1 | −41.7 (ladder below −42) | −48.2 | voice silent |
+
+Peak −13.5 dBFS. No clicks listed. Bars 1–20 lie between −26.1 and −29.9
+(the lowest is bar 14, the Db measure's second bar, where the hit is left
+out); the mid band is within 3 dB from bar to bar throughout, so there is
+no bar in which the middle register is empty. The chord bar is −25.9. The
+tail: −36.6, −44.3, −53.4, −60.0, and −74.5 in the second after. The
+analyzer's "level changes by −11 dB at bar 22" and "−9 dB at bar 24" are
+the stop and the tail.
+
+The row is 1.7 dB over the ladder's level for energy 2 and 1.2 over its
+speech band. I left it there on purpose: the complaint was that the music
+was not heard, 16.7 dB under the voice is still in the quieter half of
+the 6 to 22 allowed, and the rows three energies above it (the groove,
+−23 in the palette) are clear of it by 4 dB.
+
+**Two faults found and fixed on the way.**
+
+- **A state set at step 0 is not in place for a note at step 0.** In the
+  first take the bass's first note had the drone's attack and sustain
+  (bars 1–2: 14 dB more below 150 Hz than bars 3–4, bar 2 at −24.7) and
+  the guitar's first bar was 2.5 dB down in the mid band. The audition's
+  first bars have the same fault. Fix: **`common.STARTING` is now `TICK`,
+  `LINE`, `CLEAN`, `FAR`**, not `HEART`, `DRONE`, `PAD`, `FAR`. Measured
+  after it: bars 1–2 match bars 3–4 below 150 Hz to 0.2 dB. The audition
+  still sets every state it uses, so it is unchanged in what it plays
+  (its first two bars should now measure as its bars 3–4 do; not
+  re-recorded).
+- **The last chord left no tail** with the effects as they start (bar 22
+  −42, bar 23 −86), even at send 112. `reverb_highpass` 0 and
+  `reverb_decay` 110 from bar 20 step 4 give the tail above. They are
+  left at those values across the boundary.
+
+**Changed in the plan files, and why.** `arrangement.md`, `credits`: an
+"as composed" paragraph (the chord is G3+D4+Ab4; the swell is velocity
+and `a_level` since `CLEAN`'s filter is already open; the reverb send and
+the two reverb parameters; the pickup dropped in measure 4; who sets
+which state for the hit; the starting states). `instruments.md`: the two
+findings above, at the top. `common.py`: `STARTING` and a comment.
+`continuity.md`: the `credits` entry rewritten; the `kneeling` entry
+marked as the first version's.
+
+**What I am unsure of.**
+
+- **Whether it is music to a listener.** By measurement it is in the band
+  in every bar and repeats a figure of four hits over a bass that changes
+  note. Whether the FM pluck reads as a guitar and the bass as notes is
+  for the person who listens.
+- **The chord G–D–Ab** as the last sound. It is a minor ninth left
+  hanging by design. If it sounds sour and not suspended, the plan's
+  G3+D4 is one line away (`CHORD`).
+- **The tail's length.** It is 20 dB down in two seconds and at −60 when
+  the hit lands. It could be longer (decay 120 measured: −45 at the
+  boundary) if the held breath should be fuller.
+- **Reverb high-pass 0** was only measured on this chord. It may let more
+  low end into the room than later sections want; `kneeling` should put
+  24 back when it goes dry.
+- **The tick** is above 5 kHz and by the palette's finding keeps time for
+  nobody on a small speaker; the picking is the pulse.
+- I could not run `tools/win.py` in this session (not permitted), so
+  nothing here is measured finer than a bar.
+
+**For the listener: `previews/credits.mix.wav`.** From 0:00: is a guitar
+figure heard under the credits, and a bass moving under it (it changes
+note at 0:04, 0:06, 0:12 and 0:14)? Does the figure get in the way of the
+words? At 0:20, one chord, and then four seconds in which it fades: does
+that read as the band stopping with the narrator?
+
+**What `kneeling` should know.**
+
+- `continuity.md` has the full state. Track 1 is in `IMPACT`. Tracks 2
+  and 3 are in `LINE` and `CLEAN`, **not** `DRONE` and `PAD`: set every
+  key of the states the hit needs, at local step −1 or earlier, never on
+  the step of the note.
+- The reverb is at high-pass 0 and decay 110 with a tail still falling
+  (−60 at the boundary). Put `FX_START`'s 24 and 100 back when the groove
+  goes dry at bar 7, or say why not.
+- The old `sections/02_kneeling.py` still builds but assumes `DRONE` and
+  `PAD`; it is to be written again.
+- This section's row is −27.3 with its speech band at −30.3. The row
+  0:25–0:31 (energy 3) should not be below that; the groove (energy 5)
+  must be at least 1 dB above it as a whole and was −23.1 in the palette.
+- Bar 26 of the song is the second bar of a measure on this section's
+  grid. The grid was broken off at bar 21, so `kneeling` starts its own.
+
+## 2026-12-19: section 2, `kneeling`, second version
+
+**Why.** The first `kneeling` was a drone, a dark pad and a heartbeat,
+37 dB under the voice in the speech band; the listener heard "a very low
+note … repeating every so often, not music". This one is written from
+the revised plan. "Measured" is from recordings of this stage; nobody has
+listened to it.
+
+**What this stage did.** Rewrote `sections/02_kneeling.py` and the
+`kneeling` entry of `continuity.md`. Six previews of the section and two
+of bar ranges. The build has no PROBLEM lines; its voice estimate is 7 of
+8 (by my count 6 at the hit, 4 in the groove).
+
+By design:
+
+- **Bars 1–4 (0:25).** One hit on the step: an impact, the bass on G1,
+  and the guitar on G2+D3+G3+D4 with about half the wall's drive, wet, in
+  the hall `credits` left. The drive is taken out of the chord over three
+  bars while it rings. A heartbeat (the kit's kick, soft) at bar 3.
+- **Bars 5–6.** The band's picked figure, once, clean, on the lean: Ab3
+  Eb4 Ab4 over Ab2, with a heartbeat. Not in the plan: see below.
+- **Bars 7–33 (0:31).** The first groove: muted 16ths with accents in
+  fifths on CELL and a little drive, a muted bass on CELL an octave
+  under, lub-dub for a kick, a soft snare on the bar line CELL leaves
+  empty. Bars 7–22 walk the G round once (G G Ab G | G G Db G), with a
+  hole in the Db measure and two pickups left plain. Bars 23–30: a root a
+  bar (G Ab …) and a pulse in every bar (lub-dub, snare-dub). Bars 31–33:
+  stuck on Ab. Nothing swells after bar 19. Bar 33 chokes two steps
+  before the cut.
+
+**Measured (sixth take, `previews/kneeling.wav`).**
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 0:25–0:31 | 3 | −25.6 (ladder −28) | −30.9 (ladder −31) | 17.6 |
+| 0:31–0:58 | 5 | −23.3 (ladder −24.5) | −29.3 (ladder −29) | 15.0 |
+
+Peak −8.2 dBFS. No clicks listed. In the speech band, bar by bar, the
+first row is −29.9, −30.2, −30.6, −31.5, −33.0, −31.0: no bar of it is
+out of the band. The groove, four bars at a time, is between −28.8 and
+−30.2 in the speech band; its quietest bar as a whole is the second bar
+of the Db measure (−26.9), where the hole is. The snare's noise is on
+the snare (air band −39 in the 150 ms round it, −55 or lower at the
+kicks). Against `credits` (energy 2, −27.3): the groove is 4 dB above
+it, the right way round. The last 0.15 s of the section is digital
+silence.
+
+The first row is 2.4 dB over the ladder's level for energy 3, outside
+the 1.5 the concept allows, with its speech band on the ladder. I left
+it: what is over is the hit's low end (the impact and G1), the bars
+after it fall from −23.2 to −29.1, and the groove's entry at 0:31 is a
+step of 5.7 dB from the bar before it. The concept says the speech band
+wins where the two disagree.
+
+**Three faults found on the way, all about when a parameter change is in
+place.** They matter to every later section.
+
+- **`common.drums` did not switch kick and snare in time.** With its
+  switch three eighths of a step before the hit, the snare had no noise
+  and the next kick had the snare's, in three takes running, though the
+  MIDI sent is identical to the audition's, where the snares measured in
+  place (I compared the events). With the switch 1.5 steps before, every
+  hit is right. **The helper's default lead is now 1.5 steps** (not
+  earlier than a quarter step after the hit before it).
+- **A state set half a step before a note is not reliably in place.**
+  The heartbeat of bar 3 came out in one take with the impact's level
+  and decay. Every state in this section is now set 1.5 steps or more
+  before its note, two tracks never on the same step; after that two
+  takes of the groove matched to 0.1 dB.
+- So **the section does not run to its last step**, as the plan asked:
+  `flood` must set three states before its first note, so bar 33 stops
+  after step 5 (track 1 after step 3). That is a quarter of a second of
+  dry silence before the cut. It anticipates the cue's stop by a quarter
+  of a beat, on purpose.
+
+**Changed in the plan files, and why.**
+
+- `common.py`: `drums()` has a `lead` argument, default 1.5 steps, and a
+  note of the measurement. This also changes when the audition switches
+  its kit (earlier, into gaps that are silent); the audition was not
+  recorded again.
+- `arrangement.md`: an "as composed" paragraph under `kneeling` (the
+  chord's voicing; the figure in bars 5–6; the kit soft for heartbeat
+  and snare; the hole; snare-dub; the filter; the choke; the reverb put
+  back) and a note at the head of `flood` about where it starts from.
+- `instruments.md`: "Found in `kneeling`" at the top: the two lead-time
+  findings, the hit chord and the groove as measured.
+- `continuity.md`: the `kneeling` entry rewritten.
+- `tools/events.py` (new): prints the MIDI events of a song file between
+  two steps. It is how the audition's and this section's snare were
+  compared.
+
+**Departures from the plan I chose, not forced.**
+
+- **The figure in bars 5–6.** The plan had track 3 silent there while it
+  changed state, with the bass's Ab and a heartbeat covering. That is two
+  bars of exactly what the listener rejected, under "Chapter 1, Lonely".
+  The clean figure on Ab is the measure `credits` played twice, so the
+  band is recognisably the same band after the hit, and the groove's G
+  then answers its Ab.
+- **Snare-dub from bar 23**, not a second lub: one track cannot play kick
+  and snare on one step, and the snare is the newer sound.
+
+**What I am unsure of.**
+
+- **Whether the groove reads as a muted guitar and a band**, or as a
+  buzz with a thump. By measurement it is where the palette's groove was.
+- **The choke at 0:57.75.** A quarter second of nothing before the first
+  peak may read as a breath or as a dropout. If `flood` finds that states
+  set one step before its hit are reliably in place, `CHOKE` can go from
+  5 to 6 (one accent more, one step of air).
+- **The gap before 0:31.** The figure's last note ends at bar 6 step 5
+  and the last quarter second of bar 6 measured −59.5: a second small
+  silence, made by the same need. It falls under the last word of the
+  chapter title.
+- **The hit against the groove.** The hit bar (−23.2) is as loud as a
+  groove bar. Its peak is 5 dB lower (−13.1 against −8.2) and it has no
+  kick or snare, so by design it is a chord, not a louder groove; a
+  listener should say whether 0:31 still reads as the step up.
+- **The Db measure's hole** (half a second without guitar or bass, the
+  kit going on). In `credits` the same hole was one missing note.
+- **Why the lead needed varies.** Three eighths of a step worked in the
+  audition and never here. I do not know what differs; 1.5 steps is what
+  was measured to work, not a known safe minimum. The hats and double
+  kick of `mouse` leave less than that between hits.
+- The reverb's change back to `FX_START` at bar 6 step 7 falls under the
+  last of the figure's tail (send 30). Nothing shows in the measurements.
+
+**For the listener: `previews/kneeling.mix.wav`** (it starts two seconds
+before the section, at 0:23).
+
+- **0:25**, under "Episode 1 … Chapter 1, Lonely": one hit and a chord
+  that rings for four seconds and loses its edge. Is it heard as a chord,
+  and does it sit behind the words?
+- **0:29**: three picked notes, the guitar figure from the credits. Is
+  it recognised?
+- **0:31**: the groove. Does it read as a band (a muted guitar chugging,
+  a bass, a kick and a snare), and is it music with the voice over it?
+  Is the bass heard to move at 0:35, 0:43 (higher: the D flat) and 0:45?
+  From 0:47 the note changes every second; from 0:55 it stays on the
+  upper note. Does that feel like closing in?
+- **0:57.75**: everything stops for a quarter of a second before `flood`.
+  Breath or dropout?
+- Does anything cover the words? The groove is 15 dB under the voice by
+  measurement, the middle of what is allowed.
+
+**What `flood` should know.**
+
+- `continuity.md` has the full state. In short: track 1 is the kit at
+  `volume` 100 and `drive` 20 with the kick's parameters in; track 2 is
+  `BASS_MUTED`; track 3 is `GROOVE` with `filter_freq` 72; track 4 `FAR`;
+  the effects are `FX_START` and dry. Nothing is moving. Nothing rings.
+- **Set states at local step −2 to −1.5, a quarter step apart**, not at
+  −1 or −0.5. Tracks 2 and 3 are silent from bar 33 step 6, track 1 from
+  step 4.
+- `common.drums` switches 1.5 steps ahead. THRONE's extra kicks on
+  fractional steps close to a snare will get less; check the snare's
+  noise in the air band at the hit (`tools/win.py` on a 0.15-bar window)
+  as this stage did.
+- The piece's bar lines fall about 40 ms late in a preview's table, so a
+  hit on a bar line shows as a peak in the bar before. It is not a click.
+- `flood`'s bar 1 is the second bar of this section's last measure.
+- The groove is −23.3 with its speech band at −29.3; the ladder's 8 is
+  −17 and −25.
+
 ## Harness wishes
+
+- (`kneeling`, second version) A parameter change needs time before the
+  note it is for, and how much varied (0.375 steps failed for the kit's
+  switch here and worked in the audition; 0.5 failed for a whole state
+  in one take of two). A measured figure for this in the README, and a
+  build warning for a change closer than that to a note on its track,
+  would save every section from finding it again.
+- (`kneeling`, second version) `tools/win.py` on short windows was the
+  only way to see that a snare had no noise. A per-hit line in the
+  preview (air band in the 100 ms after each note of track 1) would show
+  it at once.
+
+- (`credits`, second version) The build could warn when a parameter is
+  set on the same step as a note of that track: measured here, the note
+  sounds with the old value.
+
+- (second palette) `./compose.py preview --audition` could take a file
+  (`--audition experiments/e4.py`) and a length, so that an experiment
+  does not have to be copied over `audition.py` and `audition_bars`
+  changed and put back.
+
+- (second version) The note the driver hands to the palette stage gives
+  the speech-band window as recorded as "about −42 to −26"; by
+  `cue_report`'s arithmetic it is −36 to −20. A line in each preview
+  giving the window per row as recorded would remove the sum altogether.
+- (second version) The energy check compares the full-band level only. A
+  row could pass by getting louder below 150 Hz while playing the same
+  thing; comparing density or the speech band as well would check what
+  the brief asks for.
 
 - Outline cues inside a row have no time. The subtitle file the outline was
   made from would let a composer place "cut off by another grunt" or "the

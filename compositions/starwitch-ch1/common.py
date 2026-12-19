@@ -9,8 +9,12 @@ is silent with `state(sec, track, STATE, at)` or crossed slowly with
 steps); a *phrase* is 4 bars (32 steps).
 
 Values marked "measured" come from recordings of this Digitone made in the
-palette stage (instruments.md has the numbers). Nobody had listened when
-this was written.
+palette stage (instruments.md has the numbers). A person listened to the
+first palette and approved its sounds (heart, tick, clank, impact, kit;
+drone and the basses; pad, wall, chug, riff; far, swish, shriek, lead):
+those states are unchanged. The states added in the second palette for the
+quiet band (KNOCK, LINE, CLEAN, MUTED, GROOVE, PAD_MID) are measured and
+unheard.
 """
 import math
 
@@ -65,6 +69,11 @@ TICK = dict(mix=127, b_level=127, feedback=0, a_level=0, lfo1_depth=64, lfo1_mul
             drive=0, volume=96, reverb_send=0)
 SOFT_KICK = dict(mix=0, b_level=0, feedback=0, a_level=40, lfo1_depth=72, lfo1_mult=4, amp_decay=48, amp_release=14,
                  drive=20, volume=104, reverb_send=0)
+# The soft kick as a knock: more of A at the front, so that the hit has
+# something between 300 Hz and 1 kHz and is heard on small speakers.
+# (SOFT_KICK itself measured -45 in the speech band: a thud only.)
+KNOCK = dict(mix=0, b_level=0, feedback=0, a_level=80, lfo1_depth=72, lfo1_mult=4, amp_decay=48, amp_release=14,
+             drive=20, volume=112, reverb_send=0)
 # The kit: this state, plus four parameters that `drums` switches per hit.
 KIT = dict(mix=0, b_level=0, feedback=0, a_level=40, lfo1_depth=76, lfo1_mult=4, amp_decay=50, amp_release=14,
            drive=60, volume=116, reverb_send=0)
@@ -101,6 +110,11 @@ BASS_MUTED = dict(amp_attack=0, amp_decay=34, amp_sustain=0, amp_release=10, a_l
                   filter_freq=127, volume=112, reverb_send=0, delay_send=0)
 BASS_OPEN = dict(amp_attack=0, amp_decay=96, amp_sustain=80, amp_release=14, a_level=58, drive=40,
                  filter_freq=127, volume=104, reverb_send=0, delay_send=0)
+# The bass as a line: octave 2, FM depth and drive up so that its harmonics
+# are heard as pitch above 300 Hz, and the level down so that the row is
+# not all bass. Held notes fall to a sustain; short ones are a pluck.
+LINE = dict(amp_attack=0, amp_decay=100, amp_sustain=60, amp_release=20, a_level=80, drive=35,
+            filter_freq=127, volume=60, reverb_send=0, delay_send=0)
 VERDICT_BASS = dict(amp_attack=8, amp_decay=127, amp_sustain=127, amp_release=50, a_level=62, drive=45,
                     filter_freq=127, volume=96, reverb_send=0, delay_send=0)
 
@@ -111,18 +125,32 @@ VERDICT_BASS = dict(amp_attack=8, amp_decay=127, amp_sustain=127, amp_release=50
 # of it reaches the narrator's band.
 WALL_PATCH = dict(
     phase_reset=1, algorithm=1, mix=0, level=127,
-    ratio_a=3, a_decay=100, a_end=100,
+    ratio_a=3,
     filter_reso=0, pan=64, delay_send=0,
 )
+STEADY = dict(a_decay=100, a_end=100)      # operator A held: the four sounds the listener approved
 
-PAD = dict(amp_attack=96, amp_decay=127, amp_sustain=127, amp_release=56, a_level=35, drive=0,
+PAD = STEADY | dict(amp_attack=96, amp_decay=127, amp_sustain=127, amp_release=56, a_level=35, drive=0,
            filter_freq=50, volume=72, reverb_send=50)
-WALL = dict(amp_attack=22, amp_decay=127, amp_sustain=127, amp_release=60, a_level=92, drive=110,
+WALL = STEADY | dict(amp_attack=22, amp_decay=127, amp_sustain=127, amp_release=60, a_level=92, drive=110,
             filter_freq=60, volume=88, reverb_send=90)
-CHUG = dict(amp_attack=0, amp_decay=40, amp_sustain=0, amp_release=8, a_level=75, drive=60,
+CHUG = STEADY | dict(amp_attack=0, amp_decay=40, amp_sustain=0, amp_release=8, a_level=75, drive=60,
             filter_freq=56, volume=110, reverb_send=0)
-RIFF = dict(amp_attack=0, amp_decay=90, amp_sustain=90, amp_release=10, a_level=96, drive=127,
+RIFF = STEADY | dict(amp_attack=0, amp_decay=90, amp_sustain=90, amp_release=10, a_level=96, drive=127,
             filter_freq=70, volume=102, reverb_send=4)
+
+# The same guitar played clean. CLEAN is picked: A falls after the attack
+# (a pluck), no drive, the filter open, a short release so that a ringing
+# note gives its voice back. MUTED is the palm mute with no drive and the
+# filter far enough open to be in the speech band; GROOVE is CHUG with the
+# filter raised for the same reason. PAD_MID is the pad for chords in
+# octaves 3 and 4.
+CLEAN = dict(a_decay=50, a_end=20, amp_attack=0, amp_decay=70, amp_sustain=0, amp_release=16, a_level=50, drive=0,
+             filter_freq=127, volume=72, reverb_send=30)
+MUTED = STEADY | dict(amp_attack=0, amp_decay=40, amp_sustain=0, amp_release=8, a_level=75, drive=0,
+                      filter_freq=90, volume=120, reverb_send=0)
+GROOVE = CHUG | dict(filter_freq=70)
+PAD_MID = PAD | dict(a_level=70, filter_freq=90, volume=54)
 
 # ---------------------------------------------------------------- track 4: SIGNAL
 #
@@ -163,12 +191,29 @@ REVERB_HALL = dict(reverb_decay=100)
 REVERB_ROOM = dict(reverb_decay=48)      # inside the witch pit
 
 # The level ladder (concept.md): the level of a whole outline row as
-# recorded, in dBFS, by the row's energy. 3 dB a step.
-LADDER = {1: -45, 2: -35, 3: -32, 4: -29, 5: -26, 6: -23, 7: -20, 8: -17}
-SPEECH_LIMIT = -20     # the music's 300 Hz to 3.4 kHz as recorded must stay below this under the voice; aim for -24
+# recorded, in dBFS, by the row's energy. Energies 2 to 5 and 8 are measured
+# (second palette, instruments.md); 6 and 7 are between them by design.
+LADDER = {1: -42, 2: -29, 3: -28, 4: -27, 5: -24.5, 6: -22.5, 7: -20, 8: -17}
+# The same rows in the speech band (300 Hz to 3.4 kHz) as recorded. This is
+# what a listener hears as the band's level behind the narrator, and it
+# hardly moves: energy is what is played, not how loud.
+LADDER_SPEECH = {2: -31.5, 3: -31, 4: -30, 5: -29, 6: -28, 7: -26.5, 8: -25}
+# Under the voice the speech band as recorded must stay inside this window
+# (6 to 22 dB under the voice after the mix's -12 dB; tools/rows.py has it
+# row by row). Safe in every row of this recording: -34 to -21.5.
+SPEECH_WINDOW = (-36, -20)
+SPEECH_LIMIT = SPEECH_WINDOW[1]
 PATTERN_VOLUME = 127
 
-STARTING = {1: (PULSE, HEART), 2: (FLOOR, DRONE), 3: (WALL_PATCH, PAD), 4: (SIGNAL, FAR)}
+# The piece opens with the band playing on its first step, so the patches
+# start in the band's states. (They used to start as HEART, DRONE and PAD
+# with the states set by automation at step 0. Measured in `credits`: the
+# first bass note then sounded with the drone's slow attack and full
+# sustain, 14 dB more below 150 Hz than the same note two bars later, and
+# the first guitar note was 2.5 dB down: a state set on the very step of a
+# note is not in place for that note. The same fault was in the audition's
+# first two bars.)
+STARTING = {1: (PULSE, TICK), 2: (FLOOR, LINE), 3: (WALL_PATCH, CLEAN), 4: (SIGNAL, FAR)}
 
 # The build's voice estimate reads each track's *starting* decay and
 # release. Tracks 3 and 4 start in long-release states, and the estimate
@@ -255,6 +300,91 @@ def cell(pitch, length=1.5, velocities=(100, 88, 92, 76), hits=CELL):
     """CELL on one pitch (or one pitch per hit): a 16-step measure."""
     ps = pitch if isinstance(pitch, (list, tuple)) else [pitch] * len(hits)
     return [(st, ps[i], length, velocities[i % len(velocities)]) for i, st in enumerate(hits)]
+
+
+# ---- The picked figure: CELL on a clean track 3. Three notes low to high
+# at steps 0, 6, 10, left to ring, and a pickup at 14 on the middle note.
+# A shape is three intervals above its root, in semitones.
+SHAPES = dict(
+    squeezed=(0, 7, 13),     # 1 5 b9: scene 1, G3 D4 Ab4
+    open=(0, 7, 14),         # 1 5 9: MASTS, C#4 G#4 D#5
+    minor=(0, 7, 15),        # 1 5 b3 (a tenth): the ship's first change
+    fourths=(0, 5, 10),      # 1 4 b7: `sails`
+    major=(0, 7, 16),        # 1 5 3: `sails` bars 17-24 and `brownies`, nowhere else
+    bare=(0, 7),             # 1 5 and a gap: `book`
+)
+FIGURE_VELOCITIES = (96, 84, 90, 70)
+
+
+def figure(root="G3", shape="squeezed", ring=5, pickup=True, hits=(0, 1, 2), velocity=1.0, every=1):
+    """One measure of the picked figure (16 steps; `every`=2 is the half
+    speed of `hull`, 32 steps). `hits` picks which of the three notes are
+    played; `shape` is a name in SHAPES or a tuple of intervals."""
+    r = midi(root)
+    iv = SHAPES[shape] if isinstance(shape, str) else shape
+    out = [(CELL[i] * every, r + iv[i], ring * every, round(FIGURE_VELOCITIES[i] * velocity))
+           for i in hits if i < len(iv)]
+    if pickup and len(iv) > 1:
+        out.append((CELL[3] * every, r + iv[1], 2 * every, round(FIGURE_VELOCITIES[3] * velocity)))
+    return sorted(out)
+
+
+def arpeggio(root="C#4", shape="open", length=1.6, velocity=1.0):
+    """The figure with its gaps filled: 8th notes through the shape for one
+    measure, CELL's hits keeping the figure's own notes and accents
+    (`sails`, `alone`)."""
+    r = midi(root)
+    iv = SHAPES[shape] if isinstance(shape, str) else shape
+    order = (0, 1, 2, 1, 0, 2, 1, 2) if len(iv) > 2 else (0, 1, 0, 1, 0, 1, 0, 1)
+    own = dict(zip(CELL, (0, 1, 2, 1)))
+    out = []
+    for st in range(0, 16, 2):
+        i = own.get(st, order[st // 2])
+        v = FIGURE_VELOCITIES[CELL.index(st)] if st in CELL else 62
+        out.append((st, r + iv[min(i, len(iv) - 1)], length, round(v * velocity)))
+    return out
+
+
+def muted(pitch="G3", accent_velocity=104, velocity=74, sixteenths=False, fifths=False, length=1.0):
+    """One measure of palm-muted notes on one pitch, accents on CELL: 8ths
+    on a single string (`whisper`, `grit`, `orbit`; state MUTED), or 16ths
+    with the accents in fifths (`kneeling`, `wake`; state GROOVE).
+
+    `length` is how long an accent rings. The root is struck again on the
+    next grid step, so its accent is never longer than the grid (a longer
+    one would still be held when the next note on the same pitch starts,
+    and its note-off would cut that note); only the fifth above, which the
+    notes between accents do not touch, rings the full `length`."""
+    r = midi(pitch)
+    grid = 1 if sixteenths else 2
+    out = []
+    for st in range(0, 16, grid):
+        hit = st in CELL
+        vel = accent_velocity if hit else velocity
+        out.append((st, r, min(length, grid) if hit else min(length, 0.7), vel))
+        if hit and fifths:
+            out.append((st, r + 7, min(length, 2), vel))     # accents are at least 2 steps apart (14 -> 16)
+    return out
+
+
+# ---- The rounds: the roots the bass walks, one a measure (G) or a phrase.
+G_ROUND = ("G2", "G2", "Ab2", "G2", "G2", "G2", "Db3", "G2")       # its last two are VERDICT
+SHIP_WALK = ("C#2", "C#2", "E2", "D2", "C#2", "C#2", "B1", "C#2")  # `winches`
+CONTOUR_ROUND = ("G2", "F2", "Eb2", "D2")                          # `alone`: MOUSE without its head
+CODA_ROUND = ("B2", "G2", "A2", "B2")                              # `book`
+
+
+def bass_line(roots, every=MEASURE, length=None, velocity=96, hits=(0,)):
+    """A round on track 2 (state LINE): each root struck at the given steps
+    of its span. hits=(0,) is one held note a measure; (0, 10) the walking
+    bass of `winches`; CELL[:3] a bass on CELL."""
+    out = []
+    for i, root in enumerate(roots):
+        for n, h in enumerate(hits):
+            nxt = hits[n + 1] if n + 1 < len(hits) else every
+            ln = (nxt - h - 1.5) if length is None else length
+            out.append((i * every + h, root, ln, velocity if n == 0 else velocity - 10))
+    return out
 
 
 # ---- MOUSE: Amelia's theme, six notes on CELL, one phrase. Degrees in
@@ -354,21 +484,33 @@ def heartbeat(note=HEART_NOTE, velocity=92):
     return [(0, note, 1.5, velocity), (3, note, 1.5, velocity - 22)]
 
 
-def drums(sec, hits, at=0, track=1, kick=None):
+def drums(sec, hits, at=0, track=1, kick=None, lead=1.5):
     """Kit hits from the KIT state. `hits` is a list of (step, kind,
     velocity) with kind "k", "s" or "h". The parameters that make a kick, a
-    snare or a hat are switched three eighths of a step before each hit
-    whose kind differs from the one before."""
+    snare or a hat are switched `lead` steps before each hit whose kind
+    differs from the one before, but not before the hit before it has
+    ended (then a quarter step after its end, and never later than three
+    eighths of a step before the hit).
+
+    The lead was three eighths of a step until `kneeling`. Measured there
+    (2026-12-19, twice): with that lead a snare on step 8 sounded with the
+    kick's parameters (no noise at all) and the kick eight steps later
+    with the snare's (noise on the kick), although the messages sent were
+    the same as in the audition, where it had worked. With 1.5 steps or
+    more every hit had its own sound, also a kick 3 steps after a snare.
+    Leads between were not tried."""
     kinds = {"k": (kick or KICK_NOTE, KICK_HIT, 1.0), "s": (SNARE_NOTE, SNARE_HIT, 1.0), "h": (HAT_NOTE, HAT_HIT, 0.5)}
-    last = None
+    last, free = None, None
     for st, kind, vel in sorted(hits, key=lambda h: h[0]):
         note, values, ln = kinds[kind]
         if kind != last:
+            when = st - lead if free is None else min(st - 0.375, max(st - lead, free + 0.25))
             for k, v in values.items():
                 if last is None or kinds[last][1][k] != v:
-                    sec.set(track, k, v, at=max(0, at + st - 0.375))
+                    sec.set(track, k, v, at=max(0, at + when))
             last = kind
         sec.note(track, at + st, note, ln, vel)
+        free = st + ln
 
 
 # ---- SWISH: the Queen's dress. Noise that swells and crosses the field.

@@ -6,10 +6,230 @@ Nobody has listened to any of it. The values are in `common.py`; this file
 says why they are what they are, how far each may be moved, and what was
 not tested.
 
+**Second palette, same day.** A person listened to the first audition and
+approved the four sounds; then listened to `credits` and `kneeling` under
+the narrator and heard "a very low note in the background … not music".
+The states of the first palette are unchanged. Added, for the band when it
+is quiet: `KNOCK` (track 1), `LINE` (track 2), `CLEAN`, `MUTED`, `GROOVE`
+and `PAD_MID` (track 3). They are in the section "The quiet band" below,
+which is the part of this file the section stages need most. They are
+measured and unheard.
+
 Levels are dBFS as recorded. `speech` is the level in 300 Hz to 3.4 kHz,
 measured with the same filter the stage's "under voice" check uses
-(`tools/win.py`). The music may not exceed about **−20** there under the
-voice; aim for −24.
+(`tools/win.py`). Under the voice the music's speech band must be
+**between −36 and −20 as recorded** (22 and 6 dB under the voice after
+the mix's −12 dB; −34 to −21.5 is safe in every row). The aim per energy
+is `common.LADDER_SPEECH`: −31.5 at energy 2 to −25 at energy 8. (The
+first palette's "aim for −24" and the note that came with this stage,
+"about −42 to −26", are both wrong by the check's own arithmetic:
+`under = voice − (band − 12)`.)
+
+**Found in `credits` (same day), measured:**
+
+- **A state set on the step of a note is not in place for that note.**
+  The patches started as `HEART`, `DRONE`, `PAD` and the first section set
+  `TICK`, `LINE`, `CLEAN` at step 0: the first bass note came out with the
+  drone's slow attack and full sustain (14 dB more below 150 Hz than the
+  same note two bars later) and the first guitar note 2.5 dB down. The
+  audition's bars 1–2 have the same fault, which is most of the "two takes
+  differ" figure below. **The patches now start as `TICK`, `LINE`, `CLEAN`
+  and `FAR`** (`common.STARTING`); everywhere else, set a state half a
+  step or more before the note, as this file already says.
+- **`CLEAN` leaves no reverb tail with the effects as they start**, even
+  at send 112: a chord G3+D4+Ab4, then −42 in the next bar and −86 in the
+  one after. With `reverb_highpass` 0 and `reverb_decay` 110 (from 24 and
+  100) the same chord, at velocities 58 to 66, left −36.6, −44.3, −53.4,
+  −60.0 in the four bars after it; with decay 120 and velocities 66 to 74,
+  −33, −36, −41, −45. The two parameters were not separated.
+
+**Found in `kneeling` (same day), measured:**
+
+- **Half a step is not enough lead for a state; use 1.5.** With
+  `KIT`-soft set half a step before the heartbeat of bar 3, the kick came
+  out in one take as written and in the next with the impact's level and
+  decay (5 dB more below 150 Hz in that bar; nothing else on the track had
+  changed). The first chug after `GROOVE` was set half a step before it
+  also differed between takes. With every state set 1.5 steps or more
+  before its note, two takes of the groove matched to 0.1 dB. Leads
+  between 0.5 and 1.5 were not tried. A state is 10 or 11 parameters sent
+  at once; two tracks' states were put a quarter step apart. Why the lead
+  needed varies is not known.
+- **`common.drums` switched kick and snare too late.** At three eighths
+  of a step (the helper's lead until now) the snare on step 8 had no
+  noise at all (air band −53 at the hit, where a snare has −38) and the
+  kick eight steps later had the snare's noise, in three takes running,
+  although the messages are the same as in the audition, where the
+  snares measured in place. With the switch 1.5 steps before the hit
+  every hit had its own sound, including a kick 3 steps after a snare.
+  The helper's default lead is now 1.5 steps (`lead=`), never earlier
+  than a quarter step after the hit before. Fast patterns (a hat a step
+  after a kick) get less than that and should be measured.
+- **The hit chord.** `HIT_CHORD` in `sections/02_kneeling.py`: `WALL`'s
+  structure at drive 50, `a_level` 72, filter 84, `volume` 64, reverb
+  send 70, with the drive ramped out over three bars while `a_level`
+  goes to 68 and the filter to 110. G2+D3+G3+D4 at velocities 48, 56, 92,
+  84 with `LINE` on G1 at `volume` 48 and an impact at velocity 50: the
+  hit bar −23.2 (speech −29.9), the three bars after it −24.8 to −26.2
+  (speech −30.2 to −31.5). The same with G2+D3+G3 at even velocities and
+  the filter ending at 96: speech −31.6 falling to −36.8.
+- **The groove as `kneeling` plays it** (`GROOVE` with filter 68 to 72,
+  `BASS_MUTED` at 0.55, kick 72/56, snare 62 to 70 at kit `volume` 100):
+  −23.3, speech −29.3, peak −8.2. On Ab2 and with a root a bar it is within
+  1 dB of that. The snare alone in the mix: air −39 in the 150 ms round it.
+- The recording's bar lines are about 40 ms late against the music (an
+  onset on a bar line starts in the last 5% of the bar before). The
+  per-bar table shows it as a peak in the bar before a hit.
+
+## The quiet band (second palette)
+
+What the first version lacked. All of it was recorded together, as the
+sections will play it, in the first 26 bars of the audition; the "alone"
+figures are from `experiments/e4.py` and `e5.py`.
+
+| Bars of the audition | What plays | Level | Speech | Peak | Under voice |
+|---|---|---:|---:|---:|---:|
+| 1–4 | **Energy 2.** `CLEAN` squeezed figure on CELL, `LINE` on the G round | −28.3 | −33.1 (−31.4 in the take before) | −16.3 | 19.0 |
+| 5–8 | The same, with a tock on each measure | −27.9 | −30.8 | −14.2 | 16.7 |
+| 9–10 | **Energy 3.** The same, with the heartbeat on `KNOCK` | −27.7 | −30.9 | −14.9 | 16.8 |
+| 1–10 | The ten seconds as a whole | −28.0 | −31.6 | −14.2 | 17.5 |
+| 11–14 | **Energy 3 to 4.** `CLEAN` 8th-note arpeggio (open, C#), `LINE` on C#2 twice a measure, `KNOCK` on the measure | −27.7 | −29.8 | −14.4 | 15.7 |
+| 15–18 | **Energy 4.** `MUTED` 8ths on G3 with CELL's accents, soft kick, rim, `LINE` once a measure | −27.0 | −28.9 | −11.1 | 14.8 |
+| 19–22 | **Energy 5.** `GROOVE` 16ths on G2 with fifths on CELL, `BASS_MUTED` on CELL at 0.55 velocity, heartbeat kick, soft snare | −23.1 | −29.5 | −9.2 | 15.4 |
+| 23–25 | **Energy 2, held.** `PAD_MID` on C#3+G#3+D#4 with its 1 s attack, `LINE` plucked | −28.5 (−27.4 once it is up) | −33.2 (−32.2) | −17.8 | 19.1 (18.1) |
+
+So from energy 2 to 5 the speech band stays between −33 and −29 and
+every passage is 15 to 19 dB under the voice, inside the 6 to 22 that is
+asked. What rises with energy is the full level (−28 to −23) and what is
+played. `common.LADDER` and `LADDER_SPEECH` are set from this table.
+
+**Two takes of the same score differ.** Bars 1–4 measured −31.4 and −33.1
+in the speech band in consecutive takes with nothing changed in them.
+Leave 2 dB of margin at the far edge: do not plan a row below −33.
+
+### Track 3, `CLEAN`: the picked guitar
+
+`a_decay` 50 and `a_end` 20 (operator A falls after the attack: a pluck
+that is bright for a moment and then nearly a sine), `a_level` 50, no
+drive, filter fully open, amp decay 70 with no sustain (a note of 5 steps
+rings through its length and is quiet by the end), release 16, `volume`
+72, reverb send 30. `a_decay` and `a_end` are now keys of every track 3
+state (`STEADY`, 100 and 100, in the four approved ones, which is what
+the patch had).
+
+Measured alone (at `volume` 80, figure with pickup, every measure):
+squeezed figure G3 D4 Ab4 −27.3, speech −30.1, peak −17.8; open figure
+C#4 G#4 D#5 −27.3, speech **−28.4** (higher notes are further into the
+band: the ship's figures are about 2 dB hotter in the speech band than
+scene 1's at the same `volume`). At `volume` 72 both are about 2 dB
+lower. `a_level` 72 instead of 50 changed the level by less than 1 dB
+and added a little air (−58 from −65): there is room to brighten the
+pluck.
+
+- **`volume` is the level control**, about 0.23 dB a unit near 72 (the
+  square law). Velocity is the other: `figure(velocity=0.8)`.
+- **It leaves almost no reverb tail.** One chord G3+D4, 6 steps: the bar
+  it sounds in −28.6 (speech −33.7), the next bar **−74.8**. For the
+  chord that must die into the silence at 0:21, and for `hull`, raise
+  `reverb_send` first (90 to 110; `FAR` at 112 was 13 dB down two bars
+  after its last note). Not recorded on this state.
+- **Voices.** A figure's notes overlap in twos (two voices); the arpeggio
+  with length 1.6 is one to two. The build counted 5 for the first ten
+  bars with bass and tick.
+- **Changing to and from it** needs the track silent for half a step,
+  like every state. A `CLEAN` note of 5 steps is silent a step after it
+  ends.
+
+### Track 3, `MUTED`: the palm mute without drive
+
+`CHUG`'s envelope (decay 40, no sustain) with drive 0, `filter_freq` 90,
+`volume` 120. For `whisper`, `grit`, `orbit`, `ignite` bars 1–12:
+`common.muted(pitch)`, 8ths on one string with accents on CELL.
+
+Measured alone: at filter 66 and `volume` 110 it was not in the band (G3
+−34.7, speech −39.5; D3 −33.1, speech −37.9); at filter 80, with kick,
+rim and bass, −29.6 and speech −32.3; at filter 72 on D3 alone −31.6 and
+speech −35.1. As it stands (filter 90, `volume` 120) with kick, rim and
+bass: −27.0, speech −28.9. `volume` is near its top: to go down use
+`volume` or velocity, to go up there is only the filter (not tested above
+90).
+
+### Track 3, `GROOVE`: the chug in the band
+
+`CHUG` with `filter_freq` 70 (from 56). `CHUG` itself is unchanged, and
+is still what turns into `RIFF` in the approved audition.
+`common.muted(pitch, sixteenths=True, fifths=True, length=2)`. `length`
+is the ring of the accent's fifth; the root is struck again on the next
+16th, so the helper never holds it longer than one step.
+
+Measured alone, the riff head on G2 with fifths: `CHUG` at filter 62
+−27.1, speech −34.5, peak −12.3; filter 66 with drive 30: −28.5, speech
+−34.4. At filter 70 and drive 60, in the groove with bass and kit: speech
+−29.0 to −29.5. **The groove's level is the bass and the kick, not the
+guitar**: with `BASS_MUTED` and the kick at full velocity the four bars
+were −21.6 with a peak of **−7.2**, as loud as the peaks; with the bass
+at 0.55 velocity and kicks at 72 and 56, −23.1 and a peak of −9.2, with
+the speech band unchanged. Keep the bass and kick down in every groove
+before 18:03.
+
+### Track 3, `PAD_MID`: held chords in the middle register
+
+`PAD` with `a_level` 70, `filter_freq` 90, `volume` 54. For `inventory`.
+C#3+G#3+D#4 (`stack("C#3")`), velocity 90, with a plucked `LINE` under
+it: −27.4, speech −32.2 once the attack is over. Earlier settings on the
+same chord: `PAD` with filter 70, `volume` 72: −24.2, speech −30.8;
+filter 85: −22.9, speech −28.8 (low-heavy: 6 dB between level and
+speech band); `a_level` 55, filter 90, `volume` 54: −27.0, speech −32.6.
+The chord is 5 dB louder as a whole than in the speech band because
+C#3 and G#3 are under 300 Hz; for more band and less weight, voice it an
+octave higher (not tested).
+
+### Track 2, `LINE`: a bass heard as pitch
+
+Attack 0, decay 100, sustain 60, release 20, **`a_level` 80, drive 35**,
+`volume` 60. Octave 2 (G2 to Db3 measured). A note held for a measure
+falls to a sustain; a note of 4 steps is a pluck.
+
+Measured alone at `volume` 90, a note held 14 steps:
+
+| Setting | G2: level | speech | Db3: level | speech |
+|---|---:|---:|---:|---:|
+| `a_level` 70, drive 20 | −26.4 | −35.8 | −26.4 | −33.7 |
+| `a_level` 80, drive 35 | −27.3 | −30.7 | −27.3 | −29.0 |
+
+The brighter one is the state: its speech band is only 2 to 3 dB under
+its level, where the darker one's was 9. At `volume` 60 that is about −33
+as a whole and −36 in the band on G2, which sits under the picked figure
+without owning the row. Lower notes will have less in the band (not
+measured below G2); for B1 and C#2 expect 2 to 3 dB less.
+
+### Track 1, `KNOCK`: a soft kick that is heard
+
+`SOFT_KICK` with `a_level` 80 and `volume` 112; played on D2 (the
+heartbeat is `heartbeat("D2")`). The plan's "soft kick" is this state.
+
+| Sound | Level | Low | Speech |
+|---|---:|---:|---:|
+| `SOFT_KICK` on D2, once a bar (as it was: never recorded before) | −32.7 | −33.0 | −45.1 |
+| `KNOCK` on D2, once a bar | −35.6 | −38.2 | −38.9 |
+| The same settings on G2 with less pitch drop (`lfo1_depth` 70) | −36.9 | −41.4 | −38.7 |
+| `KIT` snare at velocity 40, once a bar (too soft for a rim) | −41.5 | −50.0 | −46.2 |
+| Hammer: `TICK` on D4, velocity 110 | −43.4 | | −50.4 |
+| Clock: `TICK` on C5, velocity 100 | −44.1 | | −55.1 |
+
+`KNOCK` has 6 dB more in the speech band than the thud and 5 dB less
+below it: by design it reads as a knock on small speakers and still has
+a body. Under the picked figure at −31 it is 8 dB down in the band: a
+pulse, not a drum. The rim is the snare at velocity 64 to 70 with the
+kit at `volume` 100 and drive 20 (`c.KIT | dict(volume=100, drive=20)`,
+as in the audition's bars 15–22); the ticks have almost nothing in the
+speech band and are heard, if at all, above 5 kHz. **A tick alone does
+not keep time for a listener on a small speaker; the picking does.**
+
+---
+
+*Everything below is the first palette, unchanged except where a line
+says otherwise.*
 
 ## How the tracks work
 
@@ -56,10 +276,11 @@ impacts, snares and hats.
 So the two peaks sit at the ladder's 8 (−17) with 11 to 12 dB under the
 voice where 6 is needed, and the quiet states are far inside the limit.
 
-**The ladder was changed** from 4 dB a step to 3 (`concept.md`,
-`common.LADDER`): 1 below −45, 2 −35, 3 −32, 4 −29, 5 −26, 6 −23, 7 −20,
-8 −17. The top was measured. The bottom is a judgement: at −42 a drone
-would be at −54 after the mix's −12 dB. Reaching each step: velocity gives
+**The ladder** (`concept.md`, `common.LADDER` and `LADDER_SPEECH`) is now,
+by row level and speech band: 2 −29 / −31.5, 3 −28 / −31, 4 −27 / −30,
+5 −24.5 / −29, 6 −22.5 / −28, 7 −20 / −26.5, 8 −17 / −25. Energies 2 to
+5 and 8 are measured (the table in "The quiet band" and the one above);
+6 and 7 are placed between. Reaching each step: velocity gives
 14 dB (20 against 100), and `volume` roughly follows the square of its
 value (Slack Water's finding; here cutting the riff's three loud tracks
 from 127, 116 and 114 to 116, 104 and 102 lowered the same bars from −15.5
@@ -89,7 +310,8 @@ crossfades X (0) and Y (127). LFO 1 is a one-shot pitch drop: `lfo1_depth`
 | `IMPACT` | G1, 4 steps | Four octaves of drop, slower; drive 100; long decay; reverb send 70 | alone over 3 bars −25.0, speech −36.9, peak −13.8 |
 | `CLANK` | D3 | Body and metal together (`mix` 56, `feedback` 40) | partials 146, 732, 1025, 2642, 3820 Hz; two in a bar −36.5, speech −41.4 |
 | `TICK` | C5 (clock), A4 (tock), A4 B4 C5 D5 (winches), D4 (hammer) | Y alone, no feedback, 24 units of decay, no reverb | C5 with a tock: −41.7, speech −52.0, nothing below 5 kHz in the five strongest partials |
-| `SOFT_KICK` | D2 | Between heart and kick, for `wake` | not recorded |
+| `SOFT_KICK` | D2 | Between heart and kick: a thud | once a bar −32.7, speech −45.1 |
+| `KNOCK` | D2 | The soft kick heard as a knock (second palette) | once a bar −35.6, speech −38.9 |
 | `KIT` | `common.drums()` | Kick B1 (two octaves of drop, drive 60), snare G3, hat F#5 | kick alone, at `volume` 127: −27.4 for one a bar, peak −16.7, 64 Hz with harmonics 14 to 19 dB down, speech −41.2. Snare alone: −31.2, body at 220 to 250 Hz, noise from 1.5 kHz up, speech −36.0, air −34.1 |
 
 `common.drums(sec, hits, at)` plays the kit. Kick, snare and hat differ in
@@ -269,3 +491,24 @@ nearly dry, as the last line needs it. The shriek's delay send.
   against the filter; track 1 and track 4 variants; the riff in four
   stages). `e1` and `e2` were recorded with an earlier `common.py` and no
   longer reproduce their numbers.
+- `experiments/e4.py` and `e5.py` are the second palette's (each new
+  sound alone; then the quiet band together at energies 2 to 5). `e5`
+  was recorded before `CLEAN`, `MUTED` and `PAD_MID` got their final
+  volumes and filter. `experiments/audition_v1.py` is the audition the
+  listener approved.
+- To run an experiment, copy it over `audition.py`, set `audition_bars`
+  in `arrangement.json`, run `./compose.py preview starwitch-ch1
+  --audition`, and put both back.
+
+## Not tested in the second palette
+
+- `CLEAN` with a high reverb send (the 0:21 chord, `hull`); `CLEAN` at
+  half speed; the figure's pan and bend for `list`.
+- `LINE` below G2; `LINE` with `delay_send` (the wake).
+- `MUTED` on D3 and B2 at its final filter; `GROOVE` on D2.
+- `PAD_MID` an octave higher, and its chord changes.
+- `KNOCK` under a groove (the audition's grooves use the kit's kick).
+- The peaks in the audition measured −4.9 and −4.8 in the flood in two
+  takes (−5.8 in the first palette, same score): the reverb swell varies
+  by a dB between takes. `flood` should aim for −6, as `arrangement.md`
+  says, not for what the audition shows.

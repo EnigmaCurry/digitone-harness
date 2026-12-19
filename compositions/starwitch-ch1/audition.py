@@ -1,33 +1,104 @@
-"""What a Weak Witch Can Do: the palette, for a listener. 60 bars of one second each.
+"""What a Weak Witch Can Do: the palette, for a listener. 86 bars of one second each.
 
-  0:00  bars 1-3    track 1 as the heartbeat (lub-dub, once a bar)
-  0:03  bars 4-6    track 1 as the brass clock: tick on the bar line, tock between
-  0:06  bar 7       track 1 as the armoured feet (two clanks)
-  0:07  bars 8-10   track 1 as an impact, in the reverb
-  0:10  bars 11-13  track 2 as the drone (G1)
-  0:13  bars 14-17  track 2 as the muted bass on CELL (D1), the mute coming
+New in the second palette (0:00 to 0:26): the band when it is quiet.
+
+  0:00  bars 1-10   THE QUIETEST BAND MUSIC (energy 2, then 3), as `credits`
+                    will play it: track 3 clean, the picked figure squeezed
+                    (G3 D4 Ab4, pickup D4) on CELL; track 2 as a bass line
+                    walking the G round (G G Ab G G); a tick on each measure
+                    from bar 5; in bars 9-10 the heartbeat as a knock
+  0:10  bars 11-14  the figure running: clean 8th-note arpeggio on the open
+                    shape (C#4 G#4 D#5), bass on C#2, a knock on the measure
+                    (energy 3 to 4, `sails`)
+  0:14  bars 15-18  a muted groove without drive (energy 4): muted 8ths on
+                    one string (G3) with CELL's accents, soft kick, rim on
+                    the second bar line, bass
+  0:18  bars 19-22  the groove (energy 5, `kneeling`): muted 16ths on G2,
+                    accents in fifths on CELL, a little drive; muted bass;
+                    heartbeat for a kick, soft snare
+  0:22  bars 23-25  held chord in the middle register (C#3 G#3 D#4) with a
+                    plucked bass under it (`inventory`)
+
+The approved palette, unchanged, 26 seconds later than it was:
+
+  0:26  bars 27-29  track 1 as the heartbeat (lub-dub, once a bar)
+  0:29  bars 30-32  track 1 as the brass clock: tick on the bar line, tock between
+  0:32  bar 33      track 1 as the armoured feet (two clanks)
+  0:33  bars 34-36  track 1 as an impact, in the reverb
+  0:36  bars 37-39  track 2 as the drone (G1)
+  0:39  bars 40-43  track 2 as the muted bass on CELL (D1), the mute coming
                     off through the second measure
-  0:17  bars 18-21  track 3 as the dark pad (G2+D3), its filter opening
-  0:21  bars 22-25  track 3, the same fifth as muted chugs on CELL, turning
+  0:43  bars 44-47  track 3 as the dark pad (G2+D3), its filter opening
+  0:47  bars 48-51  track 3, the same fifth as muted chugs on CELL, turning
                     into the driven riff sound: drive, FM depth, decay and
                     filter all rising over four bars (process D, compressed)
-  0:25  bars 26-31  track 4 far back: TEARS (Bb5, Ab5, G5) over the drone
-  0:31  bars 32-34  track 4 as SWISH: noise, centre to the left and away
-  0:36  bars 37-43  the Queen: THRONE twice on its 27-step cycle (bass, wall
+  0:51  bars 52-57  track 4 far back: TEARS (Bb5, Ab5, G5) over the drone
+  0:57  bars 58-60  track 4 as SWISH: noise, centre to the left and away
+  1:02  bars 63-69  the Queen: THRONE twice on its 27-step cycle (bass, wall
                     in fifths, impacts, the shriek bending upward), wet;
-                    stops dead at bar 44
-  0:45  bars 46-49  Amelia's grid: the clock tick and CELL on a muted bass B
-  0:49  bars 50-57  MOUSE at full weight, twice: kick and snare, bass, driven
+                    stops dead at bar 70
+  1:11  bars 72-75  Amelia's grid: the clock tick and CELL on a muted bass B
+  1:15  bars 76-83  MOUSE at full weight, twice: kick and snare, bass, driven
                     fifths with chugs; the second time with hats and the
                     lead doubling the theme
-  0:57  bars 58-60  one last B; the drive is taken out of the ringing chord;
+  1:23  bars 84-86  one last B; the drive is taken out of the ringing chord;
                     a single far B
 """
 import common as c
 
+NEW = 26      # bars of new material before the approved palette
+
+
+def quiet_band(sec):
+    bar = sec.bar
+    # ---- 1-10: credits. Energy 2: figure and bass; a tick from bar 5. Energy 3 in bars 9-10: the knock.
+    c.state(sec, 3, c.CLEAN, at=0)
+    c.state(sec, 2, c.LINE, at=0)
+    c.state(sec, 1, c.TICK, at=0)
+    for i, root in enumerate(("G3", "G3", "Ab3", "G3", "G3")):
+        # over Ab the top note stays Ab4 and the bottom moves: Ab3 Eb4 Ab4
+        sec.notes(3, c.figure(root, (0, 7, 12) if root == "Ab3" else "squeezed"), at=bar(1 + 2 * i))
+    sec.notes(2, c.bass_line(c.G_ROUND[:5]), at=bar(1))
+    for b in (5, 7):
+        sec.note(1, bar(b), c.TOCK_NOTE, 1, 70)
+    c.state(sec, 1, c.KNOCK, at=bar(9) - 0.5)
+    sec.notes(1, c.heartbeat("D2"), at=bar(9))
+    # ---- 11-14: the arpeggio
+    for b in (11, 13):
+        sec.notes(3, c.arpeggio("C#4", "open"), at=bar(b))
+        sec.note(2, bar(b), "C#2", 5, 90)
+        sec.note(2, bar(b) + 10, "C#2", 4, 80)
+        sec.note(1, bar(b), "D2", 1.5, 96)
+    # ---- 15-18: muted, no drive
+    c.state(sec, 3, c.MUTED, at=bar(15) - 0.5)
+    c.state(sec, 1, c.KIT | dict(volume=100, drive=20), at=bar(15) - 0.5)
+    for b in (15, 17):
+        sec.notes(3, c.muted("G3"), at=bar(b))
+        c.drums(sec, [(0, "k", 90), (8, "s", 64)], at=bar(b), kick="G1")
+        sec.note(2, bar(b), "G2", 4, 90)
+    # ---- 19-22: the groove
+    c.state(sec, 3, c.GROOVE, at=bar(19) - 0.5)
+    c.state(sec, 2, c.BASS_MUTED, at=bar(19) - 0.5)
+    for b in (19, 21):
+        sec.notes(3, c.muted("G2", sixteenths=True, fifths=True, accent_velocity=100, velocity=78, length=2), at=bar(b))
+        sec.notes(2, c.scale(c.cell("G1"), velocity=0.55), at=bar(b))
+        c.drums(sec, [(0, "k", 72), (3, "k", 56), (8, "s", 70)], at=bar(b), kick="G1")
+    # ---- 23-25: held chord, plucked bass
+    c.state(sec, 3, c.PAD_MID, at=bar(23) - 0.3)
+    c.state(sec, 2, c.LINE, at=bar(23) - 0.3)
+    sec.note(3, bar(23), c.stack("C#3"), 22, 90)
+    sec.note(2, bar(24), "C#2", 4, 90)
+    sec.note(2, bar(24) + 10, "C#2", 4, 80)
+    # ---- back to the starting states for the approved palette
+    for track, st in ((1, c.HEART), (2, c.DRONE), (3, c.PAD)):
+        c.state(sec, track, st, at=bar(27) - 1.5)
+
 
 def compose(sec, s):
-    bar = sec.bar
+    quiet_band(sec)
+
+    def bar(n):
+        return sec.bar(n + NEW)
 
     # ---- track 1: heartbeat, clock, clank, impact
     for b in (1, 2, 3):
@@ -104,7 +175,7 @@ def compose(sec, s):
         c.drums(sec, [(0, "k", 112), (2, "h", 60), (4, "s", 112), (6, "h", 60)], at=bar(b))
     sec.notes(4, c.mouse("B4", length=1.5, pickups=False), at=bar(54))
 
-    # ---- the riff is put down: one B, and the drive is taken out of it
+    # ---- the riff is put down: one B, and the drive is taken out of the ringing chord
     c.drums(sec, [(0, "k", 112)], at=bar(58))
     sec.note(2, bar(58), "B1", 14, 108)
     sec.note(3, bar(58), c.fifth("B2"), 16, 112)

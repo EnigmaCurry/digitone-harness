@@ -5,153 +5,202 @@ is from that section's preview; everything else is what the score says.
 
 ## State at the end of `credits` (0:25, song bar 26)
 
-**Harmony and tonal centre.** G. Heard: the drone G1, one move to Db2 and
-back (VERDICT, slowed to a phrase per note), and over it G2, then G2+D3.
-No Ab, no Bb, no third of any kind, no pulse.
+Second version (2026-12-19), written to the revised plan. Measured values
+are from the third take, `previews/credits.wav`.
+
+**Harmony and tonal centre.** G. The G round has been walked once in the
+bass, one root a measure (G G Ab G | G G Db G, bars 1–16), then Ab and G
+again (bars 17–20). Heard above it: G3, D4 and Ab4 as the squeezed figure;
+Ab3 Eb4 Ab4 over the Ab; Db4 Ab4 over the Db. Ab4 was the top note of
+every measure. The last sound is the chord G3+D4+Ab4, unresolved. No Bb,
+no third of any kind.
 
 **Last phrase of each track.**
 
-- 1: has not sounded.
-- 2: G1 from bar 13 to the stop (the second note of VERDICT, held as the
-  drone), velocity 38.
-- 3: G2 (from bar 5, velocity 46) and D3 (from bar 13, velocity 40), both
-  to the stop.
+- 1: ticks (`TICK`, A4, 1 step) on the first bar line of measures 3 to 8:
+  bars 5, 7, 9, 11, 13, 15, velocities 58, 66, 62, 70, 72, 66. Silent from
+  bar 15.
+- 2: the round and its coda, one note a measure, 14.5 steps each. The last
+  two: Ab2 at bar 17 (velocity 88), G2 at bar 19 (velocity 80), ending at
+  bar 20 step 6.5.
+- 3: the figure on CELL every measure, bars 1–20 (measures 9 and 10
+  without pickups, at 0.92 and 0.82 of the figure's velocities); then at
+  bar 21 the chord G3, D4, Ab4, strummed half a step apart (velocities 66,
+  58, 62), every note ending at bar 22 step 0.
 - 4: has not sounded.
 
-**Ringing into `kneeling`.** Nothing. Every note ends at bar 22 step 0
-(0:21) with a short release. Measured: bar 22 −48.3 dBFS, bar 23 −91.9,
-bars 24 and 25 digital silence. There is no reverb tail (see below).
-`kneeling`'s first hit comes out of real silence.
+**Ringing into `kneeling`.** No note. The reverb tail of the last chord,
+still falling: measured bar 22 −36.6 dBFS, bar 23 −44.3, bar 24 −53.4,
+bar 25 −60.0, and −74.5 in the second after the section (with nothing
+played there). `kneeling`'s hit comes out of a room that is nearly, not
+digitally, silent.
 
-**Rhythmic cycles.** None has started. No heartbeat, no tick, no CELL, no
-THRONE cycle. `kneeling` sets its own measure grid from its bar 1.
+**Rhythmic cycles and their phase.** CELL, in measures of 16 steps from
+bar 1 step 0: ten measures, the last ending at bar 21 step 0. The chord at
+bar 21 is on the eleventh measure's first step and nothing follows it, so
+the grid is **broken off, not running**. `kneeling` sets its own measure
+grid from its bar 1 (song bar 26), which is the *second* bar of a measure
+on this section's grid (measures here began on odd song bars): the new
+grid is a bar out of phase with the old one, after five bars in which
+nothing was struck. The tick's cycle (every 16
+steps from bar 5) ended at bar 15. No THRONE cycle yet.
 
-**Automated parameters at the boundary.** Nothing is moving; every gesture
-of `credits` has ended.
+**Automated parameters at the boundary.** Nothing is moving.
 
 | Track | Parameter | Value | Note |
 |---|---|---:|---|
-| 1 | every key of a track 1 state | `IMPACT` | set at `credits` bar 24 step 4 (1.5 bars before the boundary), track silent. `kneeling` can strike its impact at step 0 without setting anything |
-| 2 | `volume` | 64 | `DRONE`'s value; it was faded from 22 over bars 1–6 |
-| 2 | `a_level` | 56 | `DRONE`'s value; it was 64 under the Db |
-| 2 | `amp_release` | 64 | `DRONE`'s value; it was 12 for the stop, restored at bar 23 |
-| 3 | `filter_freq` | 50 | `PAD`'s value; it ran 40 → 50 → 47 and was reset at bar 23 |
-| 3 | `amp_release` | 56 | `PAD`'s value; restored at bar 23 |
-| 3 | `reverb_send` | 50 | `PAD`'s value; it rose to 112 by bar 21 and was reset at bar 25 step 0 |
+| 1 | every key of a track 1 state | `IMPACT` | set at bar 24 step 4, track silent since bar 15. `kneeling` can strike its impact at step 0 without setting anything |
+| 2 | every key | `LINE` | the starting state, untouched: attack 0, decay 100, sustain 60, release 20, `a_level` 80, drive 35, `volume` 60. Silent since bar 20 step 6.5 |
+| 3 | `volume` | 72 | `CLEAN`'s value; it was 76 for the whole section, reset at bar 24 |
+| 3 | `a_level` | 50 | `CLEAN`'s; it rose to 66 over bars 9–12 and stayed, reset at bar 24 |
+| 3 | `reverb_send` | 30 | `CLEAN`'s; 30 until bar 13, 70 at bar 17, 112 at bar 21, reset at bar 24 |
+| 3 | everything else | `CLEAN` | the starting state. Drive 0, filter open, attack 0, no sustain |
 | 4 | | `FAR` | untouched: the starting state |
+| fx | `reverb_highpass` | **0** | **not** `FX_START`'s 24: set at bar 20 step 4 for the chord's tail |
+| fx | `reverb_decay` | **110** | **not** `FX_START`'s 100: set at the same step |
 
-So tracks 2, 3 and 4 are exactly in `DRONE`, `PAD` and `FAR`, and track 1
-is exactly in `IMPACT`. No bend anywhere.
+So track 1 is exactly `IMPACT`, track 2 exactly `LINE`, track 3 exactly
+`CLEAN`, track 4 exactly `FAR`. No bend anywhere. **The piece no longer
+starts in `HEART`, `DRONE` and `PAD`**: `common.STARTING` is now `TICK`,
+`LINE`, `CLEAN`, `FAR` (see `progress.md`, this section's entry).
 
-**Effects.** Untouched: `FX_START` (reverb decay 100, delay time 95,
-feedback 36). No delay send has been used. Measured: the dark pad (filter
-40 to 50, G2 and D3) leaves no measurable reverb tail even with its send
-at 112; the reverb's high-pass (24) passes almost nothing of two near-sines
-at 98 and 147 Hz. A sound needs content above that to be heard in the
-room: `kneeling`'s driven chord and impact have it.
+**Effects.** `FX_START` except the reverb's high-pass (0) and decay (110),
+which this section changed for its last chord and has not put back,
+because the tail is still sounding at the boundary and a change under it
+would be heard in it. Measured with `FX_START` unchanged, the same chord
+left nothing (the bar after it −42, the next −86); with high-pass 0 and
+decay 120 it left −33, −36, −41, −45 and −53 after the section. Which of
+the two parameters does more was not separated. No delay send has been
+used.
 
-**Levels measured.** Row 0:00–0:21: −34.4 dBFS (ladder 2 is −35), speech
-band −53.9, 40 dB under the voice. Held level in bars 13–21 about −32.5 to
-−33.5; peak −24.5. Row 0:21–0:25: −49.4.
+**Levels measured.** Row 0:00–0:21: −27.3 dBFS, speech band −30.3,
+**16.7 dB under the voice**. Bars with the figure and bass −26 to −29.9;
+the chord bar −25.9; section peak −13.5 (bar 15, a tick with the figure's
+first hit). Row 0:21–0:25: −41.7, speech band −48.2 (voice silent).
 
-**Heard so far, and held back.** Heard: G as a floor; the fall Db → G,
-once, soft, in the bass; the pad sound clean and dark. Held back:
-everything else. Track 1 in any form, track 4 in any form, drive, the
-delay, any rhythm, the semitone Ab, THRONE's other notes.
+**Heard so far, and held back.** Heard: CELL as the picking rhythm, ten
+times; the squeezed figure; the G round once, with VERDICT (Db3 → G2) as
+its last two measures, unnamed; the lean G–Ab–G twice; a dry tick; the
+clean guitar's reverb opened once. Held back: any kick, heartbeat or
+snare; the muted guitar and all drive; track 4 entirely; the delay; any
+note below G2; anything off the grid; THRONE as a line; TEARS; the Bb.
 
 **What `kneeling` is expected to do first.** At its bar 1 step 0 (0:25):
-one impact on track 1 (already in `IMPACT`), G1 on the bass and G2+D3 on
-track 3 with a little drive. Track 3 is in `PAD` with drive 0: `kneeling`
-must set the drive itself, and track 2's `volume` if it wants more than
-`DRONE`'s 64. The row 0:25–0:31 is energy 3 (−32) and must measure above
-`credits`' −34.4; `credits`' held level is already about −33, so the hit
-has little room below it and plenty above.
+the hit. Track 1 is in `IMPACT`. Tracks 2 and 3 are in `LINE` and `CLEAN`
+and have been silent for four bars, so `kneeling` sets the states it
+wants for its bass and its half-driven chord at its local step −1 (a
+state set on the step of the note it is for does not take: measured here)
+and must set every key of them, since nothing is left over from a pad or
+a drone. For the reverb it has two choices: leave high-pass 0 and decay
+110 through the hit and put back `FX_START`'s 24 and 100 when the groove
+goes dry at its bar 7; or put them back at step −1, which will thin the
+last of this tail (it is at −60 by then). The first is the safer. The row
+0:25–0:31 is energy 3 and should measure a little above this section's
+−27.3 with its speech band near −31.
 
 ## State at the end of `kneeling` (0:58, song bar 59)
 
-**Harmony and tonal centre.** G. Heard in this section: G1 (impact, drone,
-heartbeat), the fifth G2+D3, and for twelve bars **Ab2** against the G2:
-the first Ab of the piece, the flattened second, held, never as a moving
-line. No Db here, no Bb, no third.
+Second version (2026-12-19), written to the revised plan. Measured values
+are from the sixth take, `previews/kneeling.wav`; the groove measured the
+same to 0.1 dB in the two takes before it.
+
+**Harmony and tonal centre.** G, left hanging on **Ab**. Bars 1–4: G
+(G1 in the bass, G2+D3+G3+D4 on the guitar). Bars 5–6: Ab (Ab2; the
+figure Ab3 Eb4 Ab4). Bars 7–22: the G round once, a root a measure, G G
+Ab G | G G Db G (guitar G2, Ab2, Db3 with the fifth above on the accents;
+bass an octave below: G1, Ab1, Db2). Bars 23–30: a root a bar, G Ab G Ab
+G Ab G Ab. Bars 31–33: Ab. The last pitched sounds are Ab2 (+Eb3 on the
+accent of bar 33 step 0) and the bass's Ab1. The G the Ab leans on is not
+played again: it is `flood`'s first note. No third anywhere, no Bb.
 
 **Last phrase of each track.**
 
-- 1: the heartbeat, lub-dub on steps 0 and 3 of every bar since bar 19
-  (G1, velocities about 94 and 72). The last is bar 33: steps 0 and 3,
-  each 1.5 steps long. Nothing after step 4.5 of bar 33.
-- 2: one G1, velocity 80, from bar 1 step 0 to the boundary.
-- 3: G2 (velocity 58, from bar 1) and D3 (velocity 48, from bar 27), both
-  ending at bar 33 step 4, half a bar before the boundary.
+- 1 (kit, soft): from bar 23, in every measure, kick on steps 0 and 3
+  (G1, velocities 72 and 56), snare on step 8 (G3, 70), kick on step 11
+  (56). Bar 33 is the first half of a measure: kick on steps 0 and 3 and
+  nothing after. Its last note ends at bar 33 step 4.
+- 2 (`BASS_MUTED`): CELL (steps 0, 6, 10, 14 of the measure, velocities
+  55, 48, 51, 42, 1.5 steps each) an octave under the guitar's roots. In
+  bar 33 only the hit on step 0 (Ab1), ending at step 1.5.
+- 3 (`GROOVE`): muted 16ths (0.7 steps, velocity 78; 68 on the snare's
+  bar line) with accents on CELL (velocity 100: the root for one step and
+  the fifth above it for two). In bar 33: the accent Ab2+Eb3 on step 0 and
+  plain Ab2 chugs on steps 1 to 5. The last note ends at bar 33 step 5.7.
 - 4: has not sounded in the piece.
 
-**Ringing into `flood`.** The drone G1 ends exactly on the boundary, so
-its release (64, about half a second) lies under `flood`'s first hit.
-Measured: the second after the section's last bar, with nothing new
-played, is at −38.0 dBFS. The pad's release (30, about a quarter second,
-from bar 33 step 4) is by design over before the boundary. The last
-heartbeat is over by step 5 of bar 33. No reverb tail worth the name: the
-heart's send is 6 and the dark pad returns nothing (see `credits`).
+**The choke.** Steps 6 and 7 of bar 33 (a quarter of a second) are empty
+on every track, and the room is dry: measured, the last 0.15 s of the
+section and the second after it are digital silence. This is on purpose
+(see `progress.md`): `flood` has two steps in which to set its states.
+
+**Ringing into `flood`.** Nothing. No reverb tail (every send is 0 since
+bar 7), no delay, no held note.
 
 **Rhythmic cycles and their phase.**
 
-- Heartbeat: every bar (8 steps), lub on step 0, dub on step 3, since bar
-  19; before that every measure from bar 7 (bars 7, 9, … 17). The next lub
-  would fall on `flood` bar 1 step 0, which is where `flood` cuts it off.
-- The drone's tremor: a dip in track 2's `volume` every 24 steps from bar
-  9. Eight dips; the last ended at bar 33 step 0. It is **over**, not
-  mid-cycle: the line is flat through bar 33.
-- No CELL, no THRONE cycle yet. `flood` starts THRONE's 27 steps at its
-  own step 0.
+- The measure: 16 steps from bar 7 step 0 (song bar 32). Bar 33 is the
+  first bar of the fourteenth measure, so **`flood`'s bar 1 step 0 is step
+  8 of that measure**: the bar line CELL leaves empty, where the snare
+  would have been. `flood` starts its own grid there (the plan's kit in
+  half-time, kick on its odd bars), which is this grid turned over by a
+  bar.
+- The pulse: lub-dub (steps 0 and 3) once a measure from bar 7; in every
+  bar from bar 23 (the second bar's lub is the snare).
+- Harmonic rhythm: a root every two bars (7–22), every bar (23–30), none
+  (31–33).
+- No THRONE cycle yet: `flood` starts its 27 steps at its own step 0.
 
 **Automated parameters at the boundary.** Nothing is moving: the last
-gesture to end is the tremor, at bar 33 step 0.
+ramp (track 3 `filter_freq`) ended at bar 19.
 
 | Track | Parameter | Value | Note |
 |---|---|---:|---|
-| 1 | every key of a track 1 state | `HEART` | set at bar 6 step 4. `flood` must set `IMPACT` itself: track 1 is silent from bar 33 step 5, so local step −2 or −1 is safe |
-| 2 | `volume` | 73 | 50 under the title, 68 at bar 9, 73 from bar 27, with dips of up to 8 |
-| 2 | everything else | `DRONE` | attack 100, release 64, `a_level` 56, drive 0 |
-| 3 | `drive` | 0 | 45 at the hit, out by bar 6 |
-| 3 | `a_level` | 35 | 60 at the hit, `PAD`'s value by bar 6 |
-| 3 | `filter_freq` | 47 | 56 at the hit, 44 at bar 7, 52 in bars 22–26, 47 from bar 30 |
-| 3 | `volume` | 52 | 72 at the hit; **not** `PAD`'s 72 |
-| 3 | `reverb_send` | 50 | 80 at the hit |
-| 3 | `amp_attack` | 96 | 10 for the hit, `PAD`'s from bar 2 |
-| 3 | `amp_release` | 30 | set at bar 32 for the early stop; **not** `PAD`'s 56 |
-| 4 | | `FAR` | untouched |
+| 1 | every key of a track 1 state | `KIT` with `volume` 100 and `drive` 20 | set at bar 2 step 4. The four kick/snare parameters are at the **kick's** values (`mix` 0, `b_level` 0, `feedback` 0, `lfo1_depth` 76): the last switch was at bar 32 step 1.5 |
+| 2 | every key | `BASS_MUTED` | set at bar 6 step 6.5 |
+| 3 | `filter_freq` | **72** | 68 at bar 7, 72 from bar 19; `GROOVE` has 70 |
+| 3 | everything else | `GROOVE` | drive 60, `a_level` 75, decay 40, no sustain, release 8, `volume` 110, `reverb_send` 0; set at bar 6 step 6 |
+| 4 | | `FAR` | untouched: the starting state |
+| fx | `reverb_highpass`, `reverb_decay` | 24, 100 | put back to `FX_START` at bar 6 step 7 (`credits` had left 0 and 110, and the hit used them) |
 
-So track 3 is `PAD` except `volume` 52, `filter_freq` 47 and `amp_release`
-30; `c.state(sec, 3, c.WALL, at=-1)` sets every one of them. Track 2 is
-`DRONE` except `volume` 73. No bend anywhere.
+No bend anywhere. The effects are exactly `FX_START`. No delay send has
+been used in the piece.
 
-**Setting states across the boundary works.** `kneeling` set track 3's
-chord sound and track 2's `volume` at its local step −1, in `credits`'
-silence, and the preview (which plays two bars of lead-in) had them in
-place for the hit.
+**Levels measured.** Row 0:25–0:31: −25.6 dBFS, speech band −30.9,
+**17.6 dB under the voice**; bar by bar the speech band is −29.9, −30.2,
+−30.6, −31.5 (the chord, cleaning), −33.0, −31.0 (the figure). Row
+0:31–0:58: −23.3, speech band −29.3, **15.0 dB under the voice**; every
+four bars of it between −28.8 and −30.2 in the speech band and −22.8 to
+−25.2 as a whole (the lowest is the Db measure with its hole). Section
+peak −8.2 dBFS (a kick with an accent). No clicks listed.
 
-**Effects.** Untouched: `FX_START`. No delay send has been used yet. The
-reverb has had the impact at bar 1 (send 70) and the half-driven chord
-(send 80, falling) and nothing since.
+**Heard so far, and held back.** Heard: the impact, once, at velocity 50
+of 127; track 3 with about half the wall's drive for one chord (drive 50
+of `WALL`'s 110, `a_level` 72 of 92), the drive taken out while it rang;
+the muted guitar with a little drive (`GROOVE`), 27 bars; CELL as a riff
+rhythm; the kick and the snare, both soft (velocities 72 and 70, the kit
+at `volume` 100 of 116); the G round a second time, with the Db; the
+root changing every bar. Held back: track 4 entirely; the delay; the
+full wall and any reverb on the groove; any note out of time (everything
+so far is on the 16th grid); THRONE as a line and its slide; the kit at
+full weight, the kick on every bar line, hats; the air band except for
+the snare's noise; the open (unmuted) driven guitar for more than the
+one chord.
 
-**Levels measured (second take).** Row 0:25–0:31: −30.1 dBFS, speech band
-−43.7, 30.4 dB under the voice. Row 0:31–0:58: −26.3, speech band −51.1,
-36.8 under the voice. The hit bar −25.6, peak −16.7; bars 2–6 −31.5 to
-−32.5; the last twelve bars −25.3 to −26.2 with peaks about −16.5 (the
-heartbeat). Section peak −15.8.
+**What `flood` is expected to do first.** At its bar 1 step 0 (0:58):
+the cut, at full level, out of a quarter second of silence. Before it:
 
-**Heard so far, and held back.** Heard: the impact (once, at velocity 60,
-far from full); the heartbeat; the drone at about −27; track 3 with a
-little drive for one chord (drive 45 of `WALL`'s 110, `a_level` 60 of 92);
-the semitone Ab over G, as a held pad note. Held back: track 4 entirely;
-the delay; the full wall; any note out of time (everything so far is on a
-bar line); THRONE as a line; the Db since `credits`; anything above the
-speech band (the air band has been empty for 58 seconds).
-
-**What `flood` is expected to do first.** At its bar 1 step 0 (0:58): the
-cut. Impact, bass G1 and wall G2+D3 at full level with no fade. Before
-it, in bar 33 of `kneeling`: set track 1 to `IMPACT` and track 3 to
-`WALL` at local step −1 (both silent by then). Track 2 still holds the
-drone until step 0: setting `VERDICT_BASS` under it at −1 would jump its
-level and drive one step early, so set it at step 0 or −0.25, or accept
-that. `flood`'s level 8 (−17) is 9 dB over this section's last bars; the
-contrast is there without any dip before it.
+- **Set states 1.5 steps before the note, not 1 and not 0.5.** Measured
+  in this section: a state set half a step before a note was in place in
+  one take and not in the next, and the kit's kick/snare switch at three
+  eighths of a step did not take at all. All three tracks are silent from
+  bar 33 step 6 (track 1 from step 4): set `WALL`, the bass state and the
+  kit or `IMPACT` at local step −2 to −1.5, the tracks a quarter step
+  apart.
+- `common.drums` now switches 1.5 steps before a hit of a new kind (or as
+  early as the hit before allows). Track 1 is already the kit, at
+  `volume` 100 and `drive` 20: for the full kit set those two (116, 60).
+- Track 3's `filter_freq` is 72 and its state is otherwise `GROOVE`;
+  `c.state(sec, 3, c.WALL, at=-2)` sets every key.
+- The effects are dry and at `FX_START`; `flood` opens them itself.
+- The groove ended at −23; the ladder's 8 is −17. The step is there
+  without anything further.

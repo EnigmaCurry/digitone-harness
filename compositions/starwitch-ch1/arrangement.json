@@ -4,7 +4,7 @@
   "beats_per_bar": 2,
   "seed": 11,
   "tail_bars": 4,
-  "audition_bars": 60,
+  "audition_bars": 86,
   "sections": [
     {"name": "credits",   "at": "0:00",  "bars": 25, "energy": 2},
     {"name": "kneeling",  "at": "0:25",  "bars": 33, "energy": 5},

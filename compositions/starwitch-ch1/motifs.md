@@ -27,6 +27,69 @@ on one pitch, or on a list of four.
 
 Measured: CELL on a muted D1, −28.2 dBFS, nothing in the speech band.
 
+## The picked figure: CELL on a clean guitar
+
+Added in the second palette; the idea is `concept.md`'s. It is the form
+in which CELL is heard from the first bar of the piece: three clean notes
+on track 3 (state `CLEAN`) at steps 0, 6 and 10, low to high, each
+ringing 5 steps, and a softer pickup at 14 on the middle note.
+
+`figure(root, shape, ring=5, pickup=True, hits=(0, 1, 2), velocity=1.0,
+every=1)` gives one measure. `SHAPES` names the three intervals:
+
+| Shape | Intervals | With its usual root | Where |
+|---|---|---|---|
+| `"squeezed"` | 1 5 b9 | `figure("G3")`: G3 D4 Ab4, pickup D4 | Scene 1 |
+| `"open"` | 1 5 9 (MASTS) | `figure("C#4", "open")`: C#4 G#4 D#5; in D, D4 A4 E5 | The ship |
+| `"minor"` | 1 5 b3 | C#4 G#4 E5 | `hull`, `list` |
+| `"fourths"` | 1 4 b7 | C#4 F#4 B4 (from B3: the b7–4–1 of `hull`) | `sails` |
+| `"major"` | 1 5 3 | C#4 G#4 E#5; D4 A4 F#5 | `sails` bars 17–24, `brownies`, nowhere else |
+| `"bare"` | 1 5 | B3 F#4 | `book` |
+
+A tuple of intervals works too: over the round's Ab the figure is
+`figure("Ab3", (0, 7, 12))` = Ab3 Eb4 Ab4, so the top note Ab4 stays and
+the bottom moves; over Db it is `figure("Db4", (0, 7), hits=(0, 1),
+pickup=False)`.
+
+Transformations the sections need:
+
+- Thinner: `hits=(0, 2)` is the two hits of 3:13 and 5:10 (G3 … Ab4);
+  `hits=(0,)` with the pickup is what is left under TEARS;
+  `pickup=False` from bar 17 of `credits`.
+- Slower: `every=2` puts the hits at steps 0, 12, 20 and the pickup at 28
+  of a phrase (`hull`, `monolith`): the same rhythm at half speed.
+- Running: `arpeggio(root, shape)` fills the gaps with 8ths (16 steps,
+  eight notes), CELL's four hits keeping the figure's notes and accents
+  and the notes between at velocity 62 (`sails`, `alone`).
+- Lame (`list`): `hits=(0, 1)` with bend and pan by automation.
+- Muted, on one pitch: `muted(pitch)` (state `MUTED`): 8ths with the
+  accents on CELL; and `muted(pitch, sixteenths=True, fifths=True,
+  length=2)` (state `GROOVE`): 16ths with the accents in fifths, which is
+  the groove of `kneeling`, `wake` and `cat`. The riff proper, with
+  MOUSE's pitches on the accents, is still `riff()`.
+
+Measured (audition bars 1–10): the squeezed figure with the G round
+under it, −28.0 dBFS, speech band −31.6, 17.5 dB under the voice. The
+arpeggio with bass and knock (bars 11–14): −27.7, speech −29.8.
+
+## The rounds: what the bass walks
+
+`G_ROUND` = G2 G2 Ab2 G2 | G2 G2 Db3 G2, a measure each: its third
+measure is THRONE's lean and its last two are VERDICT. `SHIP_WALK` = C#2
+C#2 E2 D2 | C#2 C#2 B1 C#2 (`winches`). `CONTOUR_ROUND` = G2 F2 Eb2 D2, a
+phrase each (`alone`: MOUSE without its head). `CODA_ROUND` = B2 G2 A2
+B2, a phrase each (`book`).
+
+`bass_line(roots, every=16, hits=(0,))` writes a round for track 2 in
+state `LINE`: one held note a measure by default; `hits=(0, 10)` is the
+two-note walk of `winches`; `hits=CELL[:3]` a bass on CELL;
+`every=PHRASE` for the rounds that move by phrase. Slices work:
+`bass_line(G_ROUND[6:])` is VERDICT alone.
+
+Transformations: the round's second half withheld (`floor` plays G G G
+Ab and never reaches Db); halved to a bar a root (`kneeling` bars 23–29);
+stuck on one root (Ab at 0:54, Db at 4:57).
+
 ## MOUSE: Amelia's theme, the riff
 
 Six notes on CELL, one phrase. Degrees above the tonic in semitones:
@@ -138,7 +201,11 @@ the left by its third bar.
 
 ## The pulse
 
-`heartbeat(note, velocity)`: steps 0 and 3, the second softer.
+`heartbeat(note, velocity)`: steps 0 and 3, the second softer. In the
+quiet band it is played on `KNOCK` as `heartbeat("D2")` (on `HEART` and
+G1 it is a 49 Hz sine and is not heard on small speakers). In a groove it
+is the kit's kick: `drums(sec, [(0, "k", 72), (3, "k", 56), (8, "s",
+70)], at, kick="G1")` per measure, which is the audition's bars 19–22.
 `drums(sec, hits, at)`: the kit, `hits` as (step, "k" | "s" | "h",
 velocity). The stages of `mouse`, per bar unless it says per measure:
 

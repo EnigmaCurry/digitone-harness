@@ -1,104 +1,153 @@
-"""credits: 25 bars, 0:00 to 0:25. The Queen's floor, and her two-note fall.
+"""credits: 25 bars, 0:00 to 0:25. The band at its barest, from the first step.
 
-Under the title, the author and the disclaimer: a drone on G that fades in,
-one dark pad note over it, and VERDICT once, slow, in the bass (Db2 falling
-to G1). Nobody can read it yet. At 0:21 the narrator stops and so does the
-music, dead; bars 22 to 25 hold no notes.
+Under the title, the author and the disclaimer a small band is already
+playing: a clean guitar (track 3) picks the squeezed figure on CELL, a
+bass (track 2) walks the G round one note a measure, and from bar 5 a tick
+(track 1) marks the first bar line of each measure. Track 4 is silent.
+At 0:21 the narrator stops and so does the band: its last sound is the
+figure's three notes strummed as one chord at 0:20, left in the reverb.
 
-A bar is one second and 8 steps. By design:
+A bar is one second and 8 steps; a measure is 2 bars. Ten measures and a
+chord, by design:
 
-  bars 1-8    drone G1 alone, rising from nothing over six bars; from bar 5
-              a single pad note, G2, comes up under it (no fifth yet)
-  bars 9-12   VERDICT, first note: the floor moves to Db2. The pad's G2 is
-              now a tritone over the bass: the Queen's interval, stated once
-  bars 13-21  VERDICT, second note: G1 again. The pad gains its fifth (D3) on
-              the arrival, the only "resolution" in the section, and its
-              filter, which has been opening since bar 5, closes again
-  bar 22      (0:21, step 168) everything stops, with a short release
-  bars 22-25  nothing (measured: no reverb tail either; see the send below)
+  measure  bars    bass  guitar (steps 0, 6, 10; pickup 14)        track 1
+  1        1-2     G2    G3  D4  Ab4   pickup D4
+  2        3-4     G2    the same, a shade softer
+  3        5-6     Ab2   Ab3 Eb4 Ab4   pickup Eb4   (THRONE's lean)    tick
+  4        7-8     G2    G3  D4  Ab4   no pickup: a breath          tick
+  5        9-10    G2    G3  D4  Ab4   pickup D4                    tick
+  6        11-12   G2    the same, a little harder                  tick
+  7        13-14   Db3   Db4 Ab4 (gap) pickup Ab4   (VERDICT: Db)   tick
+  8        15-16   G2    G3  D4  Ab4   pickup D4    (VERDICT: G)    tick
+  9        17-18   Ab2   Ab3 Eb4 Ab4   no pickup, softer
+  10       19-20   G2    G3  D4  Ab4   no pickup, softer still
+  chord    21      -     G3 D4 Ab4 strummed, ringing to the bar line
+  -        22-25   nothing is played (0:21: the band stops)
 
-Three timescales: the fade (6 bars), the fall (4 + 9 bars), and the pad's
-filter, one slow arch across the whole section with its top at the arrival.
+The top note Ab4 is in every measure: the bass and the figure's lower
+notes are what move. Measures 1-8 are the G round once; its last two
+measures are VERDICT in the bass, unnamed. Measures 9-10 lean once more
+(Ab, G) with the tick gone and the pickups gone.
 
-Tracks 1 and 4 are silent. Voices: 3, and 4 for the half second in which
-one drone note's release crosses the next one's attack.
+Three timescales:
+  - between repetitions: a pickup left out (measure 4), a hit left out
+    (measure 7, where the squeezed note would be), velocities;
+  - the phrase: four measures and four measures, the second half rising
+    to the Db (velocity, the pluck brighter, the room opening);
+  - the section: the guitar's reverb send, flat for twelve bars, then
+    rising to the chord, so that as the band thins the hall is heard and
+    the last chord is left in it.
+
+Voices: guitar 2 (3 in the chord), bass 1, tick 1.
 """
 import common as c
 
-STOP = 168            # 0:21, bar 22 step 0: the cue
+STOP = 168                 # 0:21, bar 22 step 0: the cue. Nothing sounds on a key after it.
 
-# Levels. The ladder's 2 is -35 dBFS for the row 0:00 to 0:21; the row
-# includes the fade-in, so the held level sits a little above it.
-DRONE_VELOCITY = 38
-PAD_VELOCITY = 46
+# Level. CLEAN's `volume` is 72; the figure measured about 0.23 dB a unit
+# there (instruments.md). The audition's ten bars of this texture sat 17.5 dB
+# under the voice at 72, towards the far side of the 6 to 22 that is asked,
+# and this section has four thin bars at its end, so the guitar is a little up.
+GUITAR_VOLUME = 76
+SEND_FLAT = c.CLEAN["reverb_send"]      # 30: a hall heard from a distance
+SEND_CHORD = 112                        # the last chord is left in the room
+PLUCK = c.CLEAN["a_level"]              # 50
+PLUCK_BRIGHT = 66                       # the swell into the round's cadence (tested to 72 in the palette)
+
+AB_SHAPE = (0, 7, 12)      # over Ab the bottom moves and the top stays: Ab3 Eb4 Ab4
+DB_SHAPE = (0, 7)          # over Db: Db4 Ab4, and a gap where the third hit was
+
+# The ten measures of the guitar: (root, shape, pickup, velocity).
+GUITAR = [
+    ("G3", "squeezed", True, 1.00),     # 1
+    ("G3", "squeezed", True, 0.94),     # 2  the same again, a shade softer
+    ("Ab3", AB_SHAPE, True, 1.00),      # 3  the lean
+    ("G3", "squeezed", False, 0.96),    # 4  back; no pickup: the first half ends on a breath
+    ("G3", "squeezed", True, 1.00),     # 5  the second half starts as the first did
+    ("G3", "squeezed", True, 1.06),     # 6  harder
+    ("Db4", DB_SHAPE, True, 1.12),      # 7  VERDICT's Db: the top of the swell, and a hole at step 10
+    ("G3", "squeezed", True, 1.08),     # 8  VERDICT's G: the figure whole again
+    ("Ab3", AB_SHAPE, False, 0.92),     # 9  the lean once more, thinner
+    ("G3", "squeezed", False, 0.82),    # 10 and home
+]
+
+# The bass: the G round (its last two notes are VERDICT), then Ab and G.
+BASS_ROOTS = c.G_ROUND + ("Ab2", "G2")
+BASS_VELOCITIES = (96, 92, 96, 92, 96, 96, 100, 96, 88, 80)
+
+# The tick: the first bar line of measures 3 to 8, tentative, never the same twice running.
+TICK_VELOCITIES = (58, 66, 62, 70, 72, 66)
+
+# Bar 21: the figure as one chord, softer than the figure's own hits (three
+# notes at once at the figure's velocities made it the loudest bar by 4 dB).
+CHORD = (("G3", 66), ("D4", 58), ("Ab4", 62))
+TAIL_HIGHPASS = 0          # the reverb's high-pass, from 24: lets the chord into the room
+TAIL_DECAY = 110           # the reverb's decay, from 100
 
 
 def compose(sec, s):
     bar = sec.bar
 
-    # ---------------------------------------------------------------- track 2: the floor
-    # DRONE is the starting state (attack 1 s, release half a second).
-    #
-    # The fade over bars 1 to 6: `volume` from 22 to the state's 64. Level
-    # goes roughly with the square of `volume`, so this is about 18 dB.
-    sec.curve(2, "volume", [(0, 22), (bar(7), c.DRONE["volume"])])
+    # ---------------------------------------------------------------- states, at step 0
+    # The patches start as HEART, DRONE and PAD; the band needs TICK, LINE
+    # and CLEAN. Parameter changes are sent before the notes of the same
+    # step, and the audition's first bar was made the same way.
+    # The patches start as TICK, LINE and CLEAN (common.STARTING), so the
+    # first notes need no state change. (A state set at step 0 was not in
+    # place for a note on step 0: measured in this section's first take.)
+    sec.set(3, "volume", GUITAR_VOLUME, at=0)
 
-    # G1, bars 1 to 8. It ends 2 steps after the Db starts, so its release
-    # crosses the Db's one-second attack and the floor moves without a gap.
-    sec.note(2, 0, "G1", bar(9) + 2, DRONE_VELOCITY)
+    # ---------------------------------------------------------------- track 3: the picked figure
+    # Ten measures on CELL, bars 1-20, from step 0 at its full (quiet) level.
+    for m, (root, shape, pickup, vel) in enumerate(GUITAR):
+        sec.notes(3, c.figure(root, shape, pickup=pickup, velocity=vel), at=m * c.MEASURE)
 
-    # VERDICT: Db2 at bar 9, G1 at bar 13. Its two notes are a measure each
-    # in common.py; here they are slowed to a phrase each (stretch by 2), and
-    # the second is held as the drone until the stop.
-    verdict = c.stretch(c.VERDICT, 2)                    # Db2 at 0, G1 at 32
-    db2, g1 = verdict
-    sec.note(2, bar(9) + db2[0], db2[1], 32 + 2, DRONE_VELOCITY)          # bars 9-12, overlapping the G by 2 steps
-    sec.note(2, bar(9) + g1[0], g1[1], STOP - bar(13), DRONE_VELOCITY)    # bars 13-21: the drone note restruck
+    # Bar 21 (0:20): the figure's three notes as one chord, strummed upward
+    # half a step apart, each held to the bar line and no further. With no
+    # sustain in CLEAN the chord has all but died by then on its own; what
+    # is left at 0:21 is its reverb. G, D and Ab together: the squeeze is
+    # stated once, as a chord, and not resolved.
+    for i, (pitch, vel) in enumerate(CHORD):
+        at = bar(21) + 0.5 * i
+        sec.note(3, at, pitch, STOP - at, vel)
 
-    # A little more of the second and third harmonic on the Db, so that the
-    # one moving note is the one with an edge; back to the drone's value
-    # while the G sounds.
-    sec.curve(2, "a_level", [(bar(8), c.DRONE["a_level"]), (bar(10), 64), (bar(12), 64), (bar(14), c.DRONE["a_level"])])
+    # The room for that chord. With the effects as they start (reverb
+    # high-pass 24, decay 100) the chord left nothing: measured, the bar
+    # after it -42 and the next -86. With the high-pass at 0 and the decay
+    # at 120 it left too much (-33, -36, -41, -45, and -53 in the second
+    # after the section). Set half a bar before the chord, in the gap after
+    # measure 10's last hit. `kneeling` inherits both values with the tail
+    # still sounding (see continuity.md).
+    sec.set("fx", "reverb_highpass", TAIL_HIGHPASS, at=bar(20) + 4)
+    sec.set("fx", "reverb_decay", TAIL_DECAY, at=bar(20) + 4)
 
-    # ---------------------------------------------------------------- track 3: the pad
-    # PAD is the starting state (attack 1 s, no drive, reverb send 50).
-    #
-    # G2 alone from bar 5; D3 joins on the arrival at bar 13. Both end at
-    # the stop.
-    sec.note(3, bar(5), "G2", STOP - bar(5), PAD_VELOCITY)
-    sec.note(3, bar(13), "D3", STOP - bar(13), PAD_VELOCITY - 6)
+    # ---------------------------------------------------------------- track 2: the G round
+    # One note a measure, held nearly to the next (bass_line leaves 1.5
+    # steps). Nothing under the chord of bar 21.
+    line = c.bass_line(BASS_ROOTS)
+    sec.notes(2, c.accent(line, BASS_VELOCITIES), at=0)
 
-    # The filter: one arch over the section. Very dark at the entry (at 40
-    # a note is close to a sine), the state's 50 at the arrival, down a
-    # little under the last of the disclaimer.
-    sec.curve(3, "filter_freq", [(0, 40), (bar(5), 40), (bar(13), c.PAD["filter_freq"]), (bar(15), c.PAD["filter_freq"]),
-                                 (bar(21), 47)])
+    # ---------------------------------------------------------------- track 1: the tick
+    # Bars 5, 7, 9, 11, 13, 15. It stops when the round has ended (bar 17).
+    for i, vel in enumerate(TICK_VELOCITIES):
+        sec.note(1, bar(5 + 2 * i), c.TOCK_NOTE, 1, vel)
 
-    # The reverb send: from the state's 50 up to 112 by the stop, so that
-    # the room grows while the filter closes (process E: at its widest, but
-    # quiet). It was meant to leave a tail after the stop and, measured, it
-    # does not: with the send at 50 and with this ramp alike, bar 23 is
-    # below -90 dBFS and bars 24 and 25 are digital silence. A pad this dark
-    # is two near-sines at 98 and 147 Hz, and by that measurement the reverb
-    # (`reverb_highpass` 24) returns almost nothing of them. The ramp stays
-    # as the by-design widening; the silence after 0:21 is real silence.
-    sec.curve(3, "reverb_send", [(bar(5), c.PAD["reverb_send"]), (bar(21), 112)])
+    # ---------------------------------------------------------------- the slow changes (track 3)
+    # The pluck brightens through the second half of the round, arrives
+    # with the Db and stays: the thinner last measures keep the edge.
+    sec.curve(3, "a_level", [(bar(9), PLUCK), (bar(13), PLUCK_BRIGHT)])
+    # The room: flat for twelve bars, opening through VERDICT, then wide
+    # for the two thin measures and the chord (process E: the hall is the
+    # Queen's, and it is heard when her two notes are).
+    sec.curve(3, "reverb_send", [(bar(13), SEND_FLAT), (bar(17), 70), (bar(21), SEND_CHORD)])
 
-    # ---------------------------------------------------------------- 0:21: the stop
-    # Cue, on the step. Both tracks get a short release one bar before, so
-    # the notes end in about 0.1 s and not in half a second (measured: bar 22
-    # as a whole is 15 dB under bar 21, bar 23 is below -90 dBFS).
-    sec.set(2, "amp_release", 12, at=bar(21))
-    sec.set(3, "amp_release", 12, at=bar(21))
-
-    # ---------------------------------------------------------------- bars 23-25: handing over
-    # In the silence, everything is put back to its state so that `kneeling`
-    # starts from known values: releases, the pad's filter.
-    sec.set(2, "amp_release", c.DRONE["amp_release"], at=bar(23))
-    sec.set(3, "amp_release", c.PAD["amp_release"], at=bar(23))
-    sec.set(3, "filter_freq", c.PAD["filter_freq"], at=bar(23))
-    sec.set(3, "reverb_send", c.PAD["reverb_send"], at=bar(25))        # late: the send feeds nothing by then
-    # Track 1 has not sounded. It is set to IMPACT here, a bar and a half
-    # before `kneeling` strikes its first note at 0:25, so that the next
-    # section does not have to reach back across the boundary to do it.
+    # ---------------------------------------------------------------- 0:21 to 0:25: handing over
+    # No note starts after bar 21. The tracks are put back to plain states
+    # while the reverb dies (a send only feeds the reverb; the tail already
+    # in it is not touched). Track 3 is exactly CLEAN again; `kneeling`
+    # sets its own chord state at its step -1, as it did before.
+    sec.set(3, "reverb_send", SEND_FLAT, at=bar(24))
+    sec.set(3, "a_level", PLUCK, at=bar(24))
+    sec.set(3, "volume", c.CLEAN["volume"], at=bar(24))
+    # Track 1 has been silent since bar 15: IMPACT for the hit at 0:25.
     c.state(sec, 1, c.IMPACT, at=bar(24) + 4)
