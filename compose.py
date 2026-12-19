@@ -14,6 +14,7 @@ or step by step:
   compose.py revise NAME STAGE "notes"     run a stage again with your notes
   compose.py build NAME                    sections -> song.toml, with checks
   compose.py preview NAME [--section S | --bars A:B | --audition | --boundary S] [--listen]
+  compose.py at NAME 3:13 4:29             where times of an outline fall in the arrangement
 
 The stages are: concept, palette, one per section, transitions, review. Each
 runs `claude -p` with a fresh context, so everything a later stage needs is in
@@ -32,6 +33,11 @@ opencode instead, on whatever model opencode is set up to use (or on
   compose.py make "idea" --backend opencode
 
 The choice is remembered per composition; `--backend claude` switches back.
+
+A score under a narration: `new --outline FILE.md` gives the piece a scoring
+outline whose times it must keep (see cues.py), and `--narration FILE` the
+voice recording it will sit under. The sections then follow the outline's
+rows, and every preview is measured against the outline and the voice.
 """
 import argparse
 import json
@@ -44,6 +50,8 @@ import sys
 import time
 
 import analyze as analysis
+import cues as cuesheet
+import narration
 import score
 import song
 
@@ -225,6 +233,171 @@ def cmd_build(args):
     return 1 if problems else 0
 
 
+# ---------------------------------------------------------------- a score under a narration
+
+UNDERLAY_DB = -12    # how far a recording of the music is turned down when it is mixed under the voice
+UNDER_VOICE = 6      # dB the music must then stay below the voice, in the speech band
+ENERGY_STEP = 3      # two rows whose planned energy differs by this much must differ in level the same way
+ENERGY_LEAST = 4     # seconds a row must last to be compared like that
+
+
+def sheet(name):
+    """The cue sheet of a piece that is written to an outline; None for any other piece."""
+    return load_json(os.path.join(cdir(name), "cues.json"))
+
+
+def voice(name):
+    """The measurements of the narration a piece sits under, or None."""
+    return load_json(os.path.join(cdir(name), "narration.json"))
+
+
+def underlay(name):
+    return load_json(os.path.join(cdir(name), "state.json"), {}).get("underlay_db", UNDERLAY_DB)
+
+
+def span_text(c):
+    return f"{cuesheet.clock(c['start'])}-{cuesheet.clock(c['end'])}"
+
+
+def energy_text(e):
+    return f"{e[0]:g}" if e[0] == e[1] else f"{e[0]:g} to {e[1]:g}"
+
+
+def cue_table(name, t0, t1):
+    """The outline's rows between two times, with where each starts in the arrangement."""
+    arr, v = arrangement(name), voice(name)
+    out = ["| time | starts at | energy | emotion | what the voice says"
+           + (" | voice |" if v else " |"), "|---|---|---|---|---|" + ("---|" if v else "")]
+    for c in cuesheet.in_span(sheet(name), t0, t1, least=0):
+        w = cuesheet.locate(arr, c["start"])
+        said = ""
+        if v:
+            share, level = narration.span(v, c["start"], c["end"])
+            said = f" {'speaks' if share >= 0.5 else 'partly silent' if share >= 0.1 else 'silent'} |"
+        out.append(f"| {span_text(c)} | {w['section']} bar {w['section_bar']} step {w['bar_step']:g} "
+                   f"(song bar {w['bar']}) | {energy_text(c['energy'])} | {c['emotion']} | {c['content']} |{said}")
+    if v:
+        gaps = silences(v, t0, t1)
+        out.append("")
+        out.append("The voice is silent for two seconds or more at: "
+                   + (", ".join(f"{cuesheet.clock(a)}-{cuesheet.clock(b)}" for a, b in gaps) if gaps else "nowhere in this stretch")
+                   + ". Everywhere else it is speaking.")
+    return "\n".join(out)
+
+
+def silences(v, t0, t1, least=2.0):
+    """Stretches of at least `least` seconds between two times in which the voice says nothing."""
+    w, out, start = v["window"], [], None
+    for i in range(int(t0 / w), min(len(v["levels"]), int(t1 / w))):
+        quiet = v["levels"][i] < v["speaking_above"]
+        if quiet and start is None:
+            start = i * w
+        if not quiet and start is not None:
+            out.append((start, i * w))
+            start = None
+    if start is not None:
+        out.append((start, min(t1, len(v["levels"]) * w)))
+    return [(a, b) for a, b in out if b - a >= least]
+
+
+def cue_report(name, wav):
+    """Measure a recording against the outline, and against the voice when there is one.
+
+    Returns text. Lines that begin "PROBLEM:" fail the stage that made the
+    recording. Also writes the recording mixed under the voice, beside it."""
+    info = analysis.sidecar(wav)
+    if not info:
+        return ""
+    arr, v, gain = arrangement(name), voice(name), underlay(name)
+    bar = cuesheet.bar_seconds(arr)
+    t0 = (info["first_bar"] - 1) * bar
+    t1 = t0 + info["bars"] * bar
+    at = t0 - info["song_start"]                       # the time in the piece of the file's first sample
+    try:
+        full, band = narration.levels(wav, band=False), narration.levels(wav)
+    except narration.NarrationError as e:
+        raise Failed(str(e))
+
+    def part(levels, c):
+        a = int((c["start"] - at) / narration.WINDOW)
+        return narration.mean(levels[max(0, a):max(a + 1, int((c["end"] - at) / narration.WINDOW))])
+
+    rows, problems = [], []
+    out = [f"Against the outline ({cuesheet.clock(t0)} to {cuesheet.clock(t1)} of the recording it is written to). "
+           "`music` is the level of everything, `speech band` of 300 Hz to 3.4 kHz, both as recorded."]
+    if v:
+        out.append(f"`under voice` is how far the music's speech band lies below the voice's once the music is "
+                   f"turned by {gain:g} dB, as it will be mixed; it must be at least {UNDER_VOICE} dB wherever the "
+                   "voice speaks.")
+    out.append(f"{'time':>11s}  {'song bar':>8s}  {'energy':>8s}  {'music':>6s}  {'speech band':>11s}"
+               + (f"  {'voice':>6s}  {'under voice':>11s}" if v else ""))
+    for c in cuesheet.in_span(sheet(name), max(t0, at), t1):
+        level, speech = part(full, c), part(band, c)
+        line = (f"{span_text(c):>11s}  {cuesheet.locate(arr, c['start'])['bar']:8d}  {energy_text(c['energy']):>8s}  "
+                f"{level:6.1f}  {speech:11.1f}")
+        if v:
+            share, said = narration.span(v, c["start"], c["end"])
+            if share >= 0.3:
+                under = said - (speech + gain)
+                line += f"  {said:6.1f}  {under:11.1f}"
+                if under < UNDER_VOICE:
+                    problems.append(f"at {span_text(c)} the music is {under:.1f} dB under the voice in the speech band; "
+                                    f"it must be at least {UNDER_VOICE}. Make it quieter there, or move its energy "
+                                    "below 300 Hz or above 3.4 kHz")
+            else:
+                line += f"  {'silent':>6s}  {'':>11s}"
+        out.append(line)
+        rows.append((c, level))
+    for i, (a, la) in enumerate(rows):
+        for b, lb in rows[i + 1:]:
+            ea, eb = sum(a["energy"]) / 2, sum(b["energy"]) / 2
+            if abs(ea - eb) < ENERGY_STEP or min(a["end"] - a["start"], b["end"] - b["start"]) < ENERGY_LEAST:
+                continue
+            hi, lo, lhi, llo = (a, b, la, lb) if ea > eb else (b, a, lb, la)
+            if lhi < llo + 1:
+                problems.append(f"the outline gives {span_text(hi)} energy {energy_text(hi['energy'])} and "
+                                f"{span_text(lo)} energy {energy_text(lo['energy'])}, but the first measures "
+                                f"{lhi:.1f} dBFS and the second {llo:.1f}: the louder row must be the one with more energy")
+    out += [f"PROBLEM: {p}" for p in problems[:8]]
+    src = os.path.join(cdir(name), "narration.wav")
+    if v and os.path.exists(src):
+        mixed = wav[:-4] + ".mix.wav"
+        try:
+            narration.mix(wav, src, mixed, at, gain)
+            out.append(f"mixed under the voice, for a listener: {rel(mixed)}")
+        except narration.NarrationError as e:
+            out.append(f"(no mix with the voice: {e})")
+    return "\n".join(out)
+
+
+def underscore_text(name):
+    """The part of every stage's prompt that says the piece is tied to an outline."""
+    sh, v = sheet(name), voice(name)
+    if not sh:
+        return ""
+    text = read(os.path.join(PROMPTS, "underscore.md"))
+    said = ""
+    if v:
+        said = read(os.path.join(PROMPTS, "underscore-voice.md"))
+    values = {"voice": said, "name": name, "dir": rel(cdir(name)),
+              "length": cuesheet.clock(sh["seconds"]), "seconds": f"{sh['seconds']:g}",
+              "underlay": f"{underlay(name):g}", "under_voice": str(UNDER_VOICE),
+              "speech_db": f"{v['speech_db']:g}" if v else "", "max_section": str(cuesheet.MAX_SECTION),
+              "energy_step": str(ENERGY_STEP)}
+    for _ in range(2):
+        for k, val in values.items():
+            text = text.replace("{" + k + "}", val)
+    return text + "\n"
+
+
+def cmd_at(args):
+    arr = arrangement(args.name)
+    for t in args.times:
+        w = cuesheet.locate(arr, cuesheet.seconds(t))
+        print(f"{t}: section {w['index']} `{w['section']}`, bar {w['section_bar']} of it, step {w['bar_step']:g} "
+              f"of that bar (sec.bar({w['section_bar']}) + {w['bar_step']:g} = step {w['step']:g}); song bar {w['bar']}")
+
+
 # ---------------------------------------------------------------- previews
 
 def hardware(name):
@@ -277,12 +450,20 @@ def preview(name, section=None, bars=None, audition=False, boundary=None, listen
             raise Failed(f"--boundary takes the name of a section after the first; got {boundary!r}")
         b = secs[boundary].start // s.bar_steps + 1          # first bar of that section
         last = min(b + 7, (secs[boundary].start + secs[boundary].steps) // s.bar_steps)
-        return record(name, toml, f"into-{boundary}", ["--bars", f"{max(1, b - 8)}:{last}", "--lead-in", str(lead_in)], listen)
-    if section:
-        return record(name, toml, section.replace(":", "-"), ["--section", section, "--lead-in", str(lead_in)], listen)
-    if bars:
-        return record(name, toml, "bars-" + bars.replace(":", "-"), ["--bars", bars, "--lead-in", str(lead_in)], listen)
-    return record(name, toml, "full", [], listen)
+        label, extra = f"into-{boundary}", ["--bars", f"{max(1, b - 8)}:{last}", "--lead-in", str(lead_in)]
+    elif section:
+        label, extra = section.replace(":", "-"), ["--section", section, "--lead-in", str(lead_in)]
+    elif bars:
+        label, extra = "bars-" + bars.replace(":", "-"), ["--bars", bars, "--lead-in", str(lead_in)]
+    else:
+        label, extra = "full", []
+    text = record(name, toml, label, extra, listen)
+    if sheet(name):
+        against = cue_report(name, os.path.join(d, "previews", f"{label}.wav"))
+        with open(os.path.join(d, "previews", f"{label}.txt"), "a") as f:
+            f.write("\n" + against + "\n")
+        text += "\n\n" + against
+    return text
 
 
 def cmd_preview(args):
@@ -334,6 +515,8 @@ def prompt_for(name, stage, feedback):
                      "session that is already set up. This is its reference for composers. It says which track "
                      "plays which role; the piece itself is still yours to decide.\n\n"
                      + demote(template_text(st["template"])) + "\n") if st.get("template") else "",
+        "underscore": underscore_text(name),
+        "cues": "",
         "feedback": ("\n## This stage is being run again\n\nThe last attempt did not pass. Fix these, and keep "
                      "what was good:\n\n" + feedback + "\n") if feedback else "",
     }
@@ -345,6 +528,18 @@ def prompt_for(name, stage, feedback):
                    "bars": str(sec["bars"]), "file": rel(section_file(name, i, sec)),
                    "previous": arr["sections"][i - 2]["name"] if i > 1 else "(none: this is the opening)",
                    "next": arr["sections"][i]["name"] if i < len(arr["sections"]) else "(none: this is the ending)"}
+        if sheet(name):
+            t0, t1 = cuesheet.section_times(arr)[i - 1]
+            values["cues"] = ("## What this section sits under\n\nThis section runs from "
+                              f"{cuesheet.clock(t0)} to {cuesheet.clock(t1)} of the recording ({t0:.1f} to {t1:.1f} s). "
+                              "These are the outline's rows in it. Each one is a thing the music must do at that "
+                              "time, at that energy; the steps are where the row begins.\n\n"
+                              + cue_table(name, t0, t1) + "\n")
+    if kind == "concept" and sheet(name):
+        kind = "concept-cues"
+        values["outline"] = read(os.path.join(d, "outline.md"))
+        values["starts"] = ", ".join(cuesheet.clock(t) for t in cuesheet.starts(sheet(name)))
+        values["max_section"] = str(cuesheet.MAX_SECTION)
     text = read(os.path.join(PROMPTS, "process.md")) + "\n\n" + read(os.path.join(PROMPTS, f"{kind}.md"))
     for k, v in values.items():
         text = text.replace("{" + k + "}", v)
@@ -485,6 +680,10 @@ def gate(name, stage, args):
         if problems:
             return problems
         arr = arrangement(name)
+        if sheet(name):
+            if len(arr["sections"]) > 48:
+                problems.append(f"{len(arr['sections'])} sections: use at most 48")
+            return problems + cuesheet.problems(arr, sheet(name))
         bars = sum(s["bars"] for s in arr["sections"]) + arr.get("tail_bars", 4)
         minutes = bars * arr.get("beats_per_bar", 4) * 60 / arr["bpm"] / 60
         lo, hi = (float(x) for x in st.get("minutes", "10-20").split("-"))
@@ -512,6 +711,8 @@ def gate(name, stage, args):
     with open(os.path.join(d, "song.toml"), "w") as f:
         f.write(score.to_toml(data))
     problems, _ = check(name, s, data, written)
+    if sheet(name):      # a later stage may change the arrangement, but not away from the outline
+        problems += cuesheet.problems(arrangement(name), sheet(name))
 
     if kind == "section":
         sec = arrangement(name)["sections"][int(num) - 1]
@@ -523,6 +724,9 @@ def gate(name, stage, args):
         measured = ""
         if st.get("hardware", True):
             measured = preview(name, section=sec["name"], listen=args.listen)
+            problems += [l[9:] for l in measured.splitlines() if l.startswith("PROBLEM: ")]
+            if problems:
+                return problems      # measured faults go back to the composer without a review
         verdict = critic(name, int(num), sec, measured, args)
         if verdict["verdict"] != "pass":
             problems += [f"reviewer: {x}" for x in verdict["issues"]] or ["the reviewer asked for a revision"]
@@ -550,7 +754,16 @@ def critic(name, index, sec, measured, args):
     text = read(os.path.join(PROMPTS, "critic.md"))
     for k, v in {"dir": rel(d), "name": name, "section": sec["name"], "index": str(index),
                  "file": rel(section_file(name, index, sec)), "review": rel(path),
-                 "measured": measured or "(no recording: the Digitone is not available in this run)"}.items():
+                 "measured": measured or "(no recording: the Digitone is not available in this run)",
+                 "cues": ("\n## The outline\n\nThe piece is a score under a recording, and this section must "
+                          "keep the times of that recording's outline. The rows that fall in this section:\n\n"
+                          + cue_table(name, *cuesheet.section_times(arrangement(name))[index - 1])
+                          + "\n\nSend the section back if a row's change of energy or character does not "
+                          "happen in the score at the bar and step given for it (within a beat or two, unless "
+                          "the composer says why it anticipates or lags), or if a moment the outline or "
+                          "`motifs.md` ties to a time is missing. The table under \"Against the outline\" in the "
+                          "measurements shows what the recording did in each row.\n") if sheet(name) else "",
+                 }.items():
         text = text.replace("{" + k + "}", v)
     claude(name, f"review-{index:02d}", text, args.model)
     verdict = load_json(path)
@@ -623,6 +836,8 @@ def cmd_run(args):
             print(f"listening point after {stage} passed over (--auto-approve): nobody has listened")
         elif stage in LISTEN_AFTER and st.get("hardware", True):
             what = "previews/audition.wav" if stage == "palette" else "the section recordings in previews/"
+            if stage != "palette" and voice(name):
+                what += " (NAME.mix.wav is the section under the voice)"
             st["awaiting"] = f"{rel(d)}/{what} (after {stage})"
             save_json(spath, st)
             print(f"\nListening point. Listen to {st['awaiting']}.\n"
@@ -632,11 +847,23 @@ def cmd_run(args):
             return
 
 
-def create(name, brief, minutes, hardware, idea=None, template=None):
-    """Make the folder for a new composition. `brief` is the text of its brief."""
+def create(name, brief, minutes, hardware, idea=None, template=None, outline=None, voice_file=None, underlay_db=None):
+    """Make the folder for a new composition. `brief` is the text of its brief.
+
+    outline: a scoring outline whose times the piece must keep (see cues.py).
+    voice_file: the recording it is written under, any file ffmpeg reads."""
     d = cdir(name)
     if os.path.exists(d):
         sys.exit(f"{rel(d)} already exists")
+    cue_sheet = None
+    if outline:
+        try:
+            cue_sheet = cuesheet.parse(read(outline))
+        except (OSError, cuesheet.CueError) as e:
+            sys.exit(f"{outline}: {e}")
+        minutes = f"{cue_sheet['seconds'] / 60:.2f}-{cue_sheet['seconds'] / 60:.2f}"
+    elif voice_file:
+        sys.exit("--narration needs --outline: the times the piece keeps come from the outline")
     lo, _, hi = minutes.partition("-")
     try:
         assert 0 < float(lo) <= float(hi)
@@ -651,13 +878,26 @@ def create(name, brief, minutes, hardware, idea=None, template=None):
         state["idea"] = idea
     if template_text(template):
         state["template"] = template
+    if cue_sheet:
+        shutil.copy(outline, os.path.join(d, "outline.md"))
+        save_json(os.path.join(d, "cues.json"), cue_sheet)
+        state["underlay_db"] = UNDERLAY_DB if underlay_db is None else underlay_db
+    if voice_file:
+        wav = os.path.join(d, "narration.wav")
+        try:
+            narration.extract(voice_file, wav)
+            save_json(os.path.join(d, "narration.json"), narration.measure(wav))
+        except narration.NarrationError as e:
+            shutil.rmtree(d)
+            sys.exit(f"{voice_file}: {e}")
     save_json(os.path.join(d, "state.json"), state)
 
 
 def cmd_new(args):
     if not os.path.exists(args.brief):
         sys.exit(f"{args.brief}: no such file")
-    create(args.name, read(args.brief), args.minutes, not args.no_hardware, template=args.template)
+    create(args.name, read(args.brief), args.minutes, not args.no_hardware, template=args.template,
+           outline=args.outline, voice_file=args.narration, underlay_db=args.underlay)
     set_backend(args.name, args)
     print(f"created {rel(cdir(args.name))}. Next: ./compose.py run {args.name}")
 
@@ -781,6 +1021,9 @@ def cmd_status(args):
     if "arrangement.json" not in os.listdir(cdir(args.name)):
         print("(the section stages appear once the concept is written)")
     print("hardware:", "yes" if st.get("hardware", True) else "no")
+    if sheet(args.name):
+        print(f"written to an outline of {cuesheet.clock(sheet(args.name)['seconds'])}"
+              + (f", under a voice (music mixed at {underlay(args.name):g} dB)" if voice(args.name) else ""))
     if st.get("awaiting"):
         print("waiting for you to listen:", st["awaiting"])
 
@@ -843,6 +1086,12 @@ def main():
     s.add_argument("--minutes", default="10-20", help="range the finished song must fall in (default 10-20)")
     template_option(s)
     s.add_argument("--no-hardware", action="store_true")
+    s.add_argument("--outline", metavar="FILE.md",
+                   help="a scoring outline whose times the piece must keep (see cues.py); replaces --minutes")
+    s.add_argument("--narration", metavar="FILE",
+                   help="with --outline: the recording the piece sits under (audio or video, read with ffmpeg)")
+    s.add_argument("--underlay", type=float, metavar="DB",
+                   help=f"with --narration: the gain of the music when mixed under the voice (default {UNDERLAY_DB})")
     backend_options(s)
     s.set_defaults(fn=cmd_new)
     s = sub.add_parser("run")
@@ -867,6 +1116,10 @@ def main():
     s.add_argument("stage")
     s.add_argument("notes")
     s.set_defaults(fn=cmd_revise)
+    s = sub.add_parser("at", help="where times of the outline fall in the arrangement")
+    s.add_argument("name")
+    s.add_argument("times", nargs="+", metavar="M:SS")
+    s.set_defaults(fn=cmd_at)
     s = sub.add_parser("preview")
     s.add_argument("name")
     s.add_argument("--section", help="a section name, or FIRST:LAST")

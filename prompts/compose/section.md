@@ -4,6 +4,7 @@ Write `{file}`: `def compose(sec, s)`, {bars} bars long.
 
 The section before is `{previous}`; the one after is `{next}`.
 
+{cues}
 ## Before you write
 
 Read, in this order:

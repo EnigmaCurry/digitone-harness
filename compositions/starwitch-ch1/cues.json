@@ -1,0 +1,499 @@
+{
+ "seconds": 1213.0,
+ "scenes": [
+  {
+   "number": 0,
+   "title": "Title and credits",
+   "start": 0.0,
+   "end": 25.0,
+   "cues": [
+    {
+     "start": 0.0,
+     "end": 21.0,
+     "content": "Book title, author, disclaimer, copyright",
+     "energy": [
+      2.0,
+      2.0
+     ],
+     "emotion": "Neutral; room for a theme statement"
+    },
+    {
+     "start": 21.0,
+     "end": 25.0,
+     "content": "Silence before the chapter title",
+     "energy": [
+      1.0,
+      1.0
+     ],
+     "emotion": "Held breath"
+    }
+   ]
+  },
+  {
+   "number": 1,
+   "title": "Captive before the Dead Queen",
+   "start": 25.0,
+   "end": 330.0,
+   "cues": [
+    {
+     "start": 25.0,
+     "end": 31.0,
+     "content": "\"Episode 1 Prejudice, Chapter 1 Lonely\"",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Ominous announcement"
+    },
+    {
+     "start": 31.0,
+     "end": 58.0,
+     "content": "Three sisters on their knees, held by zombies, stink of death",
+     "energy": [
+      5.0,
+      5.0
+     ],
+     "emotion": "Dread, claustrophobia"
+    },
+    {
+     "start": 58.0,
+     "end": 87.0,
+     "content": "Marta's \"Don't give up!\" cut off by a minute of screaming; wasteful magic floods the room",
+     "energy": [
+      8.0,
+      8.0
+     ],
+     "emotion": "Agony, overwhelming power"
+    },
+    {
+     "start": 87.0,
+     "end": 114.0,
+     "content": "Iris growls defiance, is tortured, only grunts; second wave of magic",
+     "energy": [
+      7.0,
+      7.0
+     ],
+     "emotion": "Defiance crushed, numbness"
+    },
+    {
+     "start": 114.0,
+     "end": 152.0,
+     "content": "Amelia stares at the granite floor, disgusted by her weakness; tears",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Hopelessness, shame"
+    },
+    {
+     "start": 153.0,
+     "end": 193.0,
+     "content": "The Queen whispers in her ear, \"Have you no fight, child?\"; cruel laughter",
+     "energy": [
+      4.0,
+      4.0
+     ],
+     "emotion": "Intimate menace, humiliation"
+    },
+    {
+     "start": 193.0,
+     "end": 203.0,
+     "content": "The dress swishes away; silence, Marta whimpering",
+     "energy": [
+      2.0,
+      2.0
+     ],
+     "emotion": "Empty, suspended"
+    },
+    {
+     "start": 203.0,
+     "end": 238.0,
+     "content": "Marta judged \"ideal for consumption\", begs, dragged off as armoured feet clank",
+     "energy": [
+      6.0,
+      6.0
+     ],
+     "emotion": "Horror, grief; fades with distance"
+    },
+    {
+     "start": 238.0,
+     "end": 269.0,
+     "content": "Iris sent for interrogation, defiant until cut off by another grunt and magic surge",
+     "energy": [
+      7.0,
+      7.0
+     ],
+     "emotion": "Last flare of resistance"
+    },
+    {
+     "start": 269.0,
+     "end": 310.0,
+     "content": "The Queen paces behind Amelia; \"throw her back, because she's too weak\"",
+     "energy": [
+      4.0,
+      4.0
+     ],
+     "emotion": "Contempt, dismissal"
+    },
+    {
+     "start": 310.0,
+     "end": 330.0,
+     "content": "Order to drain the water tanks; cackle; Amelia dragged away crying",
+     "energy": [
+      5.0,
+      2.0
+     ],
+     "emotion": "Cruelty, then collapse"
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Star Witch from outside",
+   "start": 333.0,
+   "end": 485.0,
+   "cues": [
+    {
+     "start": 333.0,
+     "end": 387.0,
+     "content": "Hull described: 60 m arrow, fins, masts, one broken stub",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Cold, stately, vast"
+    },
+    {
+     "start": 387.0,
+     "end": 430.0,
+     "content": "Blue starlight forms the light sails; sunlight split into a rainbow",
+     "energy": [
+      4.0,
+      4.0
+     ],
+     "emotion": "Wonder; the brightest colour in the chapter"
+    },
+    {
+     "start": 430.0,
+     "end": 457.0,
+     "content": "Ship lists at an odd angle; thruster puffs correct it",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Limping, lopsided persistence"
+    },
+    {
+     "start": 457.0,
+     "end": 485.0,
+     "content": "Weak but efficient sail spell; darkened windows in direct sun",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Patient, steady"
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Witch Pit",
+   "start": 491.0,
+   "end": 709.0,
+   "cues": [
+    {
+     "start": 491.0,
+     "end": 537.0,
+     "content": "Amelia works four winches; water tanks in the walls as shielding",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Functional, procedural"
+    },
+    {
+     "start": 537.0,
+     "end": 567.0,
+     "content": "Scrying crystals in the console",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Curiosity"
+    },
+    {
+     "start": 567.0,
+     "end": 579.0,
+     "content": "Forward view: the granite monolith and the icy moon",
+     "energy": [
+      5.0,
+      5.0
+     ],
+     "emotion": "First sight of the enemy; brief sting"
+    },
+    {
+     "start": 579.0,
+     "end": 604.0,
+     "content": "Other views: sun, stars, Junas the gas giant and its red storm",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Scale, isolation"
+    },
+    {
+     "start": 604.0,
+     "end": 649.0,
+     "content": "Gauges, water levels, the ticking brass alarm clock",
+     "energy": [
+      2.0,
+      2.0
+     ],
+     "emotion": "Quiet tension, time running out"
+    },
+    {
+     "start": 649.0,
+     "end": 692.0,
+     "content": "Throttle, pilot's chair, control sticks, door aft",
+     "energy": [
+      2.0,
+      2.0
+     ],
+     "emotion": "Calm inventory; the lowest sustained stretch"
+    },
+    {
+     "start": 692.0,
+     "end": 709.0,
+     "content": "Rigging hum rises from C sharp to D; damaged masts creak \"but they held\"",
+     "energy": [
+      4.0,
+      4.0
+     ],
+     "emotion": "Strain, small relief"
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Amelia alone",
+   "start": 709.0,
+   "end": 909.0,
+   "cues": [
+    {
+     "start": 709.0,
+     "end": 751.0,
+     "content": "Grim smile, bloodshot eyes, grease, work suit, the hammer",
+     "energy": [
+      4.0,
+      4.0
+     ],
+     "emotion": "Gritty, worn, stubborn"
+    },
+    {
+     "start": 751.0,
+     "end": 776.0,
+     "content": "Sisters' teasing; Marta a widow, Iris's fianc\u00e9 murdered",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Bittersweet, loss under the humour"
+    },
+    {
+     "start": 776.0,
+     "end": 831.0,
+     "content": "Hair hacked off; spell core stolen; she is the only magic left aboard",
+     "energy": [
+      4.0,
+      4.0
+     ],
+     "emotion": "Deprivation, loneliness"
+    },
+    {
+     "start": 831.0,
+     "end": 850.0,
+     "content": "Dehydrated, two hours' sleep in three days; \"Needs must, when evil Dead Witches drive\"",
+     "energy": [
+      5.0,
+      5.0
+     ],
+     "emotion": "Exhaustion with gallows humour"
+    },
+    {
+     "start": 850.0,
+     "end": 909.0,
+     "content": "House Brownies miraculously repair three masts; the fourth is beyond them",
+     "energy": [
+      3.0,
+      3.0
+     ],
+     "emotion": "Warmth, whimsy; the only comfort in the chapter"
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The trap",
+   "start": 911.0,
+   "end": 1027.0,
+   "cues": [
+    {
+     "start": 911.0,
+     "end": 949.0,
+     "content": "Her plan is \"insane and suicidal\"; everything she needs is on the monolith",
+     "energy": [
+      5.0,
+      5.0
+     ],
+     "emotion": "Cornered, resolve forming"
+    },
+    {
+     "start": 949.0,
+     "end": 977.0,
+     "content": "She rides the monolith's waste-magic wake for extra thrust",
+     "energy": [
+      5.0,
+      5.0
+     ],
+     "emotion": "Forward motion, uneasy dependence"
+    },
+    {
+     "start": 977.0,
+     "end": 1007.0,
+     "content": "The Queen engineered it; cat and mouse, released \"for entertainment value\"",
+     "energy": [
+      6.0,
+      6.0
+     ],
+     "emotion": "Bitter anger"
+    },
+    {
+     "start": 1007.0,
+     "end": 1027.0,
+     "content": "The stench remembered; the verdict echoes: \"throw her back\"",
+     "energy": [
+      5.0,
+      5.0
+     ],
+     "emotion": "Humiliation returning; reprise of 5:02"
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "title": "The mouse attacks",
+   "start": 1027.0,
+   "end": 1124.0,
+   "cues": [
+    {
+     "start": 1027.0,
+     "end": 1044.0,
+     "content": "\"It was true.\" Weak magic, but precision, enchanting, engineering",
+     "energy": [
+      4.0,
+      4.0
+     ],
+     "emotion": "Honest self-assessment turning to pride"
+    },
+    {
+     "start": 1044.0,
+     "end": 1053.0,
+     "content": "\"Amelia was going to show the old bat what a weak witch could do\"",
+     "energy": [
+      7.0,
+      7.0
+     ],
+     "emotion": "Defiance ignites"
+    },
+    {
+     "start": 1053.0,
+     "end": 1083.0,
+     "content": "Course change out of the wake; rigging drops to C, then B",
+     "energy": [
+      5.0,
+      5.0
+     ],
+     "emotion": "Cold calculation, loss of borrowed power"
+    },
+    {
+     "start": 1083.0,
+     "end": 1115.0,
+     "content": "\"The mouse to attack in a fury\"; hit the monolith from the front",
+     "energy": [
+      8.0,
+      8.0
+     ],
+     "emotion": "Peak: fury under tight control"
+    },
+    {
+     "start": 1115.0,
+     "end": 1124.0,
+     "content": "Hidden surprises, \"but that conflict was at least two days away\"",
+     "energy": [
+      6.0,
+      4.0
+     ],
+     "emotion": "Promise deferred"
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "title": "Coda",
+   "start": 1124.0,
+   "end": 1213.0,
+   "cues": [
+    {
+     "start": 1124.0,
+     "end": 1161.0,
+     "content": "Monolith recedes; polar orbit; refuelling guess at Cryena; risk of a slingshot into deep space",
+     "energy": [
+      4.0,
+      4.0
+     ],
+     "emotion": "Tense calculation"
+    },
+    {
+     "start": 1161.0,
+     "end": 1169.0,
+     "content": "\"Uncertain death was a slight improvement over all other options\"",
+     "energy": [
+      4.0,
+      4.0
+     ],
+     "emotion": "Dry fatalism"
+    },
+    {
+     "start": 1169.0,
+     "end": 1187.0,
+     "content": "Regret for dragging her sisters in; tears floating in the witch pit",
+     "energy": [
+      2.0,
+      2.0
+     ],
+     "emotion": "Sorrow, guilt"
+    },
+    {
+     "start": 1187.0,
+     "end": 1190.0,
+     "content": "\"It had started so innocently with a book.\"",
+     "energy": [
+      2.0,
+      2.0
+     ],
+     "emotion": "Hook into the next chapter"
+    },
+    {
+     "start": 1190.0,
+     "end": 1213.0,
+     "content": "No narration",
+     "energy": [
+      1.0,
+      3.0
+     ],
+     "emotion": "Open for an outro or fade"
+    }
+   ]
+  }
+ ]
+}

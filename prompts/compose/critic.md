@@ -20,7 +20,7 @@ from the section before):
 The band columns are relative, for comparing bars with each other. A hard
 percussive onset out of silence can be counted as a click, so clicks that
 fall exactly on drum hits are probably not faults; clicks elsewhere are.
-
+{cues}
 ## What to read
 
 - `{dir}/concept.md` and `{dir}/arrangement.md`: what this section is

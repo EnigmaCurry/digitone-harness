@@ -549,6 +549,61 @@ some 25 runs, and every preview to take as long as the music it plays. Logs
 of each run, with the prompt sent and the cost reported, are kept in
 `compositions/NAME/logs/`.
 
+### A score under a narration
+
+A piece can be written to a recording that already exists, such as an
+audiobook chapter, instead of to a length:
+
+```
+./compose.py new starwitch-ch1 --brief prompts/briefs/metal-underscore.md \
+    --outline ch1_design.md --narration chapter.webm --template underscore
+./compose.py run starwitch-ch1
+./compose.py at starwitch-ch1 3:13 18:03     where times of the outline fall: section, bar, step
+```
+
+`--outline` is a scoring outline in Markdown: a total runtime, scenes as
+headings with their times, and under each a table of rows with a time span,
+what happens, an energy from 1 to 10 and an emotion (`cues.py` describes the
+format, and anything else in the file is prose for the composer). It
+replaces `--minutes`. What it changes:
+
+- The concept stage does not choose the form. It chooses one tempo and
+  divides the piece into sections that start where rows of the outline
+  start, none longer than 100 seconds, each with an `at` time in
+  `arrangement.json`. The driver checks that the bars put every section
+  within half a bar of its time, that every scene starts a section, and that
+  the piece with its tail ends where the recording does.
+- Every section's composer is given the rows it sits under, with the bar and
+  step at which each begins.
+- Every preview is followed by a table "Against the outline": the level of
+  the music in each row beside the row's energy. Two rows at least 4 seconds
+  long whose energy differs by 3 or more must differ in level the same way,
+  or the section goes back.
+
+`--narration` is the recording itself, any audio or video file `ffmpeg`
+reads (this is the one thing in the harness that needs `ffmpeg`). Its sound
+is kept as `narration.wav` and measured every half second in the band where
+speech is understood, 300 Hz to 3.4 kHz. Then:
+
+- The table also shows how far the music lies under the voice in that band
+  once the music is turned by the underlay gain (`--underlay`, default
+  -12 dB; `underlay_db` in `state.json`). Under 6 dB in a row where the voice
+  speaks sends the section back.
+- Each preview is also written as `previews/NAME.mix.wav`: the music at that
+  gain under the voice, which is what to listen to at a listening point.
+
+The 6 dB, the -12 dB and the rule about energy are first guesses that nobody
+has listened to. They keep the music out of the voice's band; they do not
+show that the words can still be followed.
+
+`prompts/templates/underscore.md` is the session for such a piece (drums,
+bass and drone, riff and pad, lead, the effects, and the narration, with the
+score ducked a little by the voice). It is a specification: no Bitwig
+template has been built from it yet.
+
+Not done yet: `finish` still records the whole piece in one take, which for
+twenty minutes is exposed to the Digitone dropping off USB.
+
 ## Extrapolating stems
 
 A finished song is four stems. `extrapolate.py` treats it as the base for
