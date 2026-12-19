@@ -26,7 +26,7 @@ reverb_lowpass = 60
 chorus_depth = 0
 chorus_speed = 0
 chorus_mix = 100
-pattern_volume = 96
+pattern_volume = 127
 
 [track.1]
 notes = [
@@ -35,7 +35,7 @@ notes = [
 [track.1.sound]
 phase_reset = 1
 level = 127
-volume = 108
+volume = 126
 amp_attack = 0
 amp_decay = 80
 amp_sustain = 0
@@ -70,7 +70,7 @@ amp_attack = 0
 amp_decay = 26
 amp_sustain = 0
 amp_release = 8
-volume = 100
+volume = 117
 delay_send = 20
 reverb_send = 10
 
@@ -91,7 +91,7 @@ amp_attack = 105
 amp_decay = 127
 amp_sustain = 127
 amp_release = 50
-volume = 62
+volume = 72
 chorus_send = 0
 reverb_send = 30
 
@@ -115,6 +115,6 @@ amp_attack = 25
 amp_decay = 127
 amp_sustain = 127
 amp_release = 40
-volume = 66
+volume = 77
 reverb_send = 127
 delay_send = 0

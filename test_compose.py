@@ -35,7 +35,7 @@ class ComposeTest(unittest.TestCase):
         self.write("arrangement.json", json.dumps({"bpm": 120, "tail_bars": 2, "sections": [
             {"name": "one", "bars": 4, "energy": 2}, {"name": "two", "bars": 8, "energy": 5}]}))
         self.write("common.py", COMMON)
-        self.args = argparse.Namespace(listen=False, model=None)
+        self.args = argparse.Namespace(listen=False, model=None, auto_approve=False)
 
     def tearDown(self):
         compose.ROOT = self.root

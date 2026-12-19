@@ -157,9 +157,76 @@ What to listen for, in the order I am least sure of them:
 - Notes in a recording arrive about half a step before the grid the side
   file implies; `tools/win.py` windows should start half a step early.
 
+## 2026-12-19, sounds and motifs, second attempt: levels only
+
+**What this stage did.** The listener approved the sounds and motifs and
+asked only for more level: busiest bars of the audition peaking between -8
+and -5 dBFS, balance unchanged. Nothing else was touched: no notes, no
+motifs, no sound parameter other than `volume`, no effect other than
+`pattern_volume`. `audition.py` is unchanged. Two audition runs were used
+of the three allowed. `./compose.py build trial` prints no PROBLEM lines.
+
+- `pattern_volume` 96 to 127 (its maximum), still set by `pin_levels`.
+- Track volumes, every state, times about 1.167: track 1 108 to 126; track
+  2 100 to 117 (noise) and 70 to 82 (tone); track 3 62 to 72; track 4 far,
+  mid, near 66, 72, 80 to 77, 84, 93.
+
+**Measured, final take** (`previews/audition.wav`): whole-file peak -5.8
+dBFS, RMS -24.0. Bars 15 to 18 (everything together) peak at -6.6, -6.3,
+-7.4 and -7.3 dBFS. No flat-topped samples reported. Against the first
+attempt's take, bar by bar, RMS rose 7.1 to 7.7 dB where track 1 is alone,
+7.3 to 7.8 where track 2 is alone, 7.3 to 7.5 for the pad, 7.7 for track 4
+(one bar), and 7.7 to 7.9 in the busiest bars: the balance is the same
+within about half a dB, by measurement. Nobody has heard this take.
+
+**For the listener.** The timetable of the audition in the entry above
+still holds; ignore its "turn it up about 10 dB". The eight things to
+listen for are the same. One addition: at this level, is anything
+unpleasantly sharp about the noise ticks in bars 5 and 6? Their peaks (-12
+dBFS in bar 5) are now the loudest thing outside the busiest bars, by
+measurement, though their RMS is the lowest in the audition.
+
+**What I am unsure about.**
+
+- The analyzer lists 23 clicks where the first attempt's take had 7. Its
+  click test is an absolute jump between samples, so a louder recording of
+  the same noise ticks crosses it more often, and the eight positions it
+  prints are all tick onsets in bars 4 to 6 (the motif's steps 0, 3, 6, 8).
+  It prints only the first eight; I could not list the other fifteen (the
+  tools that would were not permitted to run in this session), so I have
+  not confirmed that none of them is outside the tick bars. The section
+  stages should look at the click list of their first previews, above all
+  where track 1 changes state and where the pad's chorus send moves.
+- Track 4's level rests on one comparable bar (13). If the lone E6 or the
+  echoes seem to have moved against the pad, that is where to look.
+- The square-law guess for track `volume` came out as predicted for all
+  four tracks at these values (predicted +7.6 dB in total, measured 7.1 to
+  7.9). It is not checked at low values.
+- There is no level control left to raise: see below.
+
+**What the next stage should know.**
+
+- Level target: busiest bars peak between -8 and -5 dBFS, nothing above
+  -5. `concept.md` and `instruments.md` ("Level") say so now. `turn` bars 9
+  to 16 should measure like the audition's bars 15 to 18 (peak about -7,
+  RMS about -18).
+- `pattern_volume` is at 127 and track 1's `volume` at 126, so the mix
+  cannot be made louder as a whole. The audition's busiest bars have 1.3 dB
+  to spare below -5 dBFS. Anything a section adds on top of that texture
+  (a reverb and delay swell, higher `delay_feedback`, the shimmer octave on
+  track 2, which measured 3 to 6 dB louder) has to be paid for with
+  velocities or sends in that passage.
+- Absolute levels in `instruments.md` marked "at the earlier level" are
+  about 7.5 dB below what the same thing measures now.
+- `tools/flat.py` and the rule about keeping track 1 under -13.5 dBFS (in
+  the entry above) are obsolete; the analyzer fault is fixed.
+- Everything else in "What the next stage should know" in the entry above
+  still holds, including: the first section must call
+  `common.pin_levels(sec)`.
+
 ## Harness wishes
 
-- `analyze.flat_tops` reports the crest of any clean sub-bass sine above
+- (Fixed in the harness since; kept for the record.) `analyze.flat_tops` reported the crest of any clean sub-bass sine above
   -14.7 dBFS as "flat-topped (limiting or clipping)": at 49 Hz about a
   hundred consecutive samples are within 0.2% of each other. Because the
   driver fails the palette stage on that word, the whole piece has to be

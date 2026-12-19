@@ -2,7 +2,7 @@
 """Compose a long song in stages, each stage a separate run of Claude Code.
 
   compose.py new NAME --brief prompts/briefs/ambient-techno.md [--minutes 10-20]
-  compose.py run NAME [--once] [--until STAGE] [--no-hardware] [--listen]
+  compose.py run NAME [--once] [--until STAGE] [--no-hardware] [--listen] [--auto-approve]
   compose.py status NAME
   compose.py approve NAME                  after listening at a listening point
   compose.py revise NAME STAGE "notes"     run a stage again with your notes
@@ -456,6 +456,9 @@ def cmd_run(args):
     if args.no_hardware:
         st["hardware"] = False
         save_json(spath, st)
+    if st.get("awaiting") and args.auto_approve:
+        print(f"approving without listening: {st.pop('awaiting')}")
+        save_json(spath, st)
     if st.get("awaiting") and not args.stage:
         sys.exit(f"Waiting for you to listen: {st['awaiting']}\n"
                  f"Then `./compose.py approve {name}`, or `./compose.py revise {name} STAGE \"notes\"`.")
@@ -486,7 +489,11 @@ def cmd_run(args):
             save_json(spath, st)
             sys.exit(f"{stage} failed {MAX_ATTEMPTS} times. Look at {rel(d)}, then run again or use `revise`.")
         print(f"{stage}: passed", flush=True)
-        if stage in LISTEN_AFTER and st.get("hardware", True):
+        if stage in LISTEN_AFTER and st.get("hardware", True) and args.auto_approve:
+            st.setdefault("unheard", []).append(stage)
+            save_json(spath, st)
+            print(f"listening point after {stage} passed over (--auto-approve): nobody has listened")
+        elif stage in LISTEN_AFTER and st.get("hardware", True):
             what = "previews/audition.wav" if stage == "palette" else "the section recordings in previews/"
             st["awaiting"] = f"{rel(d)}/{what} (after {stage})"
             save_json(spath, st)
@@ -566,6 +573,8 @@ def main():
     s.add_argument("--until", help="stop after this stage passes")
     s.add_argument("--no-hardware", action="store_true", help="from now on, do not use the Digitone")
     s.add_argument("--listen", action="store_true", help="play recordings through the computer as they are made")
+    s.add_argument("--auto-approve", action="store_true",
+                   help="do not stop at listening points (the result is then unheard until the end)")
     s.add_argument("--model")
     s.set_defaults(fn=cmd_run)
     for cmd, fn in (("status", cmd_status), ("approve", cmd_approve), ("build", cmd_build)):

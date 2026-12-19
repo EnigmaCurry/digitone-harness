@@ -158,8 +158,9 @@ last 8 bars.
 - Stereo: everything at centre until `eddies`; widest in `open`.
 - Dynamic shape: quiet (2), building (4, 6), sudden drop (2), peak (8),
   a long descent (6), near-silence (1). The peak is in the second half and
-  the loudest passage is `turn` bars 9 to 16. Peaks stay below about -13 dBFS
-  (see "Level" in `instruments.md` for why so low).
+  the loudest passage is `turn` bars 9 to 16. The busiest bars
+  peak between -8 and -5 dBFS and nothing goes above -5 (see "Level" in
+  `instruments.md`).
 
 ## Long processes
 
@@ -217,10 +218,11 @@ All "measured" statements are from recordings of this Digitone; details in
 - **The swell is `a_level`, not `b_level`.** On the first pad draft `b_level`
   passed through a point where the chord nearly vanished (25 dB down).
   `a_level` from 45 to 85 brightens it without that.
-- **Level.** The recording is quiet on purpose: the busiest bars peak at
-  about -13.5 dBFS. The analyzer reports the smooth crest of any sub-bass
-  note above -14.7 dBFS as "flat-topped (limiting or clipping)", and the
-  driver fails a stage on that word. See `instruments.md`, "Level".
+- **Level.** The target is for the busiest bars to peak between -8 and -5
+  dBFS (set by the listener after the first palette attempt). The audition's
+  busiest bars measured -7.4 to -6.3 dBFS. The first attempt was mixed at
+  -13.5 dBFS to get round a fault in the analyzer's clipping check, which
+  has since been fixed. See `instruments.md`, "Level".
 - P4 with four pad voices: the audition's ending uses 4 + 1 + 2 + 1 and the
   build estimates 8 of 8 at most over the whole audition. In `estuary`,
   release everything from `open` before P4 is struck.

@@ -12,7 +12,7 @@ from score import transpose, stretch, thin, accent, scale, shift  # noqa: F401  
 # Track 1. A sub thud that becomes a kick: `lfo1_depth` 64 is no pitch drop,
 # 76 starts two octaves up. A little 2nd harmonic (a_level) so the thud can
 # be found on small speakers.
-THUD = dict(patches.KICK, lfo1_depth=64, amp_decay=80, drive=20, a_level=40, volume=108)
+THUD = dict(patches.KICK, lfo1_depth=64, amp_decay=80, drive=20, a_level=40, volume=126)
 KICK_ON = dict(lfo1_depth=76, drive=90, amp_decay=66)      # track 1 at its strongest
 THUD_ON = dict(lfo1_depth=64, drive=20, amp_decay=80)
 
@@ -27,9 +27,9 @@ TICK = dict(
     ratio_b=60, b_level=127, feedback=127,           # the noise
     mix=127, filter_base=60,
     amp_attack=0, amp_decay=26, amp_sustain=0, amp_release=8,
-    volume=100, delay_send=20, reverb_send=10,
+    volume=117, delay_send=20, reverb_send=10,
 )
-TICK_TONE = dict(mix=0, filter_base=0, amp_decay=48, amp_release=22, volume=70)
+TICK_TONE = dict(mix=0, filter_base=0, amp_decay=48, amp_release=22, volume=82)
 TICK_CURVE = 1.6     # mix follows t ** 1.6: pitch stays a suspicion for the first third
 
 
@@ -63,7 +63,7 @@ PAD = dict(
     phase_reset=1, algorithm=1, mix=0, ratio_a=3, a_level=45, b_level=0,
     filter_freq=62, filter_reso=10,
     amp_attack=105, amp_decay=127, amp_sustain=127, amp_release=50,
-    volume=62, chorus_send=0, reverb_send=30,
+    volume=72, chorus_send=0, reverb_send=30,
 )
 SWELL_BASE, SWELL_PEAK = 45, 85
 
@@ -73,20 +73,21 @@ SWELL_BASE, SWELL_PEAK = 45, 85
 VOICE = dict(
     phase_reset=1, algorithm=1, mix=0, ratio_a=3, a_level=30,
     amp_attack=25, amp_decay=127, amp_sustain=127, amp_release=40,
-    volume=66, reverb_send=127, delay_send=0,
+    volume=77, reverb_send=127, delay_send=0,
 )
-VOICE_FAR = dict(volume=66, reverb_send=127, delay_send=0, a_level=30)
-VOICE_MID = dict(volume=72, reverb_send=90, delay_send=70, a_level=50)
-VOICE_NEAR = dict(volume=80, reverb_send=45, delay_send=50, a_level=78)
+VOICE_FAR = dict(volume=77, reverb_send=127, delay_send=0, a_level=30)
+VOICE_MID = dict(volume=84, reverb_send=90, delay_send=70, a_level=50)
+VOICE_NEAR = dict(volume=93, reverb_send=45, delay_send=50, a_level=78)
 
 
 # The overall level. Measured: `pattern_volume` given to s.fx() changed
 # nothing (127, 115 and 100 gave the same level within 0.2 dB), but set by
 # automation it works: 106, 100 and 96 came out 3.1, 4.2 and 4.9 dB below
 # the unpinned level. So the first section (and the audition) must call
-# `pin_levels(sec)`, which sets it by automation at step 0. Do not raise it:
-# see "Level" in instruments.md.
-PATTERN_VOLUME = 96
+# `pin_levels(sec)`, which sets it by automation at step 0. It is at its
+# maximum: the busiest bars of the audition peak at -7.4 to -6.3 dBFS with
+# it (target -8 to -5). See "Level" in instruments.md.
+PATTERN_VOLUME = 127
 
 
 def pin_levels(sec):
