@@ -157,6 +157,48 @@ class BuildTest(unittest.TestCase):
         song.play(Fake(), setup, events, duration)
         self.assertEqual(sent[-1], bytes([0xE2, 0, 64]))
 
+    def test_vibrato_depth_curve(self):
+        _, events, _ = song.build({
+            "bpm": 120, "steps": 16,
+            "track": {"1": {"vibrato": {"rate": 5, "depth": [[0, 0], [8, 0], [16, 1]]}}},
+        })
+        swing = lambda lo, hi: max(abs((m[1] | m[2] << 7) - 8192) for t, _, m in events if lo <= t < hi)
+        self.assertEqual([t for t, _, _ in events][0], 0.0)
+        self.assertEqual(swing(0, 1.0), 0)              # flat while the depth is 0
+        self.assertGreater(swing(1.6, 2.0), 6000)       # wide by the end
+
+    def test_vibrato_comes_in_after_each_note(self):
+        _, events, _ = song.build({
+            "bpm": 120, "steps": 16,
+            "track": {"1": {"notes": [[0, "C4", 8], [8, "D4", 8]],
+                            "vibrato": {"rate": 6, "depth": 0.5, "delay": 2, "fade": 2}}},
+        })
+        swing = lambda lo, hi: max([abs((m[1] | m[2] << 7) - 8192) for t, o, m in events
+                                    if o == song.CC and lo <= t < hi] or [0])
+        step = 0.125
+        self.assertEqual(swing(0, 2 * step), 0)                   # first note starts straight
+        self.assertGreater(swing(5 * step, 8 * step), 3500)       # then full vibrato
+        self.assertLess(swing(8 * step, 10 * step), 300)          # the next note starts straight again
+        self.assertGreater(swing(13 * step, 16 * step), 3500)
+
+    def test_fx_automation(self):
+        _, events, _ = song.build({
+            "steps": 2,
+            "fx": {"automation": {"reverb_mix": [[0, 10], [1, 11]], "chorus_mix": [[0, 5], [1, 7]]}},
+        })
+        reverb = [m for _, _, m in events if len(m) == 12]
+        chorus = [m for _, _, m in events if len(m) == 3]
+        # reverb mix by NRPN (2, 26) on the FX channel, with fine steps
+        self.assertTrue(all(m[:6] == bytes([0xB8, 99, 2, 0xB8, 98, 26]) for m in reverb))
+        self.assertEqual(len(reverb), 9)
+        # the chorus has no working NRPN: plain CC 14, whole values only
+        self.assertEqual([tuple(m) for m in chorus], [(0xB8, 14, 5), (0xB8, 14, 6), (0xB8, 14, 7)])
+
+    def test_feedback_peak(self):
+        self.assertEqual(song.feedback_peak({}), 0)
+        self.assertEqual(song.feedback_peak({"fx": {"delay_feedback": 40,
+                                                    "automation": {"delay_feedback": [[0, 30], [8, 60]]}}}), 60)
+
     def test_clock(self):
         self.assertIsNone(song.clock_bpm({"bpm": 100}))
         self.assertEqual(song.clock_bpm({"bpm": 100, "clock": True}), 100)
@@ -178,6 +220,10 @@ class BuildTest(unittest.TestCase):
             {"track": {"1": {"automation": {"bend": [[0, 2]]}}}},
             {"track": {"1": {"vibrato": {"rate": 5}}}},
             {"track": {"1": {"vibrato": {"rate": 5, "depth": 3}}}},
+            {"track": {"1": {"vibrato": {"rate": 5, "depth": [[0, 2]]}}}},
+            {"track": {"1": {"vibrato": {"rate": 5, "depth": 0.1, "delay": -1}}}},
+            {"fx": {"automation": {"nope": [[0, 1]]}}},
+            {"fx": {"automation": {"reverb_mix": [[0, 300]]}}},
         ]
         for bad in bad_songs:
             with self.assertRaises(song.SongError, msg=bad):

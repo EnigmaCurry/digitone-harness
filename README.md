@@ -61,6 +61,9 @@ clock = true          # optional: send MIDI clock at the song's tempo (see Tempo
 channel = 9           # the Digitone's FX channel (default 9)
 reverb_mix = 70
 
+[fx.automation]       # optional: effect parameters that change during the song
+delay_feedback = [[0, 30], [24, 50], [32, 30]]
+
 [track.1]             # track number = MIDI channel; override with `channel`
 repeat = 16           # optional: the notes are a pattern this many steps long,
                       # tiled across the song (default: no repeat)
@@ -80,9 +83,11 @@ filter_reso = 40      # anything not listed comes from the init patch
 filter_freq = [[0, 50], [16, 127], [31, 50]]
 bend = [[0, 0], [8, -1], [12, 0]]   # pitch bend, from -1 (full down) to 1 (full up)
 
-[track.1.vibrato]     # optional: a steady vibrato, added to `bend`
+[track.1.vibrato]     # optional: vibrato, added to `bend`
 rate = 5.5            # cycles per second
-depth = 0.08          # share of the full bend range
+depth = 0.08          # share of the full bend range; or [step, depth] breakpoints
+delay = 2             # optional: steps each note stays straight before it starts
+fade = 3              # optional: steps it then takes to reach full depth
 ```
 
 - Pitches use C4 = 60 (middle C). The Digitone's own display may name octaves
@@ -100,6 +105,15 @@ depth = 0.08          # share of the full bend range
   Digitone and may differ for other sounds. The bend is returned to centre
   when the song ends or is stopped. Vibrato made this way is the same on
   every take, unlike an LFO.
+- Vibrato `delay` and `fade` count from the start of the track's most recent
+  note, so short notes stay straight and long ones bloom. Measured with
+  `delay = 4`, `fade = 4`: under 6 cents of wobble in the first 3.5 steps of
+  each note, full width from step 9.
+- `[fx.automation]` works like track automation, on the effect parameters. It
+  is sent as NRPN too, except for the chorus, whose NRPN numbers do not work:
+  chorus automation is sent as CC and moves in whole values. `play` warns if
+  `delay_feedback` is set or automated above 56 (see Effects notes). `stems`
+  sends the effects automation with every pass.
 - A note that would run past the end of the song is released at the end.
 - Parameter names are listed by `./digitone.py params` and come from Appendix B
   of the Digitone manual (OS 1.41); see `params.py`.

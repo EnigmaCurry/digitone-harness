@@ -275,6 +275,9 @@ def cmd_play(args):
               f"Notes will be cut off at {where}{more}.", file=sys.stderr)
     else:
         print(f"voices: up to {peak} of {song.VOICES} at once", file=sys.stderr)
+    if song.feedback_peak(data) > song.FEEDBACK_LIMIT:
+        print(f"warning: delay_feedback reaches {song.feedback_peak(data):g}. Above about "
+              f"{song.FEEDBACK_LIMIT} the echoes can grow instead of fading, up to full volume.", file=sys.stderr)
     if args.dry_run:
         print(song.describe(setup, events, duration))
         if song.clock_bpm(data):
@@ -307,9 +310,11 @@ def cmd_stems(args):
     except (song.SongError, OSError) as e:
         sys.exit(f"{args.song}: {e}")
     tracks = []
+    fx_ch = data.get("fx", {}).get("channel", 9) - 1
     for key, track in sorted(data.get("track", {}).items()):
         ch = track.get("channel", int(key)) - 1
-        own = [e for e in events if e[2][0] & 0x0F == ch]
+        # The track's own events, plus any effects automation, in every pass.
+        own = [e for e in events if e[2][0] & 0x0F == ch or (e[2][0] & 0x0F == fx_ch and e[1] == song.CC)]
         if any(e[1] == song.ON for e in own):
             tracks.append((key, own))
     if not tracks:

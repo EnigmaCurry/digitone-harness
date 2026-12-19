@@ -3,6 +3,7 @@
 See README.md for the format. A song is turned into a flat, time-sorted list
 of MIDI events, which is then streamed to the Digitone in real time.
 """
+import bisect
 import math
 import re
 import time
@@ -145,9 +146,14 @@ def build(song):
 
     setup, events = [], []
 
+    fx_curves = []
     if "fx" in song:
         fx = dict(song["fx"])
-        fx_status = 0xB0 | (fx.pop("channel", 9) - 1)
+        fx_ch = fx.pop("channel", 9) - 1
+        fx_status = 0xB0 | fx_ch
+        for name, points in fx.pop("automation", {}).items():
+            cc_number(params.FX, name, "fx.automation")
+            fx_curves.append((name, list(automation_points(points, steps, f"fx.automation.{name}"))))
         for name in fx:
             cc_number(params.FX, name, "fx")
         # Like track sounds, the effects start from a known state.
@@ -206,10 +212,23 @@ def build(song):
         bend_pts = breakpoints(bend, f"{where}.automation.bend", -1, 1) if bend else [(0.0, 0.0)]
         vibrato = track.get("vibrato")
         if vibrato is not None:
-            rate, depth = (vibrato.get(k) if isinstance(vibrato, dict) else None for k in ("rate", "depth"))
-            numbers = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (rate, depth))
-            if not numbers or rate <= 0 or not 0 <= depth <= 1 or set(vibrato) - {"rate", "depth"}:
-                raise SongError(f"{where}: `vibrato` needs a `rate` in Hz and a `depth` from 0 to 1")
+            if not isinstance(vibrato, dict) or set(vibrato) - {"rate", "depth", "delay", "fade"}:
+                raise SongError(f"{where}: `vibrato` takes `rate`, `depth`, `delay` and `fade`")
+            rate, depth = vibrato.get("rate"), vibrato.get("depth")
+            v_delay, v_fade = vibrato.get("delay", 0), vibrato.get("fade", 0)
+            if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in (rate, v_delay, v_fade)) \
+                    or rate <= 0 or v_delay < 0 or v_fade < 0:
+                raise SongError(f"{where}: `vibrato` needs a `rate` in Hz; `delay` and `fade` are in steps")
+            # depth: one number, or [step, depth] breakpoints like automation
+            if isinstance(depth, list):
+                depth_pts = breakpoints(depth, f"{where}.vibrato.depth", 0, 1)
+            elif isinstance(depth, (int, float)) and not isinstance(depth, bool) and 0 <= depth <= 1:
+                depth_pts = [(0.0, float(depth))]
+            else:
+                raise SongError(f"{where}: vibrato `depth` must be from 0 to 1, or a list of [step, depth] pairs")
+            if not depth_pts:
+                raise SongError(f"{where}: vibrato `depth` has no points")
+            note_starts = sorted({at for at, _, _, _ in notes})
         bends = bend is not None or vibrato is not None
         if bends:
             setup.append(bend_message(ch, BEND_CENTRE))
@@ -228,16 +247,46 @@ def build(song):
             last = None
             for i in range(steps * BEND_RESOLUTION if bends else 0):
                 t = (base + i / BEND_RESOLUTION) * step_dur
-                v = curve_at(bend_pts, i / BEND_RESOLUTION)
+                step = i / BEND_RESOLUTION
+                v = curve_at(bend_pts, step)
                 if vibrato:
-                    v += vibrato["depth"] * math.sin(2 * math.pi * vibrato["rate"] * t)
+                    depth = curve_at(depth_pts, step)
+                    if v_delay or v_fade:
+                        # Each note starts straight; the vibrato comes in after it.
+                        k = bisect.bisect_right(note_starts, step)
+                        since = step - note_starts[k - 1] if k else 0.0
+                        depth *= min(1.0, max(0.0, (since - v_delay) / v_fade if v_fade else float(since >= v_delay)))
+                    v += depth * math.sin(2 * math.pi * rate * t)
                 val = BEND_CENTRE + int(round(max(-1.0, min(1.0, v)) * 8191))
                 if val != last:
                     events.append((t, CC, bend_message(ch, val)))
                     last = val
 
+    for name, points in fx_curves:
+        for loop in range(loops):
+            last = None
+            for step, val in points:
+                if name in params.NRPN:
+                    msg = nrpn_message(fx_ch, params.NRPN[name], val)
+                else:  # the chorus: no working NRPN, so the coarse value by CC
+                    msg = bytes([fx_status, params.FX[name], val >> 7])
+                if msg != last:
+                    events.append(((loop * steps + step) * step_dur, CC, msg))
+                    last = msg
+
     events.sort()
     return setup, events, loops * steps * step_dur
+
+
+FEEDBACK_LIMIT = 56  # measured: by 70 the delay's echoes grow instead of fading
+
+
+def feedback_peak(song):
+    """Highest delay_feedback the song sets, at the start or by automation."""
+    fx = song.get("fx", {})
+    values = [fx.get("delay_feedback", 0)]
+    values += [v for _, v in fx.get("automation", {}).get("delay_feedback", [])]
+    return max(values)
 
 
 def play(midi, setup, events, duration, start=None):
