@@ -185,5 +185,65 @@ class MakeTest(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
 
+class BackendTest(unittest.TestCase):
+    """--backend openai: a stage is run by agent.py against the endpoint, not by Claude Code."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.saved = compose.ROOT, os.environ.get("TEST_KEY")
+        compose.ROOT = self.tmp.name
+        compose.create("piece", "brief", "1-2", False)
+        self.endpoint = None
+
+    def tearDown(self):
+        compose.ROOT = self.saved[0]
+        os.environ.pop("TEST_KEY", None)
+        if self.endpoint:
+            self.endpoint.close()
+        self.tmp.cleanup()
+
+    def state(self):
+        return json.load(open(os.path.join(compose.cdir("piece"), "state.json")))
+
+    def test_a_stage_runs_on_the_endpoint(self):
+        import test_agent
+        self.endpoint = test_agent.FakeEndpoint([
+            {"role": "assistant", "content": "", "tool_calls": [
+                test_agent.call("write_file", path="compositions/piece/concept.md", content="the concept"),
+                test_agent.call("write_file", path="compose.py", content="x")]},
+            {"role": "assistant", "content": "wrote the concept"}])
+        os.environ["TEST_KEY"] = "sk-secret"
+        compose.set_backend("piece", argparse.Namespace(backend="openai", base_url=self.endpoint.url,
+                                                        model="m1", api_key_env="TEST_KEY"))
+        self.assertEqual(self.state()["backend"], {"kind": "openai", "base_url": self.endpoint.url,
+                                                   "model": "m1", "key_env": "TEST_KEY"})
+        self.assertEqual(compose.claude("piece", "concept", "write the concept"), "wrote the concept")
+        d = compose.cdir("piece")
+        self.assertEqual(compose.read(os.path.join(d, "concept.md")), "the concept")
+        self.assertFalse(os.path.exists(os.path.join(self.tmp.name, "compose.py")))   # outside the composition
+        self.assertEqual(self.endpoint.requests[0]["auth"], "Bearer sk-secret")
+        self.assertEqual(self.endpoint.requests[0]["body"]["model"], "m1")
+        # the key is in no file the run left behind
+        for folder, _, files in os.walk(self.tmp.name):
+            for f in files:
+                self.assertNotIn("sk-secret", compose.read(os.path.join(folder, f)), f)
+
+    def test_the_choice_is_remembered_and_can_be_changed(self):
+        ns = lambda **kw: argparse.Namespace(**{"backend": None, "base_url": None, "model": None, "api_key_env": None, **kw})
+        compose.set_backend("piece", ns())
+        self.assertNotIn("backend", self.state())
+        compose.set_backend("piece", ns(base_url="http://localhost:8080/v1", model="local"))
+        self.assertEqual(self.state()["backend"]["key_env"], "OPENAI_API_KEY")
+        compose.set_backend("piece", ns(model="other"))       # a model alone leaves the backend as it is
+        self.assertEqual(self.state()["backend"]["model"], "local")
+        compose.set_backend("piece", ns(backend="openai", model="other"))
+        self.assertEqual(self.state()["backend"]["model"], "other")
+        self.assertEqual(self.state()["backend"]["base_url"], "http://localhost:8080/v1")
+        compose.set_backend("piece", ns(backend="claude"))
+        self.assertNotIn("backend", self.state())
+        with self.assertRaises(SystemExit):
+            compose.set_backend("piece", ns(backend="openai"))
+
+
 if __name__ == "__main__":
     unittest.main()

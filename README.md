@@ -454,6 +454,37 @@ recordings through the computer as they are made, and `--brief FILE` swaps
 the general craft notes (`prompts/briefs/craft.md`) for a style brief such as
 `prompts/briefs/ambient-techno.md`.
 
+### Another model in place of Claude
+
+By default each stage is a run of Claude Code. `--backend openai` uses any
+OpenAI-compatible chat completions endpoint instead (OpenAI, OpenRouter,
+vLLM, llama.cpp's `llama-server`, Ollama, LM Studio):
+
+```
+export OPENAI_API_KEY=...        # leave unset for a local server that needs none
+./compose.py make "idea" --backend openai --base-url https://api.openai.com/v1 --model MODEL
+./compose.py make "idea" --backend openai --base-url http://localhost:8080/v1 --model local
+```
+
+`--base-url` and `--model` fall back to `$OPENAI_BASE_URL` and
+`$OPENAI_MODEL`; `--api-key-env NAME` reads the key from another variable.
+The choice is saved in the composition's `state.json` (never the key
+itself), so later `run` commands keep using it; `--backend claude` switches
+back, and you can change backend between stages.
+
+An endpoint only supplies the model, so `agent.py` supplies what Claude Code
+otherwise does: a loop with six tools (read, write, edit, list, search, run).
+The model can read the whole repository, write only inside its own
+`compositions/NAME/` folder, and run only `./compose.py`, `./digitone.py`,
+`python3` and `ls`, with no shell. `python3` is unrestricted, as it is under
+Claude Code, so use an endpoint you trust.
+
+The model must support tool calling and needs a large context (the stage
+prompts and the files they point to run to tens of thousands of tokens) and
+the stamina for a hundred or more tool calls per stage. The driver's checks
+and the reviewing agent apply to any model, so a weak one fails stages
+rather than producing a broken song. Cost is reported in tokens, not dollars.
+
 Step by step, with you listening in between:
 
 ```

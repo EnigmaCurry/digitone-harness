@@ -24,6 +24,16 @@ section. A stage that fails its checks is run again with the reasons.
 
 The agents cannot hear. The driver stops at listening points (after the
 palette, and after the second section) and waits for `approve` or `revise`.
+
+By default the agents are Claude Code. `--backend openai` uses any
+OpenAI-compatible chat completions endpoint instead, through the small agent
+in agent.py:
+
+  export OPENAI_API_KEY=...          (leave unset for a local server that needs none)
+  compose.py make "idea" --backend openai --base-url https://api.openai.com/v1 --model MODEL
+  compose.py make "idea" --backend openai --base-url http://localhost:8080/v1 --model local
+
+The choice is remembered per composition; `--backend claude` switches back.
 """
 import argparse
 import json
@@ -35,6 +45,7 @@ import subprocess
 import sys
 import time
 
+import agent
 import analyze as analysis
 import score
 import song
@@ -320,13 +331,57 @@ def prompt_for(name, stage, feedback):
     return text
 
 
+def set_backend(name, args):
+    """Remember which agent a composition uses, when the command line says."""
+    kind = getattr(args, "backend", None)
+    base, model, key_env = (getattr(args, k, None) for k in ("base_url", "model", "api_key_env"))
+    if not (kind or base or key_env):
+        return
+    spath = os.path.join(cdir(name), "state.json")
+    st = load_json(spath)
+    old = st.get("backend") or {}
+    kind = kind or old.get("kind") or "openai"      # a --base-url alone means the OpenAI kind
+    if kind == "claude":
+        st.pop("backend", None)
+    else:
+        new = {"kind": "openai",
+               "base_url": base or old.get("base_url") or os.environ.get("OPENAI_BASE_URL"),
+               "model": model or old.get("model") or os.environ.get("OPENAI_MODEL"),
+               "key_env": key_env or old.get("key_env") or "OPENAI_API_KEY"}
+        if not new["base_url"] or not new["model"]:
+            sys.exit("--backend openai needs --base-url and --model (or OPENAI_BASE_URL and OPENAI_MODEL)")
+        st["backend"] = new
+    save_json(spath, st)
+
+
 def claude(name, label, prompt, model=None):
-    """One headless run of Claude Code in the repository. Returns its final message."""
+    """One run of an agent on a stage's prompt, with whichever backend the
+    composition uses. Returns the agent's final message."""
     logs = os.path.join(cdir(name), "logs")
     os.makedirs(logs, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     with open(os.path.join(logs, f"{stamp}-{label}.prompt.md"), "w") as f:
         f.write(prompt)
+    backend = (load_json(os.path.join(cdir(name), "state.json"), {}) or {}).get("backend")
+    if backend:
+        print(f"[{time.strftime('%H:%M:%S')}] {label}: running {backend['model']} at {backend['base_url']}...", flush=True)
+        t = time.time()
+        try:
+            # The key is read from the environment each time and is never written to a file.
+            result, usage = agent.run(prompt, backend["base_url"], backend["model"], ROOT, rel(cdir(name)),
+                                      key=os.environ.get(backend.get("key_env") or "OPENAI_API_KEY"),
+                                      log=os.path.join(logs, f"{stamp}-{label}.json"), seconds=STAGE_TIMEOUT)
+        except agent.AgentError as e:
+            raise Failed(f"{label}: {e}")
+        print(f"[{time.strftime('%H:%M:%S')}] {label}: finished in {(time.time() - t) / 60:.1f} min, "
+              f"{usage['requests']} requests, {usage['tool_calls']} tool calls, "
+              f"{usage['prompt_tokens'] + usage['completion_tokens']} tokens", flush=True)
+        return result
+    return claude_code(name, label, prompt, model, logs, stamp)
+
+
+def claude_code(name, label, prompt, model, logs, stamp):
+    """One headless run of Claude Code in the repository."""
     cmd = ["claude", "-p", prompt, "--permission-mode", "acceptEdits", "--output-format", "json",
            "--allowedTools", *TOOLS]
     if model:
@@ -460,6 +515,8 @@ def cmd_run(args):
     st = load_json(spath)
     if st is None:
         sys.exit(f"no composition {name!r}: start one with `compose.py new`")
+    set_backend(name, args)
+    st = load_json(spath)
     if args.no_hardware:
         st["hardware"] = False
         save_json(spath, st)
@@ -535,6 +592,7 @@ def cmd_new(args):
     if not os.path.exists(args.brief):
         sys.exit(f"{args.brief}: no such file")
     create(args.name, read(args.brief), args.minutes, not args.no_hardware)
+    set_backend(args.name, args)
     print(f"created {rel(cdir(args.name))}. Next: ./compose.py run {args.name}")
 
 
@@ -633,7 +691,9 @@ def cmd_make(args):
                args.minutes, not args.no_hardware, idea)
         print(f"created {rel(cdir(name))}")
     run = argparse.Namespace(name=name, once=False, stage=None, until=None, no_hardware=args.no_hardware,
-                             listen=args.listen, auto_approve=True, model=args.model)
+                             listen=args.listen, auto_approve=True, model=args.model,
+                             backend=getattr(args, "backend", None), base_url=getattr(args, "base_url", None),
+                             api_key_env=getattr(args, "api_key_env", None))
     if load_json(os.path.join(cdir(name), "state.json"))["done"].get("concept") != "passed":
         run.until = "concept"
         cmd_run(run)
@@ -685,6 +745,14 @@ def cmd_revise(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    def backend_options(s):
+        s.add_argument("--backend", choices=("claude", "openai"),
+                       help="which agent composes: Claude Code (default) or an OpenAI-compatible endpoint")
+        s.add_argument("--base-url", help="with --backend openai: the endpoint, up to and including /v1 "
+                                          "(default: $OPENAI_BASE_URL)")
+        s.add_argument("--api-key-env", metavar="NAME",
+                       help="name of the environment variable that holds the API key (default OPENAI_API_KEY)")
     s = sub.add_parser("make", help="from an idea to a finished song, unattended")
     s.add_argument("idea", help="what the piece should be, in a sentence or a paragraph")
     s.add_argument("--minutes", default="4-6", help="range the finished song must fall in (default 4-6)")
@@ -693,7 +761,8 @@ def main():
                    help="craft notes to go with the idea (default prompts/briefs/craft.md)")
     s.add_argument("--no-hardware", action="store_true", help="compose from the score alone; record nothing")
     s.add_argument("--listen", action="store_true", help="play recordings through the computer as they are made")
-    s.add_argument("--model")
+    s.add_argument("--model", help="model name (with --backend openai: default $OPENAI_MODEL)")
+    backend_options(s)
     s.set_defaults(fn=cmd_make)
     s = sub.add_parser("finish", help="record a completed composition and copy it to songs/ and recordings/")
     s.add_argument("name")
@@ -704,6 +773,8 @@ def main():
     s.add_argument("--brief", required=True)
     s.add_argument("--minutes", default="10-20", help="range the finished song must fall in (default 10-20)")
     s.add_argument("--no-hardware", action="store_true")
+    s.add_argument("--model")
+    backend_options(s)
     s.set_defaults(fn=cmd_new)
     s = sub.add_parser("run")
     s.add_argument("name")
@@ -714,7 +785,8 @@ def main():
     s.add_argument("--listen", action="store_true", help="play recordings through the computer as they are made")
     s.add_argument("--auto-approve", action="store_true",
                    help="do not stop at listening points (the result is then unheard until the end)")
-    s.add_argument("--model")
+    s.add_argument("--model", help="model name (with --backend openai: default $OPENAI_MODEL)")
+    backend_options(s)
     s.set_defaults(fn=cmd_run)
     for cmd, fn in (("status", cmd_status), ("approve", cmd_approve), ("build", cmd_build)):
         s = sub.add_parser(cmd)
