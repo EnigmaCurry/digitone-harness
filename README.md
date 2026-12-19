@@ -128,6 +128,7 @@ fade = 3              # optional: steps it then takes to reach full depth
 `examples/four-tracks.toml` plays notes on whatever sounds are loaded.
 `songs/first-light.toml` is a complete piece with its own sound design.
 `songs/glass-voice.toml` shows pitch bend and vibrato.
+`songs/echo-harbor.toml` shows effects automation: delay and reverb swells.
 
 ## Tempo
 

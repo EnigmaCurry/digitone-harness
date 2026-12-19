@@ -1,0 +1,157 @@
+# Echo Harbor
+#
+# Dub in A minor: Am7 | Am7 | Fmaj7 | G, at 118 bpm. A few chord stabs per bar,
+# and the delay and reverb do the rest.
+#   bars 1-4    stabs alone
+#   bars 5-12   bass and hats
+#   bars 13-16  breakdown: bass and hats drop out, the echoes and the reverb
+#               swell until they nearly fill the space, then snap back
+#   bars 17-28  everything, with a slow lead on top
+#   bars 29-33  stabs alone again, dissolving into echo and reverb
+#
+# The swells are effects automation ([fx.automation]):
+#   delay_feedback  rises in the last bar of each four, so the stabs pile up
+#                   into the turnaround; held high through the breakdown.
+#                   It never goes above 54: past about 56 echoes stop fading.
+#   delay_mix, reverb_mix, reverb_decay  open up in the breakdown and the outro
+#
+# The lead's vibrato comes in about half a second into each note and takes
+# another half second to reach full width, so short notes stay straight.
+#
+# The song sends MIDI clock: delay_time 23 is an echo three steps later.
+
+bpm = 118
+steps = 528
+clock = true
+
+[fx]
+delay_time = 23
+delay_feedback = 36
+delay_mix = 100
+delay_width = 110
+reverb_decay = 85
+reverb_mix = 95
+chorus_mix = 0
+
+[fx.automation]
+delay_feedback = [
+  [0, 36], [52, 36], [63, 54], [64.5, 36], [116, 36], [127, 54],
+  [128.5, 36], [180, 36], [191, 54], [192.5, 36], [196, 36], [224, 52],
+  [252, 52], [256.5, 36], [308, 36], [319, 54], [320.5, 36], [372, 36],
+  [383, 54], [384.5, 36], [436, 36], [447, 54], [448.5, 44], [480, 50],
+  [512, 40], [528, 30],
+]
+delay_mix = [[0, 100], [192, 100], [224, 112], [252, 112], [258, 100], [448, 100], [480, 127]]
+reverb_mix = [[0, 95], [64, 80], [192, 80], [240, 127], [254, 127], [258, 85], [448, 85], [496, 127]]
+reverb_decay = [[0, 85], [192, 85], [240, 112], [256, 112], [264, 85], [448, 85], [496, 112]]
+
+# Lead: a soft, round voice. Long notes, so the vibrato has room to bloom.
+[track.1]
+notes = [
+  [256, "E5", 14, 100], [272, "C5", 8, 85], [280, "D5", 8, 90],
+  [288, "C5", 14, 95], [304, "B4", 10, 90], [314, "D5", 6, 85],
+  [320, "A5", 14, 105], [336, "G5", 8, 90], [344, "E5", 8, 90],
+  [352, "F5", 6, 95], [358, "E5", 8, 90], [368, "D5", 12, 95],
+  [384, "E5", 14, 100], [400, "C5", 8, 85], [408, "E5", 8, 95],
+  [416, "A5", 14, 105], [432, "G5", 15, 100],
+]
+
+[track.1.vibrato]
+rate = 5.4
+depth = 0.08
+delay = 4
+fade = 4
+
+[track.1.automation]
+bend = [[443, 0], [447, -1], [448, -1], [449, 0]]   # the last note falls away
+
+[track.1.sound]
+phase_reset = 1
+volume = 108
+a_level = 38
+a_attack = 40
+a_decay = 80
+a_end = 40
+amp_attack = 20
+amp_release = 35
+delay_send = 90
+reverb_send = 80
+
+# Bass: a low, driven sub.
+[track.2]
+repeat = 64
+play = [[64, 192], [256, 448]]
+notes = [
+  [0,  "A1", 4, 110], [7,  "A1", 1, 80], [8,  "A1", 3, 100], [12, "A2", 2, 90],
+  [16, "A1", 4, 110], [23, "A1", 1, 80], [24, "A1", 3, 100], [28, "A2", 2, 90],
+  [32, "F1", 4, 110], [39, "F1", 1, 80], [40, "F1", 3, 100], [44, "F2", 2, 90],
+  [48, "G1", 4, 110], [55, "G1", 1, 80], [56, "G1", 3, 100], [60, "G2", 2, 90],
+]
+
+[track.2.sound]
+phase_reset = 1
+a_level = 45
+a_decay = 90
+a_end = 60
+feedback = 20
+drive = 45
+filter_freq = 55
+filter_reso = 15
+amp_release = 15
+
+# Stabs: short three-note chords off the beat (upper notes of Am7, Fmaj7, G).
+[track.3]
+repeat = 64
+notes = [
+  [3,  ["C4", "E4", "G4"], 1, 100], [10, ["C4", "E4", "G4"], 1, 85],
+  [19, ["C4", "E4", "G4"], 1, 100], [26, ["C4", "E4", "G4"], 1, 85],
+  [35, ["A3", "C4", "E4"], 1, 100], [42, ["A3", "C4", "E4"], 1, 85],
+  [51, ["B3", "D4", "G4"], 1, 100], [58, ["B3", "D4", "G4"], 1, 85], [62, ["B3", "D4", "G4"], 1, 75],
+]
+
+[track.3.sound]
+phase_reset = 1
+volume = 127
+level = 108
+mix = 40
+a_level = 60
+ratio_a = 2
+b_level = 30
+feedback = 10
+filter_freq = 76
+filter_reso = 35
+filter_depth = 80
+filter_decay = 35
+filter_sustain = 0
+amp_decay = 50
+amp_sustain = 0
+amp_release = 30
+delay_send = 120
+reverb_send = 70
+
+# The stabs open up into the breakdown and close again at the very end.
+[track.3.automation]
+filter_freq = [[0, 70], [192, 76], [240, 80], [256, 76], [448, 78], [528, 64]]
+pan = [[0, 50], [32, 78], [64, 50], [96, 78], [128, 50], [160, 78], [192, 64]]
+
+# Hats: noise from maximum feedback, with a very short amp envelope.
+[track.4]
+repeat = 16
+play = [[64, 192], [256, 448]]
+notes = [
+  [2, "C6", 1, 100], [6, "C6", 1, 70], [10, "C6", 1, 100], [14, "C6", 1, 70], [15, "C6", 1, 45],
+]
+
+[track.4.sound]
+volume = 120
+level = 127
+ratio_c = 10
+ratio_a = 127
+a_level = 127
+feedback = 127
+filter_type = 2
+filter_freq = 100
+amp_decay = 14
+amp_sustain = 0
+amp_release = 10
+reverb_send = 25
