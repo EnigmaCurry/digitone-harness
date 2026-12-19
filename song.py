@@ -72,9 +72,9 @@ def curve_at(pts, step):
         return pts[0][1]
     if step >= pts[-1][0]:
         return pts[-1][1]
-    for (s0, v0), (s1, v1) in zip(pts, pts[1:]):
-        if s0 <= step <= s1:
-            return v0 + (v1 - v0) * (step - s0) / (s1 - s0) if s1 > s0 else v1
+    i = bisect.bisect_right(pts, (step, math.inf))   # a long song has thousands of points
+    (s0, v0), (s1, v1) = pts[i - 1], pts[i]
+    return v0 + (v1 - v0) * (step - s0) / (s1 - s0) if s1 > s0 else v1
 
 
 def automation_points(points, total_steps, where):
@@ -119,6 +119,79 @@ def pattern_message(song):
     if not isinstance(ch, int) or isinstance(ch, bool) or not 1 <= ch <= 16:
         raise SongError("`pattern_channel` must be a MIDI channel from 1 to 16")
     return bytes([0xC0 | (ch - 1), parse_pattern(song["pattern"])])
+
+
+def step_seconds(song):
+    return 60 / song.get("bpm", 120) / song.get("steps_per_beat", 4)
+
+
+def bar_steps(song):
+    """Steps in a bar. `beats_per_bar` (default 4) only matters for naming bars."""
+    return song.get("steps_per_beat", 4) * song.get("beats_per_bar", 4)
+
+
+def sections(song):
+    """The song's named sections, as written by score.py: dicts with name, start, steps."""
+    out = song.get("sections", [])
+    if not isinstance(out, list) or not all(isinstance(s, dict) and {"name", "start", "steps"} <= set(s) for s in out):
+        raise SongError("`sections` must be a list of {name, start, steps} tables")
+    return out
+
+
+def step_range(song, bars=None, section=None, lead_in=0):
+    """The (first, last) steps to play for a part of the song.
+
+    bars:    "A:B", "A:" or ":B", counted from 1, both ends included.
+    section: a section name, or "first:last" for a run of sections.
+    lead_in: extra bars to play before it, so that echoes and held notes are
+             already there when the part begins.
+    """
+    total = song.get("steps", 16) * song.get("loops", 1)
+    per_bar = bar_steps(song)
+    lo, hi = 0, total
+    if bars and section:
+        raise SongError("give bars or a section, not both")
+    if bars:
+        try:
+            a, b = bars.split(":") if ":" in bars else (bars, bars)
+            lo = (int(a) - 1) * per_bar if a else 0
+            hi = int(b) * per_bar if b else total
+        except ValueError:
+            raise SongError(f"bars {bars!r}: use A:B, A: or :B, counting bars from 1")
+    if section:
+        names = section.split(":")
+        found = {s["name"]: s for s in sections(song)}
+        for n in names:
+            if n not in found:
+                raise SongError(f"no section {n!r} (the song has: {', '.join(found) or 'none'})")
+        lo = found[names[0]]["start"]
+        hi = found[names[-1]]["start"] + found[names[-1]]["steps"]
+    lo = max(0, lo - lead_in * per_bar)
+    hi = min(hi, total)
+    if not 0 <= lo < hi:
+        raise SongError("that part of the song is empty")
+    return lo, hi
+
+
+def window(events, t0, t1):
+    """Cut the events down to those from t0 to t1 seconds.
+
+    Returns (chase, events): `events` start at 0, and `chase` is the last
+    value of every parameter and pitch bend set before t0, so the part starts
+    with the sounds as they would be at that point in the full song. Notes
+    already sounding at t0 are not restarted, and echoes of earlier notes are
+    not there: start a little earlier if they matter.
+    """
+    state, out = {}, []
+    for t, order, msg in events:
+        if t < t0:
+            if order == CC:
+                key = msg[:6] if len(msg) == 12 else msg[:2] if msg[0] & 0xF0 == 0xB0 else msg[:1]
+                state.pop(key, None)
+                state[key] = msg
+        elif t < t1:
+            out.append((t - t0, order, msg))
+    return list(state.values()), out
 
 
 def clock_bpm(song):

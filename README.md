@@ -26,6 +26,10 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 ./digitone.py play SONG.toml         play a song
 ./digitone.py play SONG.toml --record out.wav
 ./digitone.py play SONG.toml --dry-run    print the MIDI events, send nothing
+./digitone.py play SONG.toml --check      check it and print warnings and length only
+./digitone.py play SONG.toml --bars 33:48 --lead-in 2    play part of a song
+./digitone.py play SONG.toml --section NAME              ... or a named section
+./digitone.py analyze out.wav        measure a recording bar by bar
 ./digitone.py stems SONG.toml DIR    record each track on its own
 ./digitone.py tempo 120              set the Digitone's tempo (by MIDI clock)
 ./digitone.py pattern H16            select a pattern (by program change)
@@ -139,6 +143,30 @@ fade = 3              # optional: steps it then takes to reach full depth
 `songs/first-light.toml` is a complete piece with its own sound design.
 `songs/glass-voice.toml` shows pitch bend and vibrato.
 `songs/echo-harbor.toml` shows effects automation: delay and reverb swells.
+
+## Playing part of a song
+
+`--bars A:B` plays only those bars (counted from 1, both included; `A:` and
+`:B` work), and `--section NAME` or `--section FIRST:LAST` plays named
+sections of a song written by `score.py`. Before the part starts, every
+parameter and pitch bend is set to the last value it would have reached by
+then, so the sounds are as they would be at that point of the full song.
+Notes already sounding at that point are not restarted and echoes of earlier
+notes are missing; `--lead-in N` starts N bars earlier to cover that.
+
+## Measuring a recording
+
+`play --record out.wav` also writes `out.wav.json` with the tempo, where the
+song starts in the file, which bars were played and the song's sections.
+`./digitone.py analyze out.wav` uses it to print, per bar (or per 4 or 8 bars
+for a long recording): level, peak, energy in four bands (below 150 Hz, to
+2 kHz, to 8 kHz, above), stereo balance and the section name, followed by a
+summary per section. Above the table it lists what looks wrong: a peak close
+to clipping, flat-topped samples, clicks, silent bars and sudden level
+changes. A hard drum hit out of silence also counts as a click.
+
+These numbers show where a recording is loud, dull, bright, clicking or
+empty. They do not show whether it is good.
 
 ## Tempo
 
@@ -389,6 +417,64 @@ Other LFO findings:
 - `lfo1_depth` is bipolar: 64 is no modulation, 0 and 127 are full depth in
   opposite directions.
 - `lfo1_mode` 1 (and 3, 4) restarts the LFO on each note; 0 and 2 do not.
+
+## Composing long songs
+
+Three pieces work together to write songs of 10 minutes and more.
+
+**`score.py`** is a library for writing a song as Python instead of one
+large TOML file. A `Score` holds the sounds and a list of sections; each
+section has its own timeline starting at step 0. Assembling the score places
+the sections one after another, lets notes ring across boundaries, and merges
+automation from all sections into one line per parameter with explicit holds,
+so a parameter does not drift during the minutes between two ramps. A ramp
+can start "from wherever the parameter is now", which is how one section
+inherits the state the previous one left. It also has phrase transformations
+(transpose, shift, stretch, retrograde, invert, thin, accent) and seeded
+random numbers. See its docstring. `patches.py` has a kick and hats made
+from FM, since the Digitone has no drum sounds.
+
+**`compose.py`** runs the composing in stages, each a separate headless run
+of Claude Code (`claude -p`) with a fresh context:
+
+```
+./compose.py new night-harbor --brief prompts/briefs/ambient-techno.md --minutes 10-20
+./compose.py run night-harbor        runs stages until a listening point or a failure
+./compose.py status night-harbor
+./compose.py approve night-harbor    after you have listened
+./compose.py revise night-harbor palette "the kick is too clicky, the pad too bright"
+./compose.py build night-harbor      assemble and check, without running an agent
+./compose.py preview night-harbor --section gravity [--listen]
+```
+
+The stages are concept, palette, one per section, transitions and review.
+Everything a stage needs from earlier ones is in the composition's files
+under `compositions/NAME/` (concept, arrangement, instruments, motifs,
+continuity notes, progress log, the section sources), because the agent in
+each stage remembers nothing else. After each stage the driver checks the
+result itself: it must build, stay within 8 voices, keep `delay_feedback`
+within its limit, and not strike a note that is still held. For a section it
+then records that section on the Digitone, measures it, and gives source and
+measurements to a second agent that either passes the section or sends it
+back with reasons. A stage gets three attempts.
+
+The agents cannot hear. The driver stops for you to listen after the palette
+(a short audition of the sounds and motifs) and after the second section;
+`approve` continues, `revise` sends your notes back to a stage. Recordings
+are silent on the computer unless you pass `--listen`. `run --no-hardware`
+works from the score alone and records nothing.
+
+**`prompts/`** holds the instructions: `prompts/compose/process.md` (given
+to every stage: how the work is organised, the instrument's limits, the
+library) plus one file per stage and one for the reviewer, and
+`prompts/briefs/` for what the music should be. To compose something else,
+write another brief.
+
+Each stage is a full Claude Code session, so a long piece costs real time and
+usage: expect a stage to take several minutes, a 10-section piece to need
+some 25 runs, and every preview to take as long as the music it plays. Logs
+of each run, with the prompt sent and the cost reported, are kept in
+`compositions/NAME/logs/`.
 
 ## Tests
 

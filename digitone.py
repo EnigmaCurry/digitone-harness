@@ -23,6 +23,7 @@ import array
 import atexit
 import ctypes
 import errno
+import json
 import math
 import os
 import re
@@ -37,6 +38,7 @@ import time
 import wave
 
 import params
+import analyze as analysis
 import song
 
 
@@ -109,6 +111,7 @@ class Recorder:
         if not shutil.which("pw-record"):
             sys.exit("pw-record not found (PipeWire is required to record).")
         self.path = path
+        self.started = time.monotonic()
         self.proc = subprocess.Popen(
             ["pw-record", "--target", pipewire_source(), "--rate", "48000",
              "--channels", "2", "--format", "s16", path],
@@ -279,6 +282,21 @@ def cmd_play(args):
     if song.feedback_peak(data) > song.FEEDBACK_LIMIT:
         print(f"warning: delay_feedback reaches {song.feedback_peak(data):g}. Above about "
               f"{song.FEEDBACK_LIMIT} the echoes can grow instead of fading, up to full volume.", file=sys.stderr)
+    first_step = 0
+    if args.bars or args.section:
+        try:
+            first_step, last_step = song.step_range(data, args.bars, args.section, args.lead_in)
+        except song.SongError as e:
+            sys.exit(f"{args.song}: {e}")
+        t0, t1 = first_step * song.step_seconds(data), last_step * song.step_seconds(data)
+        chase, events = song.window(events, t0, t1)
+        setup, duration = setup + chase, t1 - t0
+        per_bar = song.bar_steps(data)
+        print(f"playing bars {first_step // per_bar + 1} to {(last_step - 1) // per_bar + 1} "
+              f"({duration:.0f} s)", file=sys.stderr)
+    if args.check:
+        print(f"ok: {duration / 60:.1f} minutes, {len(setup)} setup messages, {len(events)} events")
+        return
     if args.dry_run:
         print(song.describe(setup, events, duration))
         if song.clock_bpm(data):
@@ -290,14 +308,27 @@ def cmd_play(args):
     clock, setup = start_clock(midi, data, setup)
     rec = Recorder(args.record, midi.card) if args.record else None
     tail = args.tail
+    for msg in setup:
+        midi.send(*msg)
+    start = time.monotonic() + 0.05  # let the sound settle before the first note
     try:
-        song.play(midi, setup, events, duration)
+        song.play(midi, [], events, duration, start=start)
     except KeyboardInterrupt:
         print("stopped")
         tail = 0.0
     if rec:
         show(args.record, rec.stop(tail))
         tail = 0.0
+        # What `analyze` needs to find the bars in the recording.
+        per_bar = song.bar_steps(data)
+        with open(args.record + ".json", "w") as f:
+            json.dump({"song": args.song, "bpm": data.get("bpm", 120),
+                       "steps_per_beat": data.get("steps_per_beat", 4),
+                       "beats_per_bar": data.get("beats_per_bar", 4),
+                       "song_start": round(start - rec.started, 3),
+                       "first_bar": first_step // per_bar + 1,
+                       "bars": math.ceil(duration / song.step_seconds(data) / per_bar),
+                       "sections": song.sections(data)}, f, indent=1)
     listen.stop(tail)
     clock.stop()  # after the tail: the echoes keep time with the clock
 
@@ -382,6 +413,15 @@ def cmd_pattern(args):
     Midi().send(*msg)
     print(f"Sent program change {msg[1]} on channel {args.channel}. The Digitone follows it only if "
           "PROG CH RECEIVE is on (SETTINGS > MIDI CONFIG > SYNC).")
+
+
+def cmd_analyze(args):
+    """Measure a recording bar by bar."""
+    try:
+        m = analysis.measure(args.wav, bpm=args.bpm, offset=args.offset, group=args.group)
+    except (OSError, ValueError, wave.Error) as e:
+        sys.exit(str(e))
+    print(analysis.report(m))
 
 
 def cmd_tempo(args):
@@ -487,8 +527,21 @@ def main():
     s.add_argument("--tail", type=float, default=2.0,
                    help="seconds to keep listening and recording after the song ends")
     s.add_argument("--dry-run", action="store_true", help="print the MIDI events instead of sending them")
+    s.add_argument("--check", action="store_true",
+                   help="check the song and print its warnings and length; send and print nothing else")
+    s.add_argument("--bars", metavar="A:B", help="play only these bars (counted from 1, both included)")
+    s.add_argument("--section", metavar="NAME", help="play only this section, or FIRST:LAST for a run of them")
+    s.add_argument("--lead-in", type=int, default=0, metavar="BARS",
+                   help="with --bars or --section: start this many bars earlier")
     s.add_argument("--no-listen", **no_listen)
     s.set_defaults(fn=cmd_play)
+
+    s = sub.add_parser("analyze")
+    s.add_argument("wav")
+    s.add_argument("--bpm", type=float, help="tempo, if the recording has no .json beside it")
+    s.add_argument("--offset", type=float, help="seconds into the file at which the song starts")
+    s.add_argument("--group", type=int, help="bars per row (default: 1, 4 or 8 by length)")
+    s.set_defaults(fn=cmd_analyze)
 
     s = sub.add_parser("stems")
     s.add_argument("song")

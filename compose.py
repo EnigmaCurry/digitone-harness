@@ -1,0 +1,597 @@
+#!/usr/bin/env python3
+"""Compose a long song in stages, each stage a separate run of Claude Code.
+
+  compose.py new NAME --brief prompts/briefs/ambient-techno.md [--minutes 10-20]
+  compose.py run NAME [--once] [--until STAGE] [--no-hardware] [--listen]
+  compose.py status NAME
+  compose.py approve NAME                  after listening at a listening point
+  compose.py revise NAME STAGE "notes"     run a stage again with your notes
+  compose.py build NAME                    sections -> song.toml, with checks
+  compose.py preview NAME [--section S | --bars A:B | --audition | --boundary S] [--listen]
+
+The stages are: concept, palette, one per section, transitions, review. Each
+runs `claude -p` with a fresh context, so everything a later stage needs is in
+the composition's files (compositions/NAME/). After each stage the driver
+checks the result itself (does it build, is it within 8 voices, ...), records
+a preview on the Digitone and measures it, and has a second agent review the
+section. A stage that fails its checks is run again with the reasons.
+
+The agents cannot hear. The driver stops at listening points (after the
+palette, and after the second section) and waits for `approve` or `revise`.
+"""
+import argparse
+import json
+import os
+import runpy
+import shutil
+import subprocess
+import sys
+import time
+
+import analyze as analysis
+import score
+import song
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+PROMPTS = os.path.join(ROOT, "prompts", "compose")
+MAX_ATTEMPTS = 3            # runs of one stage before the driver gives up on it
+STAGE_TIMEOUT = 60 * 60     # seconds for one run of Claude Code
+LISTEN_AFTER = ("palette", "section:2")
+TOOLS = ["Read", "Write", "Edit", "Glob", "Grep",
+         "Bash(./compose.py:*)", "Bash(./digitone.py:*)", "Bash(python3:*)", "Bash(ls:*)"]
+
+
+class Failed(Exception):
+    pass
+
+
+def cdir(name):
+    return os.path.join(ROOT, "compositions", name)
+
+
+def rel(path):
+    return os.path.relpath(path, ROOT)
+
+
+def load_json(path, default=None):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except OSError:
+        return default
+    except ValueError as e:
+        raise Failed(f"{rel(path)} is not valid JSON: {e}")
+
+
+def save_json(path, data):
+    with open(path, "w") as f:
+        json.dump(data, f, indent=1)
+        f.write("\n")
+
+
+# ---------------------------------------------------------------- arrangement and build
+
+def arrangement(name):
+    """The plan the concept stage writes: tempo and the list of sections."""
+    path = os.path.join(cdir(name), "arrangement.json")
+    arr = load_json(path)
+    if arr is None:
+        raise Failed(f"{rel(path)} does not exist")
+    try:
+        bpm, secs = arr["bpm"], arr["sections"]
+        assert isinstance(bpm, (int, float)) and 40 <= bpm <= 200, "`bpm` must be a number from 40 to 200"
+        assert isinstance(secs, list) and secs, "`sections` must be a list"
+        seen = set()
+        for i, s in enumerate(secs, 1):
+            assert isinstance(s.get("name"), str) and s["name"].replace("-", "").replace("_", "").isalnum(), \
+                f"section {i}: `name` must be a short word (letters, digits, - and _)"
+            assert s["name"] not in seen, f"two sections are called {s['name']!r}"
+            seen.add(s["name"])
+            assert isinstance(s.get("bars"), int) and s["bars"] >= 1, f"section {s['name']}: `bars` must be a whole number"
+            assert isinstance(s.get("energy"), (int, float)) and 0 <= s["energy"] <= 10, \
+                f"section {s['name']}: `energy` must be from 0 to 10"
+    except (KeyError, AssertionError, AttributeError) as e:
+        raise Failed(f"{rel(path)}: {e}")
+    return arr
+
+
+def section_file(name, index, sec):
+    return os.path.join(cdir(name), "sections", f"{index:02d}_{sec['name']}.py")
+
+
+def run_file(path, func):
+    """Load a composition source file and return one function from it."""
+    sys.modules.pop("common", None)   # section files may `import common`: always the current one
+    try:
+        ns = runpy.run_path(path)
+    except Exception as e:
+        raise Failed(f"{rel(path)}: {type(e).__name__}: {e}")
+    if not callable(ns.get(func)):
+        raise Failed(f"{rel(path)} has no function `{func}`")
+    return ns[func]
+
+
+def make_score(name, only=None):
+    """Build the Score from common.py and the section files that exist.
+
+    only: a function `compose(sec, s)` to use as the single section (an
+    audition), instead of the arrangement's sections.
+    """
+    arr = arrangement(name)
+    d = cdir(name)
+    sys.path.insert(0, d)
+    try:
+        s = score.Score(bpm=arr["bpm"], steps_per_beat=arr.get("steps_per_beat", 4),
+                        beats_per_bar=arr.get("beats_per_bar", 4), seed=arr.get("seed", 0),
+                        pattern=arr.get("pattern"))
+        common = os.path.join(d, "common.py")
+        if os.path.exists(common):
+            run_file(common, "setup")(s)
+        written = []
+        try:
+            if only:
+                path, bars = only
+                run_file(path, "compose")(s.section("audition", bars), s)
+            else:
+                for i, sec in enumerate(arr["sections"], 1):
+                    section = s.section(sec["name"], sec["bars"])
+                    path = section_file(name, i, sec)
+                    if os.path.exists(path):
+                        run_file(path, "compose")(section, s)
+                        written.append(sec["name"])
+            s.tail(arr.get("tail_bars", 4))
+            data = s.song()
+        except (score.ScoreError, song.SongError) as e:
+            raise Failed(str(e))
+        except Failed:
+            raise
+        except Exception as e:
+            raise Failed(f"{type(e).__name__}: {e}")
+    finally:
+        sys.path.remove(d)
+    return s, data, written
+
+
+def check(name, s, data, written):
+    """The hard checks. Returns (problems, notes): problems fail a stage."""
+    problems, notes = [], []
+    try:
+        _, events, duration = song.build(data)
+    except song.SongError as e:
+        return [f"the song does not build: {e}"], notes
+    bar = s.bar_steps
+    peak, over = song.voice_load(data)
+    if over:
+        bars = sorted({int(st // bar) + 1 for st, _ in over})
+        problems.append(f"up to {peak} voices at once, but the Digitone has {song.VOICES}: notes are cut off in bars "
+                        + ", ".join(map(str, bars[:16])) + (" ..." if len(bars) > 16 else ""))
+    else:
+        notes.append(f"voices: up to {peak} of {song.VOICES}")
+    if song.feedback_peak(data) > song.FEEDBACK_LIMIT:
+        problems.append(f"delay_feedback reaches {song.feedback_peak(data):g}; above {song.FEEDBACK_LIMIT} the echoes "
+                        "grow instead of fading")
+    step = song.step_seconds(data)
+    for sec in s.sections:
+        if sec.name not in written:
+            continue
+        t0, t1 = sec.start * step, (sec.start + sec.steps) * step
+        ons = sum(1 for t, order, _ in events if order == song.ON and t0 <= t < t1)
+        if not ons:
+            problems.append(f"section {sec.name} is written but plays no notes")
+    for key, tr in data["track"].items():
+        ends = {}
+        for st, pitch, length, _ in tr["notes"]:       # in time order
+            hit = [p for p in (pitch if isinstance(pitch, list) else [pitch]) if ends.get(p, -1) > st + 1e-9]
+            if hit:
+                problems.append(f"track {key}: a note is struck again at step {st:g} (bar {int(st // bar) + 1}) "
+                                "while the same pitch is still held; the first note's release then cuts the second short")
+                break
+            for p in pitch if isinstance(pitch, list) else [pitch]:
+                ends[p] = st + length
+    notes.append(f"{duration / 60:.1f} minutes, {len(events)} events, {len(events) / duration:.0f} messages/s")
+    return problems, notes
+
+
+def cmd_build(args):
+    s, data, written = make_score(args.name)
+    path = os.path.join(cdir(args.name), "song.toml")
+    with open(path, "w") as f:
+        f.write(score.to_toml(data))
+    problems, notes = check(args.name, s, data, written)
+    print(s.report())
+    arr = arrangement(args.name)
+    missing = [sec["name"] for sec in arr["sections"] if sec["name"] not in written]
+    print(f"sections written: {len(written)} of {len(arr['sections'])}" + (f" (empty: {', '.join(missing)})" if missing else ""))
+    for n in notes:
+        print(n)
+    for p in problems:
+        print("PROBLEM:", p)
+    print(f"wrote {rel(path)}")
+    return 1 if problems else 0
+
+
+# ---------------------------------------------------------------- previews
+
+def hardware(name):
+    return load_json(os.path.join(cdir(name), "state.json"), {}).get("hardware", True)
+
+
+def record(name, toml, label, extra, listen):
+    """Play part of a song on the Digitone, record and measure it. Returns the report text."""
+    out = os.path.join(cdir(name), "previews")
+    os.makedirs(out, exist_ok=True)
+    wav = os.path.join(out, f"{label}.wav")
+    cmd = [os.path.join(ROOT, "digitone.py"), "play", toml, "--record", wav, "--tail", "5"] + extra
+    if not listen:
+        cmd.append("--no-listen")
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+    if r.returncode:
+        raise Failed(f"could not record {label}: {(r.stderr or r.stdout).strip().splitlines()[-1]}")
+    text = analysis.report(analysis.measure(wav))
+    with open(os.path.join(out, f"{label}.txt"), "w") as f:
+        f.write(text + "\n")
+    return text
+
+
+def preview(name, section=None, bars=None, audition=False, boundary=None, listen=False, lead_in=2):
+    if not hardware(name):
+        raise Failed("this composition runs without hardware: there is nothing to record")
+    d = cdir(name)
+    if audition:
+        path = os.path.join(d, "audition.py")
+        if not os.path.exists(path):
+            raise Failed(f"{rel(path)} does not exist")
+        bars_n = load_json(os.path.join(d, "arrangement.json"), {}).get("audition_bars", 16)
+        s, data, _ = make_score(name, only=(path, bars_n))
+        toml = os.path.join(d, "previews", "audition.toml")
+        os.makedirs(os.path.dirname(toml), exist_ok=True)
+        with open(toml, "w") as f:
+            f.write(score.to_toml(data))
+        return record(name, toml, "audition", [], listen)
+    s, data, written = make_score(name)
+    toml = os.path.join(d, "song.toml")
+    with open(toml, "w") as f:
+        f.write(score.to_toml(data))
+    if boundary:
+        secs = {x.name: x for x in s.sections}
+        if boundary not in secs or secs[boundary].start == 0:
+            raise Failed(f"--boundary takes the name of a section after the first; got {boundary!r}")
+        b = secs[boundary].start // s.bar_steps + 1          # first bar of that section
+        last = min(b + 7, (secs[boundary].start + secs[boundary].steps) // s.bar_steps)
+        return record(name, toml, f"into-{boundary}", ["--bars", f"{max(1, b - 8)}:{last}", "--lead-in", str(lead_in)], listen)
+    if section:
+        return record(name, toml, section.replace(":", "-"), ["--section", section, "--lead-in", str(lead_in)], listen)
+    if bars:
+        return record(name, toml, "bars-" + bars.replace(":", "-"), ["--bars", bars, "--lead-in", str(lead_in)], listen)
+    return record(name, toml, "full", [], listen)
+
+
+def cmd_preview(args):
+    print(preview(args.name, args.section, args.bars, args.audition, args.boundary, args.listen, args.lead_in))
+
+
+# ---------------------------------------------------------------- stages
+
+def stages(name):
+    out = ["concept", "palette"]
+    if os.path.exists(os.path.join(cdir(name), "arrangement.json")):
+        out += [f"section:{i}" for i in range(1, len(arrangement(name)["sections"]) + 1)]
+        out += ["transitions", "review"]
+    return out
+
+
+def read(path):
+    with open(path) as f:
+        return f.read()
+
+
+def prompt_for(name, stage, feedback):
+    d, st = cdir(name), load_json(os.path.join(cdir(name), "state.json"), {})
+    kind, _, num = stage.partition(":")
+    values = {
+        "name": name, "dir": rel(d),
+        "minutes": st.get("minutes", "10-20"),
+        "hardware": ("The Digitone is connected. Record previews with `./compose.py preview`."
+                     if st.get("hardware", True) else
+                     "The Digitone is NOT available in this run: `./compose.py preview` will refuse. "
+                     "Work from the score and say plainly that nothing was recorded."),
+        "brief": read(os.path.join(d, "brief.md")),
+        "feedback": ("\n## This stage is being run again\n\nThe last attempt did not pass. Fix these, and keep "
+                     "what was good:\n\n" + feedback + "\n") if feedback else "",
+    }
+    if kind == "section":
+        arr = arrangement(name)
+        i = int(num)
+        sec = arr["sections"][i - 1]
+        values |= {"index": str(i), "count": str(len(arr["sections"])), "section": sec["name"],
+                   "bars": str(sec["bars"]), "file": rel(section_file(name, i, sec)),
+                   "previous": arr["sections"][i - 2]["name"] if i > 1 else "(none: this is the opening)",
+                   "next": arr["sections"][i]["name"] if i < len(arr["sections"]) else "(none: this is the ending)"}
+    text = read(os.path.join(PROMPTS, "process.md")) + "\n\n" + read(os.path.join(PROMPTS, f"{kind}.md"))
+    for k, v in values.items():
+        text = text.replace("{" + k + "}", v)
+    return text
+
+
+def claude(name, label, prompt, model=None):
+    """One headless run of Claude Code in the repository. Returns its final message."""
+    logs = os.path.join(cdir(name), "logs")
+    os.makedirs(logs, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    with open(os.path.join(logs, f"{stamp}-{label}.prompt.md"), "w") as f:
+        f.write(prompt)
+    cmd = ["claude", "-p", prompt, "--permission-mode", "acceptEdits", "--output-format", "json",
+           "--allowedTools", *TOOLS]
+    if model:
+        cmd += ["--model", model]
+    print(f"[{time.strftime('%H:%M:%S')}] {label}: running Claude Code...", flush=True)
+    t = time.time()
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, timeout=STAGE_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise Failed(f"{label}: Claude Code did not finish in {STAGE_TIMEOUT // 60} minutes")
+    with open(os.path.join(logs, f"{stamp}-{label}.json"), "w") as f:
+        f.write(r.stdout or r.stderr)
+    try:
+        out = json.loads(r.stdout)
+        result, cost = out.get("result", ""), out.get("total_cost_usd")
+    except ValueError:
+        raise Failed(f"{label}: Claude Code failed: {(r.stderr or r.stdout).strip()[-400:]}")
+    if out.get("is_error"):
+        raise Failed(f"{label}: Claude Code reported an error: {str(result)[-400:]}")
+    print(f"[{time.strftime('%H:%M:%S')}] {label}: finished in {(time.time() - t) / 60:.1f} min"
+          + (f", ${cost:.2f}" if cost else ""), flush=True)
+    return result
+
+
+def need(name, *files):
+    missing = [f for f in files if not os.path.exists(os.path.join(cdir(name), f))
+               or not read(os.path.join(cdir(name), f)).strip()]
+    return [f"{f} is missing or empty" for f in missing]
+
+
+def gate(name, stage, args):
+    """Check what a stage produced. Returns a list of problems (empty: passed)."""
+    d, st = cdir(name), load_json(os.path.join(cdir(name), "state.json"), {})
+    kind, _, num = stage.partition(":")
+    if kind == "concept":
+        problems = need(name, "concept.md", "arrangement.md", "arrangement.json")
+        if problems:
+            return problems
+        arr = arrangement(name)
+        bars = sum(s["bars"] for s in arr["sections"]) + arr.get("tail_bars", 4)
+        minutes = bars * arr.get("beats_per_bar", 4) * 60 / arr["bpm"] / 60
+        lo, hi = (float(x) for x in st.get("minutes", "10-20").split("-"))
+        if not lo <= minutes <= hi:
+            problems.append(f"the arrangement is {minutes:.1f} minutes long; the brief asks for {lo:g} to {hi:g}")
+        if not 2 <= len(arr["sections"]) <= 16:
+            problems.append(f"{len(arr['sections'])} sections: use between 2 and 16")
+        return problems
+
+    if kind == "palette":
+        problems = need(name, "instruments.md", "motifs.md", "common.py", "audition.py")
+        if problems:
+            return problems
+        s, data, written = make_score(name, only=(os.path.join(d, "audition.py"),
+                                                  arrangement(name).get("audition_bars", 16)))
+        problems, _ = check(name, s, data, ["audition"])
+        if not problems and st.get("hardware", True):
+            text = preview(name, audition=True, listen=args.listen)
+            line = next(l for l in text.splitlines() if l.startswith("problems:"))
+            if "clipping" in line or "flat-topped" in line:
+                problems.append("the audition recording has " + line)
+        return problems
+
+    s, data, written = make_score(name)
+    with open(os.path.join(d, "song.toml"), "w") as f:
+        f.write(score.to_toml(data))
+    problems, _ = check(name, s, data, written)
+
+    if kind == "section":
+        sec = arrangement(name)["sections"][int(num) - 1]
+        if sec["name"] not in written:
+            return [f"{rel(section_file(name, int(num), sec))} was not written"]
+        problems += need(name, "continuity.md")
+        if problems:
+            return problems
+        measured = ""
+        if st.get("hardware", True):
+            measured = preview(name, section=sec["name"], listen=args.listen)
+        verdict = critic(name, int(num), sec, measured, args)
+        if verdict["verdict"] != "pass":
+            problems += [f"reviewer: {x}" for x in verdict["issues"]] or ["the reviewer asked for a revision"]
+        return problems
+
+    if kind == "transitions":
+        return problems + need(name, "transitions.md")
+
+    if kind == "review":
+        problems += need(name, "listening-guide.md", "retrospective.md")
+        missing = [x["name"] for x in arrangement(name)["sections"] if x["name"] not in written]
+        if missing:
+            problems.append("sections not written: " + ", ".join(missing))
+        return problems
+    raise Failed(f"unknown stage {stage}")
+
+
+def critic(name, index, sec, measured, args):
+    """A second agent, with a fresh context, reviews one section."""
+    d = cdir(name)
+    path = os.path.join(d, "reviews", f"{index:02d}_{sec['name']}.json")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    if os.path.exists(path):
+        os.remove(path)
+    text = read(os.path.join(PROMPTS, "critic.md"))
+    for k, v in {"dir": rel(d), "name": name, "section": sec["name"], "index": str(index),
+                 "file": rel(section_file(name, index, sec)), "review": rel(path),
+                 "measured": measured or "(no recording: the Digitone is not available in this run)"}.items():
+        text = text.replace("{" + k + "}", v)
+    claude(name, f"review-{index:02d}", text, args.model)
+    verdict = load_json(path)
+    if not isinstance(verdict, dict) or verdict.get("verdict") not in ("pass", "revise") \
+            or not isinstance(verdict.get("issues", []), list):
+        return {"verdict": "pass", "issues": [], "note": "the reviewer wrote no usable verdict"}
+    return {"verdict": verdict["verdict"], "issues": [str(x) for x in verdict.get("issues", [])]}
+
+
+def before(name, stage, args):
+    """Recordings the stage's agent will want, made before it starts."""
+    if not hardware(name):
+        return
+    if stage == "transitions":
+        for sec in arrangement(name)["sections"][1:]:
+            print(f"recording the transition into {sec['name']}...", flush=True)
+            preview(name, boundary=sec["name"], listen=args.listen)
+    if stage == "review":
+        print("recording the whole song...", flush=True)
+        preview(name, listen=args.listen)
+
+
+def cmd_run(args):
+    name, d = args.name, cdir(args.name)
+    spath = os.path.join(d, "state.json")
+    st = load_json(spath)
+    if st is None:
+        sys.exit(f"no composition {name!r}: start one with `compose.py new`")
+    if args.no_hardware:
+        st["hardware"] = False
+        save_json(spath, st)
+    if st.get("awaiting") and not args.stage:
+        sys.exit(f"Waiting for you to listen: {st['awaiting']}\n"
+                 f"Then `./compose.py approve {name}`, or `./compose.py revise {name} STAGE \"notes\"`.")
+    while True:
+        todo = [s for s in stages(name) if st["done"].get(s) != "passed"]
+        stage = args.stage or (todo[0] if todo else None)
+        if stage is None:
+            print(f"{name} is complete: {rel(os.path.join(d, 'song.toml'))}")
+            return
+        if stage not in stages(name):
+            sys.exit(f"no stage {stage!r}; the stages are: {', '.join(stages(name))}")
+        feedback = st.get("feedback", {}).pop(stage, "")
+        passed = False
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            before(name, stage, args)
+            claude(name, stage.replace(":", "-") + (f"-try{attempt}" if attempt > 1 else ""),
+                   prompt_for(name, stage, feedback), args.model)
+            problems = gate(name, stage, args)
+            if not problems:
+                passed = True
+                break
+            feedback = "\n".join(f"- {p}" for p in problems)
+            print(f"{stage}: attempt {attempt} did not pass:\n{feedback}", flush=True)
+        st["done"][stage] = "passed" if passed else "failed"
+        save_json(spath, st)
+        if not passed:
+            st.setdefault("feedback", {})[stage] = feedback
+            save_json(spath, st)
+            sys.exit(f"{stage} failed {MAX_ATTEMPTS} times. Look at {rel(d)}, then run again or use `revise`.")
+        print(f"{stage}: passed", flush=True)
+        if stage in LISTEN_AFTER and st.get("hardware", True):
+            what = "previews/audition.wav" if stage == "palette" else "the section recordings in previews/"
+            st["awaiting"] = f"{rel(d)}/{what} (after {stage})"
+            save_json(spath, st)
+            print(f"\nListening point. Listen to {st['awaiting']}.\n"
+                  f"Then `./compose.py approve {name}`, or `./compose.py revise {name} {stage} \"what to change\"`.")
+            return
+        if args.once or args.stage or stage == args.until:
+            return
+
+
+def cmd_new(args):
+    d = cdir(args.name)
+    if os.path.exists(d):
+        sys.exit(f"{rel(d)} already exists")
+    if not os.path.exists(args.brief):
+        sys.exit(f"{args.brief}: no such file")
+    lo, _, hi = args.minutes.partition("-")
+    try:
+        assert 0 < float(lo) <= float(hi)
+    except (ValueError, AssertionError):
+        sys.exit("--minutes takes a range like 10-20")
+    for sub in ("sections", "previews", "reviews", "logs"):
+        os.makedirs(os.path.join(d, sub))
+    shutil.copy(args.brief, os.path.join(d, "brief.md"))
+    save_json(os.path.join(d, "state.json"), {"minutes": args.minutes, "hardware": not args.no_hardware, "done": {}})
+    print(f"created {rel(d)}. Next: ./compose.py run {args.name}")
+
+
+def cmd_status(args):
+    st = load_json(os.path.join(cdir(args.name), "state.json"))
+    if st is None:
+        sys.exit(f"no composition {args.name!r}")
+    for s in stages(args.name):
+        print(f"{s:14s} {st['done'].get(s, 'to do')}")
+    if "arrangement.json" not in os.listdir(cdir(args.name)):
+        print("(the section stages appear once the concept is written)")
+    print("hardware:", "yes" if st.get("hardware", True) else "no")
+    if st.get("awaiting"):
+        print("waiting for you to listen:", st["awaiting"])
+
+
+def cmd_approve(args):
+    spath = os.path.join(cdir(args.name), "state.json")
+    st = load_json(spath)
+    if not st or not st.get("awaiting"):
+        sys.exit("nothing is waiting for approval")
+    st.pop("awaiting")
+    save_json(spath, st)
+    print(f"approved. Next: ./compose.py run {args.name}")
+
+
+def cmd_revise(args):
+    spath = os.path.join(cdir(args.name), "state.json")
+    st = load_json(spath)
+    if st is None or args.stage not in stages(args.name):
+        sys.exit(f"no stage {args.stage!r}; the stages are: {', '.join(stages(args.name)) if st else '(no composition)'}")
+    st.pop("awaiting", None)
+    st["done"].pop(args.stage, None)
+    st.setdefault("feedback", {})[args.stage] = "- from the person who listened: " + args.notes
+    save_json(spath, st)
+    print(f"{args.stage} will run again with your notes. Next: ./compose.py run {args.name}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("new")
+    s.add_argument("name")
+    s.add_argument("--brief", required=True)
+    s.add_argument("--minutes", default="10-20", help="range the finished song must fall in (default 10-20)")
+    s.add_argument("--no-hardware", action="store_true")
+    s.set_defaults(fn=cmd_new)
+    s = sub.add_parser("run")
+    s.add_argument("name")
+    s.add_argument("--once", action="store_true", help="run one stage and stop")
+    s.add_argument("--stage", help="run this stage (again), whatever its state")
+    s.add_argument("--until", help="stop after this stage passes")
+    s.add_argument("--no-hardware", action="store_true", help="from now on, do not use the Digitone")
+    s.add_argument("--listen", action="store_true", help="play recordings through the computer as they are made")
+    s.add_argument("--model")
+    s.set_defaults(fn=cmd_run)
+    for cmd, fn in (("status", cmd_status), ("approve", cmd_approve), ("build", cmd_build)):
+        s = sub.add_parser(cmd)
+        s.add_argument("name")
+        s.set_defaults(fn=fn)
+    s = sub.add_parser("revise")
+    s.add_argument("name")
+    s.add_argument("stage")
+    s.add_argument("notes")
+    s.set_defaults(fn=cmd_revise)
+    s = sub.add_parser("preview")
+    s.add_argument("name")
+    s.add_argument("--section", help="a section name, or FIRST:LAST")
+    s.add_argument("--bars", metavar="A:B")
+    s.add_argument("--audition", action="store_true", help="play audition.py")
+    s.add_argument("--boundary", metavar="SECTION", help="the 8 bars before and after the start of a section")
+    s.add_argument("--lead-in", type=int, default=2)
+    s.add_argument("--listen", action="store_true", help="also play it through the computer")
+    s.set_defaults(fn=cmd_preview)
+    args = ap.parse_args()
+    try:
+        sys.exit(args.fn(args) or 0)
+    except Failed as e:
+        sys.exit(f"compose.py: {e}")
+
+
+if __name__ == "__main__":
+    main()
