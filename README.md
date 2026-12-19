@@ -435,7 +435,26 @@ random numbers. See its docstring. `patches.py` has a kick and hats made
 from FM, since the Digitone has no drum sounds.
 
 **`compose.py`** runs the composing in stages, each a separate headless run
-of Claude Code (`claude -p`) with a fresh context:
+of Claude Code (`claude -p`) with a fresh context. From an idea to a finished
+song in one command:
+
+```
+./compose.py make "a tidal sluice at night: slow, heavy, opening out to sea" --minutes 4-6
+```
+
+That writes a brief from the idea, runs every stage without stopping, lets
+the piece name itself (the folder becomes `compositions/TITLE/`), records the
+result, and leaves `songs/TITLE.toml` and `recordings/TITLE.wav`. It takes
+hours, not minutes: Slack Water (3:40, seven sections) took about three hours
+and $70 of usage. If it is interrupted, the same command carries on where it
+stopped. Nobody listens along the way, so the result is unheard until you
+play it; `compositions/TITLE/retrospective.md` lists what to check first.
+`--no-hardware` composes from the score alone, `--listen` plays the
+recordings through the computer as they are made, and `--brief FILE` swaps
+the general craft notes (`prompts/briefs/craft.md`) for a style brief such as
+`prompts/briefs/ambient-techno.md`.
+
+Step by step, with you listening in between:
 
 ```
 ./compose.py new night-harbor --brief prompts/briefs/ambient-techno.md --minutes 10-20
@@ -445,6 +464,7 @@ of Claude Code (`claude -p`) with a fresh context:
 ./compose.py revise night-harbor palette "the kick is too clicky, the pad too bright"
 ./compose.py build night-harbor      assemble and check, without running an agent
 ./compose.py preview night-harbor --section gravity [--listen]
+./compose.py finish night-harbor     record it; copy to songs/ and recordings/
 ```
 
 The stages are concept, palette, one per section, transitions and review.

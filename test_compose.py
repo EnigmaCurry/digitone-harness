@@ -105,5 +105,85 @@ class ComposeTest(unittest.TestCase):
             compose.PROMPTS = old
 
 
+class MakeTest(unittest.TestCase):
+    """The whole `make` flow, with a stand-in for Claude Code that writes what each stage should."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.saved = compose.ROOT, compose.PROMPTS, compose.claude
+        compose.PROMPTS = os.path.join(compose.ROOT, "prompts", "compose")
+        self.brief = os.path.join(compose.ROOT, "prompts", "briefs", "craft.md")
+        compose.ROOT = self.tmp.name
+        self.calls = []
+        compose.claude = self.agent
+
+    def tearDown(self):
+        compose.ROOT, compose.PROMPTS, compose.claude = self.saved
+        self.tmp.cleanup()
+
+    def agent(self, name, label, prompt, model=None):
+        self.calls.append(label)
+        d = compose.cdir(name)
+
+        def write(f, text):
+            with open(os.path.join(d, f), "w") as out:
+                out.write(text)
+        if label == "concept":
+            write("concept.md", "c")
+            write("arrangement.md", f"see compositions/{name}/ and ./compose.py build {name}")
+            write("arrangement.json", json.dumps({"title": "Night Ferry!", "bpm": 120, "tail_bars": 2, "sections": [
+                {"name": "out", "bars": 4, "energy": 2}, {"name": "back", "bars": 4, "energy": 5}]}))
+        elif label == "palette":
+            write("instruments.md", "i")
+            write("motifs.md", "m")
+            write("common.py", COMMON)
+            write("audition.py", SECTION)
+        elif label.startswith("section-"):
+            i = int(label.split("-")[1])
+            sec = compose.arrangement(name)["sections"][i - 1]
+            bad = label == "section-2"          # the first try of section 2 strikes a held note again
+            write(os.path.join("sections", f"{i:02d}_{sec['name']}.py"),
+                  SECTION + ('    sec.note(1, 1, "C2", 4)\n' if bad else ""))
+            write("continuity.md", "state")
+        elif label.startswith("review-"):
+            i = int(label.split("-")[1])
+            sec = compose.arrangement(name)["sections"][i - 1]
+            write(os.path.join("reviews", f"{i:02d}_{sec['name']}.json"), json.dumps({"verdict": "pass", "issues": []}))
+        elif label == "transitions":
+            write("transitions.md", "t")
+        elif label == "review":
+            write("listening-guide.md", "g")
+            write("retrospective.md", "r")
+        return "done"
+
+    def test_idea_to_song(self):
+        args = argparse.Namespace(idea="a ferry crossing\n at night", name=None, minutes="0.2-1", brief=self.brief,
+                                  no_hardware=True, listen=False, model=None)
+        compose.cmd_make(args)
+        # the folder took the title the concept stage chose, and its files were updated to match
+        d = compose.cdir("night-ferry")
+        self.assertTrue(os.path.isdir(d))
+        self.assertFalse(os.path.exists(compose.cdir("new-a-ferry-crossing-at-night")))
+        self.assertIn("./compose.py build night-ferry", compose.read(os.path.join(d, "arrangement.md")))
+        self.assertIn("a ferry crossing at night", compose.read(os.path.join(d, "brief.md")))
+        # section 2 failed its check once and was run again with the reason
+        self.assertEqual(self.calls, ["concept", "palette", "section-1", "review-01", "section-2", "section-2-try2",
+                                      "review-02", "transitions", "review"])
+        state = json.load(open(os.path.join(d, "state.json")))
+        self.assertTrue(all(v == "passed" for v in state["done"].values()))
+        self.assertEqual(len(state["done"]), 6)
+        # the finished song is with the others and plays
+        text = compose.read(os.path.join(compose.ROOT, "songs", "night-ferry.toml"))
+        self.assertTrue(text.startswith("# Night Ferry!. Generated from compositions/night-ferry/"))
+        import song
+        _, events, duration = song.build(song.tomllib.loads(text))
+        self.assertEqual(round(duration), 20)
+        self.assertTrue(events)
+        # running it again does no more work than finishing
+        self.calls.clear()
+        compose.cmd_make(args)
+        self.assertEqual(self.calls, [])
+
+
 if __name__ == "__main__":
     unittest.main()
