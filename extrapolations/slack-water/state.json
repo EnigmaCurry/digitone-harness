@@ -1,0 +1,10 @@
+{
+ "song": "songs/slack-water.toml",
+ "hardware": true,
+ "key": false,
+ "tail": 4,
+ "trials": {
+  "2": "passed"
+ },
+ "feedback": {}
+}
