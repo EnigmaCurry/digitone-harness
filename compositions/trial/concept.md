@@ -156,9 +156,11 @@ last 8 bars.
   never above 54. Track 2 and track 4 send to it; tracks 1 and 3 do not.
 - Reverb: short and dark at the start, long and open at the end.
 - Stereo: everything at centre until `eddies`; widest in `open`.
-- Dynamic shape: quiet (2), building (4, 6), sudden drop (2), peak (8),
+- Dynamic shape: quiet (2), building (4, 6), a drop reached through a four-bar dissolve (2), peak (8),
   a long descent (6), near-silence (1). The peak is in the second half and
-  the loudest passage is `turn` bars 9 to 16. The busiest bars
+  the loudest passage is `turn` bars 9 to 16. Everything before `turn` is
+  ridden 1.6 dB under the full level and `slack` brings it back (final
+  review; see the last table of `arrangement.md`). The busiest bars
   peak between -8 and -5 dBFS and nothing goes above -5 (see "Level" in
   `instruments.md`).
 
@@ -190,7 +192,7 @@ wide, wet, open, one step per section, with a brief step back in `slack`
 again.
 
 **E. The far voice comes near** (track 4, whole piece). Two notes in
-`sluice`; silent in `current`; fragments with echoes in `eddies`; one held
+`sluice`; silent in `current` but for one far D5 on its last beat; fragments with echoes in `eddies`; one held
 note in `slack`; counter-melody in `turn`; the complete motif at half speed
 in `open`; the lone E again in `estuary`. Its reverb send falls and its
 level and brightness rise as it approaches.
@@ -208,7 +210,8 @@ All "measured" statements are from recordings of this Digitone; details in
   output that do not affect each other (algorithm value 1), and `mix`
   crossfades them. Measured along the path: pitch share 0, 0.14, 0.50, 0.75,
   0.85, 0.89, 0.89 at seven equal steps, peak level within 3 dB from end to
-  end. `common.tick_process` writes it.
+  end. `common.tick_line` writes it in the piece, as one curve over the
+  32 bars (`common.tick_process` is the straight version the audition uses).
 - **Echoes are loud enough.** Measured with `delay_send` 70: the first echo
   1.8 dB below the note, the second 7.8 dB below. The spatial gesture works
   as planned; nothing needs to be played as ghost notes.

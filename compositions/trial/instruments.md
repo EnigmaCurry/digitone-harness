@@ -47,7 +47,10 @@ the balance:
 Rules that follow:
 
 - Call `common.pin_levels(sec)` in the first section. It sets
-  `pattern_volume` to 127 by automation. (On the first attempt
+  `pattern_volume` to 127 by automation. (Since the final review the piece
+  passes `common.FIRST_HALF_VOLUME`, 116, and `slack` ramps back to 127:
+  the rule below, "make the others quieter", applied to the whole first
+  half. The audition still pins 127.) (On the first attempt
   `pattern_volume` given to `s.fx()` measured as having no effect, while by
   automation it worked; the pin is kept so the level does not depend on
   that.)
@@ -130,7 +133,10 @@ affect each other:
 
 `mix` crossfades the two: 127 is all noise, 0 is all tone. That is process
 A. `common.tick_at(t)` gives the values at t from 0 to 1 and
-`common.tick_process(sec, t0, t1, start, end)` writes the automation:
+`common.tick_process(sec, t0, t1, start, end)` writes the automation as a
+straight line in t (the audition), and `common.tick_line(sec, x0, x1, start,
+end)` as one curve over the piece's 32 bars (t = x to the power 1.585, so
+that t is 1/3 half-way, at the `current`/`eddies` boundary):
 
 | Parameter | t = 0 (noise) | t = 1 (tone) |
 |---|---|---|
@@ -244,7 +250,7 @@ checked when that section is previewed.
 | `reverb_mix` | 100 | | |
 | `reverb_lowpass` | 60 | to 100 | |
 | chorus | depth 0, speed 0 | fixed | a fixed doubling, the same on every take |
-| `pattern_volume` | 127, by `pin_levels` | fixed | see "Level" |
+| `pattern_volume` | 116 in the piece (127 in the audition), by `pin_levels` | to 127 over `slack` bars 2-10, then fixed | see "Level"; measured in the final review: 116 is 1.5 to 2 dB below 127 on the same bars |
 
 Not tested in this stage: `delay_width` away from centre, `delay_feedback`
 above 40, `reverb_mix` above 100, track 2 with long decay in a long reverb.

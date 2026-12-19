@@ -3,8 +3,19 @@
  "hardware": true,
  "done": {
   "concept": "passed",
-  "palette": "passed"
+  "palette": "passed",
+  "section:1": "passed",
+  "section:2": "passed",
+  "section:3": "passed",
+  "section:4": "passed",
+  "section:5": "passed",
+  "section:6": "passed",
+  "section:7": "passed",
+  "transitions": "passed",
+  "review": "passed"
  },
  "feedback": {},
- "awaiting": "compositions/trial/previews/audition.wav (after palette)"
+ "unheard": [
+  "section:2"
+ ]
 }

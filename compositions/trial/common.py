@@ -4,6 +4,8 @@ Every value here was chosen from recordings of this Digitone (see
 instruments.md for the measurements). Sections change sounds only through
 automation; the ranges that were measured are given as constants below.
 """
+import math
+
 import patches
 from score import transpose, stretch, thin, accent, scale, shift  # noqa: F401  (for the sections)
 
@@ -55,6 +57,30 @@ def tick_process(sec, t0, t1, start, end, points=8):
         sec.curve(2, k, pts)
 
 
+# Process A in the piece itself runs over 32 bars in two sections (`current`
+# and the first 16 bars of `eddies`). Written as two straight halves it had a
+# corner exactly on the section boundary: every parameter began to move twice
+# as fast on `eddies` bar 1 step 0 (a third of the way in 16 bars, two thirds
+# in the next 16). `tick_line` takes a position x along the whole span
+# instead (0 at `current` bar 1, 0.5 at the boundary, 1 at `eddies` bar 17)
+# and bends it once, t = x ** PROCESS_BEND, with the bend chosen so that the
+# boundary still falls at t = 1/3: one curve with no corner, and the values
+# at the boundary are the ones both sections were measured with.
+PROCESS_BEND = math.log(3) / math.log(2)      # 0.5 ** 1.585 = 1/3
+
+
+def tick_line(sec, x0, x1, start, end, points=8):
+    """Process A between positions x0 and x1 of its 32-bar span, written
+    between two local steps of `sec`."""
+    for k in TICK_TONE:
+        pts = []
+        for i in range(points + 1):
+            f = i / points
+            x = x0 + (x1 - x0) * f
+            pts.append((start + (end - start) * f, tick_at(x ** PROCESS_BEND)[k]))
+        sec.curve(2, k, pts)
+
+
 # Track 3. Pad: carrier plus A at the same pitch (ratio value 3). FM depth
 # (`a_level`) is the "swell": 45 is close to a sine, 85 is bright. Do not
 # use `b_level` for it: on the first draft it passed through a null where the
@@ -90,8 +116,26 @@ VOICE_NEAR = dict(volume=93, reverb_send=45, delay_send=50, a_level=78)
 PATTERN_VOLUME = 127
 
 
-def pin_levels(sec):
-    sec.set("fx", "pattern_volume", PATTERN_VOLUME, at=0)
+# The first half is ridden a little under it (final review). Measured on
+# the first whole take with 127 throughout: the last build bars of `eddies`
+# (song bars 41-44, RMS -18.9 dBFS) were as loud as the arrival of `turn`
+# (bars 59-66, -19.0) and within 1 dB of its peak (bars 67-76, -18.3), where
+# the plan has energy 6 against 8. `turn` cannot be made louder (see "Level"
+# in instruments.md), so everything before it is made quieter: `sluice`
+# pins 116 (by the square law measured in the palette, 1.6 dB down), and
+# `slack` brings it back to 127 on one slow line (`restore_level`), so that
+# `turn` arrives at the full level. The balance between tracks and effects
+# is not touched.
+FIRST_HALF_VOLUME = 116
+
+
+def pin_levels(sec, value=PATTERN_VOLUME):
+    sec.set("fx", "pattern_volume", value, at=0)
+
+
+def restore_level(sec, start, end):
+    """Back to the full level, slowly (about 0.15 dB per value)."""
+    sec.ramp("fx", "pattern_volume", to=PATTERN_VOLUME, start=start, end=end)
 
 
 def setup(s):
