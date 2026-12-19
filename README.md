@@ -82,7 +82,9 @@ filter_freq = [[0, 50], [16, 127], [31, 50]]
   `params.py`: one clean carrier, filter open, no effects), so a song sounds
   the same whatever was on the track before. A track without one keeps
   whatever sound is loaded.
-- `[fx]` settings are not reset: only the ones listed are sent.
+- `[fx]` works the same way: if the table is present, the effects are first
+  reset to `FX_INIT` in `params.py`. A song without an `[fx]` table leaves the
+  effects alone.
 
 `examples/four-tracks.toml` plays notes on whatever sounds are loaded.
 `songs/first-light.toml` is a complete piece with its own sound design.
@@ -95,16 +97,23 @@ filter_freq = [[0, 50], [16, 127], [31, 50]]
   108.7 bpm so that 414 ms is exactly three steps.
 - Echoes are quiet: about 30 dB below the dry note with `delay_send` and
   `delay_mix` both at 127.
-- One test with `delay_feedback = 70` came back at full scale. Later tests at
-  30 to 45 were fine. Keep feedback at 45 or below until that is understood,
-  and check the peak level of recordings.
+- **Keep `delay_feedback` at 56 or below.** Echoes fade more slowly as it
+  rises: each repeat was about 0.6x the last at 32, 0.8x at 48 and 0.9x at 56.
+  At 70 the echoes built up to full scale instead of fading, so the point
+  where they stop decaying is somewhere around 64.
+- `delay_width`: 0 and 127 push the echoes to opposite sides (about 9 dB each
+  way); 64 is centred.
+- `pattern_volume`: 0 is silent, and 64 is about 11 dB quieter than 127.
+- `reverb_highpass = 127` or `reverb_lowpass = 0` removes the reverb entirely.
 
 ## Parameter verification
 
-`./verify_params.py` sets a plain baseline sound on track 1, then records the
+`./verify_params.py` sets a plain baseline sound on track 1 and a known state
+on the effects, then records the
 same note at a low, middle and high value of each track parameter and compares
 loudness, pitch, spectral centroid, stereo balance, attack time and length.
-It overwrites the sound on that track of the selected pattern.
+It overwrites the sound on that track of the selected pattern, and the
+pattern's effect settings.
 
 Measured on a Digitone running the sweep on 2026-12-18: 50 of the 63 track
 parameters changed the sound. Not confirmed by measurement:
@@ -115,9 +124,9 @@ parameters changed the sound. Not confirmed by measurement:
   `lfo2_phase`: no difference above the thresholds. These are subtle on a
   single sustained note, so this says little about whether they work.
 
-The FX parameters are not covered by the sweep. `reverb_decay`, `reverb_mix`,
-`delay_time`, `delay_feedback` and `delay_mix` were each seen to change a
-recording when sent on channel 9.
+`./verify_params.py --fx` does the same for the effect parameters, sent on
+channel 9. Measured on 2026-12-18: 23 of the 24 changed the sound. Only
+`reverb_shelf_gain` showed no difference above the thresholds.
 
 Value mappings learned along the way (raw CC values):
 
