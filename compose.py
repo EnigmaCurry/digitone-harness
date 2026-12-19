@@ -304,6 +304,21 @@ def read(path):
         return f.read()
 
 
+TEMPLATES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompts", "templates")
+TEMPLATE = "bitwig"   # the mixing session new work is written for
+
+
+def template_text(which):
+    """The composer's reference for a mixing session: a name in prompts/templates/, or a file. "" for none."""
+    if not which or which == "none":
+        return ""
+    path = which if os.path.isfile(which) else os.path.join(TEMPLATES, f"{which}.md")
+    if not os.path.isfile(path):
+        have = sorted(f[:-3] for f in os.listdir(TEMPLATES) if f.endswith(".md"))
+        raise Failed(f"no template {which!r}: use a file, `none`, or one of: {', '.join(have)}")
+    return read(path).strip() + "\n"
+
+
 def prompt_for(name, stage, feedback):
     d, st = cdir(name), load_json(os.path.join(cdir(name), "state.json"), {})
     kind, _, num = stage.partition(":")
@@ -315,6 +330,10 @@ def prompt_for(name, stage, feedback):
                      "The Digitone is NOT available in this run: `./compose.py preview` will refuse. "
                      "Work from the score and say plainly that nothing was recorded."),
         "brief": read(os.path.join(d, "brief.md")),
+        "template": ("## Where the piece is mixed\n\nThe finished piece is recorded track by track and mixed in a "
+                     "session that is already set up. This is its reference for composers. It says which track "
+                     "plays which role; the piece itself is still yours to decide.\n\n"
+                     + demote(template_text(st["template"])) + "\n") if st.get("template") else "",
         "feedback": ("\n## This stage is being run again\n\nThe last attempt did not pass. Fix these, and keep "
                      "what was good:\n\n" + feedback + "\n") if feedback else "",
     }
@@ -330,6 +349,11 @@ def prompt_for(name, stage, feedback):
     for k, v in values.items():
         text = text.replace("{" + k + "}", v)
     return text
+
+
+def demote(text):
+    """A document's headings one level down, so that it sits under a heading of its own."""
+    return re.sub(r"^(#+ )", r"#\1", text, flags=re.M)
 
 
 BACKENDS = ("claude", "opencode")
@@ -608,7 +632,7 @@ def cmd_run(args):
             return
 
 
-def create(name, brief, minutes, hardware, idea=None):
+def create(name, brief, minutes, hardware, idea=None, template=None):
     """Make the folder for a new composition. `brief` is the text of its brief."""
     d = cdir(name)
     if os.path.exists(d):
@@ -625,13 +649,15 @@ def create(name, brief, minutes, hardware, idea=None):
     state = {"minutes": minutes, "hardware": hardware, "done": {}}
     if idea:
         state["idea"] = idea
+    if template_text(template):
+        state["template"] = template
     save_json(os.path.join(d, "state.json"), state)
 
 
 def cmd_new(args):
     if not os.path.exists(args.brief):
         sys.exit(f"{args.brief}: no such file")
-    create(args.name, read(args.brief), args.minutes, not args.no_hardware)
+    create(args.name, read(args.brief), args.minutes, not args.no_hardware, template=args.template)
     set_backend(args.name, args)
     print(f"created {rel(cdir(args.name))}. Next: ./compose.py run {args.name}")
 
@@ -728,7 +754,7 @@ def cmd_make(args):
             sys.exit(f"{args.brief}: no such file")
         create(name, "# The idea\n\n" + idea + "\n\nThis is what the piece is about. The notes below are about "
                "craft in general; where they pull another way, the idea wins.\n\n" + read(args.brief),
-               args.minutes, not args.no_hardware, idea)
+               args.minutes, not args.no_hardware, idea, args.template)
         print(f"created {rel(cdir(name))}")
     run = argparse.Namespace(name=name, once=False, stage=None, until=None, no_hardware=args.no_hardware,
                              listen=args.listen, auto_approve=True, model=args.model,
@@ -789,6 +815,11 @@ def main():
         s.add_argument("--backend", choices=BACKENDS,
                        help="which program runs the agents: Claude Code (default) or opencode. "
                             "Remembered for the composition")
+
+    def template_option(s):
+        s.add_argument("--template", default=TEMPLATE,
+                       help="the mixing session to compose for: a name in prompts/templates/, a file, or `none` "
+                            f"(default {TEMPLATE}: track roles for bitwig/Digitone Harness.bwtemplate.zip)")
     s = sub.add_parser("make", help="from an idea to a finished song, unattended")
     s.add_argument("idea", help="what the piece should be, in a sentence or a paragraph")
     s.add_argument("--minutes", default="4-6", help="range the finished song must fall in (default 4-6)")
@@ -796,6 +827,7 @@ def main():
     s.add_argument("--brief", default=os.path.join(ROOT, "prompts", "briefs", "craft.md"),
                    help="craft notes to go with the idea (default prompts/briefs/craft.md)")
     s.add_argument("--no-hardware", action="store_true", help="compose from the score alone; record nothing")
+    template_option(s)
     s.add_argument("--listen", action="store_true", help="play recordings through the computer as they are made")
     s.add_argument("--model", help="model for this run (opencode: PROVIDER/MODEL). "
                                    "Default: whatever the backend is set up to use")
@@ -809,6 +841,7 @@ def main():
     s.add_argument("name")
     s.add_argument("--brief", required=True)
     s.add_argument("--minutes", default="10-20", help="range the finished song must fall in (default 10-20)")
+    template_option(s)
     s.add_argument("--no-hardware", action="store_true")
     backend_options(s)
     s.set_defaults(fn=cmd_new)

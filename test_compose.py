@@ -106,6 +106,35 @@ class ComposeTest(unittest.TestCase):
             compose.PROMPTS = old
 
 
+class TemplateTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root, compose.ROOT = compose.ROOT, self.tmp.name
+
+    def tearDown(self):
+        compose.ROOT = self.root
+        self.tmp.cleanup()
+
+    def test_every_stage_is_told_the_session_it_composes_for(self):
+        compose.create("piece", "brief", "1-2", False, template="bitwig")
+        self.assertEqual(json.load(open(os.path.join(compose.cdir("piece"), "state.json")))["template"], "bitwig")
+        for stage in ("concept", "palette"):
+            text = compose.prompt_for("piece", stage, "")
+            self.assertIn("## Where the piece is mixed", text)
+            self.assertIn("### Bitwig Studio Session Template", text)       # one level down, under that heading
+            self.assertIn("| 3 | Pad / Harmony |", text)
+            self.assertNotIn("{template}", text)
+
+    def test_a_composition_without_one_is_told_nothing(self):
+        compose.create("plain", "brief", "1-2", False, template="none")
+        self.assertNotIn("template", json.load(open(os.path.join(compose.cdir("plain"), "state.json"))))
+        text = compose.prompt_for("plain", "palette", "")
+        self.assertNotIn("Where the piece is mixed", text)
+        self.assertNotIn("{template}", text)
+        with self.assertRaises(compose.Failed):
+            compose.template_text("no-such-session")
+
+
 class MakeTest(unittest.TestCase):
     """The whole `make` flow, with a stand-in for Claude Code that writes what each stage should."""
 
@@ -159,7 +188,7 @@ class MakeTest(unittest.TestCase):
 
     def test_idea_to_song(self):
         args = argparse.Namespace(idea="a ferry crossing\n at night", name=None, minutes="0.2-1", brief=self.brief,
-                                  no_hardware=True, listen=False, model=None)
+                                  no_hardware=True, listen=False, model=None, template="bitwig")
         compose.cmd_make(args)
         # the folder took the title the concept stage chose, and its files were updated to match
         d = compose.cdir("night-ferry")

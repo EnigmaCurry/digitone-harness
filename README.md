@@ -636,6 +636,40 @@ That is the one thing about the rest of the song it then knows.
 Nobody has listened to any of it when it is done. The measurements say a
 stem is there, not that it is good.
 
+## Mixing in Bitwig Studio
+
+`bitwig/Digitone Harness.bwtemplate.zip` is a Bitwig Studio project template
+for mixing what the harness records. Unzip it and put the
+`Digitone Harness.bwtemplate` folder it contains in the `Templates` folder
+of your Bitwig library.
+
+The session has one audio track per Digitone track, each with a fixed role
+and a processing chain (EQ+, Compressor+, Tool), and one for the shared
+effects: 1 Kick / Thud, 2 Ticks / Motif, 3 Pad / Harmony, 4 Lead / Distance,
+FX. `prompts/templates/bitwig.md` is its reference for composers: the roles,
+each track's low-cut, the compression, and that the pad ducks to the kick.
+
+New work is written for that session by default. `compose.py make` and `new`
+give the reference to every stage, so a piece puts its low end on track 1,
+its pad on track 3 and so on. `extrapolate.py` gives it to every trial, with
+the rule that a stem on Digitone track N goes on track N of the session
+whichever trial wrote it: each new track takes the role of its number, so
+any stem can stand in for the same track from another trial.
+
+```
+./compose.py make "idea" --template none          no session: the tracks' roles are the composer's to choose
+./compose.py make "idea" --template FILE.md        another session's reference
+./extrapolate.py run NAME --template bitwig        an extrapolation started before this: the trials still to run
+```
+
+The choice is kept in the composition's or extrapolation's `state.json`.
+Work started before the template existed has none until it is given one.
+
+One thing does not match yet. The session expects four dry mono tracks and
+one stereo recording of the shared effects. `digitone.py stems` records each
+track in stereo with its own share of the delay and reverb in it, and there
+is no effects-only recording.
+
 ## Tests
 
 ```

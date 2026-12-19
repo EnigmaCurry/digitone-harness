@@ -33,7 +33,7 @@ the piece the seed comes from, or other trials:
 
 Do not try to work out what the piece is or what the missing tracks were.
 There is no right answer to recover. The seed is all there is.
-{key}
+{key}{template}
 ## How you work with no ears
 
 You cannot hear the music. What you have instead:

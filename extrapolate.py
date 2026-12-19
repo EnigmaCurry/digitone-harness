@@ -447,6 +447,14 @@ def prompt_for(name, tid, feedback):
         "bars": str(base["steps"] // bar), "length": f"{int(secs // 60)}:{secs % 60:02.0f}",
         "hidden": "\n".join(f"- `{p}`" for p in hidden(name, tid)),
         "key": key,
+        "template": ("\n## Where the stems are mixed\n\nEvery stem is mixed in a session that is already set up, "
+                     "and a stem on Digitone track N goes on track N of that session, whichever trial wrote it. So "
+                     f"each of your tracks ({', '.join(free)}) takes the role its number has there: that is what lets "
+                     "a stem of yours stand in for the same track of another trial. Which role each track has is "
+                     "fixed; what it plays in that role is yours to decide from the seed. The seed was written "
+                     f"for track {track_of(tid)}'s role, though it may have wandered from it. This is the session's "
+                     "reference for composers; where it speaks of composing a whole song, read your three tracks.\n\n"
+                     + compose.demote(compose.template_text(st["template"]))) if st.get("template") else "",
         "hardware": ("The Digitone is connected. Record previews with `./extrapolate.py preview`. The seed alone has "
                      f"been recorded and measured for you: `{rel(tdir(name, tid))}/previews/seed.txt`."
                      if st.get("hardware", True) else
@@ -554,6 +562,10 @@ def cmd_run(args):
         st["hardware"] = False
     if args.key:
         st["key"] = True
+    if getattr(args, "template", None):       # given on the command line: it changes for the trials still to run
+        st.pop("template", None)
+        if compose.template_text(args.template):
+            st["template"] = args.template
     save_state(name, st)
     seeds = args.seeds.split(",") if args.seeds else None
     if seeds and set(seeds) - set(originals(name)):
@@ -663,7 +675,7 @@ def summary(name):
 
 # ---------------------------------------------------------------- commands
 
-def create(name, path, hardware=True, key=False):
+def create(name, path, hardware=True, key=False, template=None):
     try:
         data = song.load(path)
     except (OSError, song.SongError) as e:
@@ -677,13 +689,16 @@ def create(name, path, hardware=True, key=False):
     for sub in ("trials", "stems", "logs"):
         os.makedirs(os.path.join(d, sub))
     shutil.copy(path, os.path.join(d, "source.toml"))
-    save_state(name, {"song": os.path.relpath(os.path.abspath(path), ROOT), "hardware": hardware, "key": key,
-                      "tail": 4, "trials": {}})
+    st = {"song": os.path.relpath(os.path.abspath(path), ROOT), "hardware": hardware, "key": key,
+          "tail": 4, "trials": {}}
+    if compose.template_text(template):
+        st["template"] = template
+    save_state(name, st)
 
 
 def cmd_new(args):
     name = args.name or compose.slug(os.path.splitext(os.path.basename(args.song))[0])
-    create(name, args.song, not args.no_hardware, args.key)
+    create(name, args.song, not args.no_hardware, args.key, args.template or compose.TEMPLATE)
     print(f"created {rel(edir(name))}. Next: ./extrapolate.py run {name}")
 
 
@@ -692,7 +707,7 @@ def cmd_make(args):
     if os.path.exists(edir(name)):
         print(f"carrying on with {rel(edir(name))}")
     else:
-        create(name, args.song, not args.no_hardware, args.key)
+        create(name, args.song, not args.no_hardware, args.key, args.template or compose.TEMPLATE)
         print(f"created {rel(edir(name))}")
     args.name = name
     cmd_run(args)
@@ -730,12 +745,18 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
+    def template_option(s):
+        s.add_argument("--template",
+                       help="the mixing session whose track roles the new parts take: a name in prompts/templates/, "
+                            f"a file, or `none` (default for a new extrapolation: {compose.TEMPLATE}). Remembered")
+
     def run_options(s):
         s.add_argument("--generations", type=int, default=1,
                        help="1 (default): new parts to each track of the song. 2: also to each of those new parts, ...")
         s.add_argument("--seeds", metavar="N,N", help="only these tracks of the song, and what grows from them")
         s.add_argument("--key", action="store_true",
                        help="tell every trial the pitch classes the whole song uses (otherwise a trial knows only its seed)")
+        template_option(s)
         s.add_argument("--no-hardware", action="store_true", help="work from the score alone; record nothing")
         s.add_argument("--no-stems", action="store_true", help="do not record the stems when the trials are done")
         s.add_argument("--listen", action="store_true", help="play recordings through the computer as they are made")
@@ -751,6 +772,7 @@ def main():
     s.add_argument("song")
     s.add_argument("--name")
     s.add_argument("--key", action="store_true")
+    template_option(s)
     s.add_argument("--no-hardware", action="store_true")
     s.set_defaults(fn=cmd_new)
     s = sub.add_parser("run")

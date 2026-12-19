@@ -71,7 +71,7 @@ matter most:
   peaks below about -3 dBFS, and aim for the busiest passage to peak between
   -9 and -4 dBFS: much quieter than that wastes the recording's range.
 
-## The composition library
+{template}## The composition library
 
 You write Python that uses `score.py`; read its docstring and skim the
 source. `compose.py` assembles your files into `{dir}/song.toml`, which the

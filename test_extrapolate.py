@@ -94,7 +94,7 @@ class Base(unittest.TestCase):
         self.calls, self.bad = [], set()
         extrapolate.agent = self.agent
         self.args = argparse.Namespace(song=self.song, name=None, generations=1, seeds=None, key=False,
-                                       no_hardware=True, no_stems=False, listen=False, model=None, backend=None)
+                                       no_hardware=True, no_stems=False, listen=False, model=None, backend=None, template=None)
 
     def tearDown(self):
         extrapolate.ROOT, compose.ROOT, extrapolate.agent = self.saved
@@ -218,6 +218,13 @@ class BuildTest(Base):
         self.assertNotIn("`extrapolations/tide/trials/2`", text)
         self.assertIn("Read(./extrapolations/tide/trials/1/**)", extrapolate.deny_rules("tide", "2"))
         self.assertNotIn("One thing every trial is told", text)
+        self.assertNotIn("Where the stems are mixed", text)      # created without a template
+        extrapolate.save_state("tide", extrapolate.state("tide") | {"template": "bitwig"})
+        text = extrapolate.prompt_for("tide", "2", "")
+        self.assertIn("each of your tracks (1, 3, 4) takes the role its number has there", text)
+        self.assertIn("| 1 | Kick / Thud |", text)
+        self.assertIn("### Bitwig Studio Session Template", text)
+        self.assertEqual(re.findall(r"\{[a-z_]+\}", text), [])
         st = extrapolate.state("tide")
         extrapolate.save_state("tide", st | {"key": True})
         self.assertIn("C 82%, Eb 9%, G 9%", extrapolate.prompt_for("tide", "2", ""))
@@ -226,6 +233,7 @@ class BuildTest(Base):
 class MakeTest(Base):
     def test_one_generation_makes_sixteen_stems(self):
         extrapolate.cmd_make(self.args)
+        self.assertEqual(extrapolate.state("tide")["template"], "bitwig")     # the default for new work
         self.assertEqual(self.calls, ["trial-1", "trial-2", "trial-3", "trial-4"])
         all_stems = extrapolate.stems("tide")
         self.assertEqual(len(all_stems), 16)
