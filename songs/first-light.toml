@@ -1,0 +1,128 @@
+# First Light
+#
+# Sixteen bars in C minor: Cm | Ab | Bb | Cm, four times.
+#   bars 1-4    pad and a muffled lead
+#   bars 5-8    bass and hats come in
+#   bars 9-10   breakdown: bass drops out, hats return after a bar
+#   bars 11-16  everything, lead filter fully open
+#
+# Every sound is built from the init patch (params.INIT). The values were
+# chosen by playing candidates on the Digitone and measuring the recordings.
+#
+# The tempo is not arbitrary. The Digitone's delay runs on its own clock:
+# delay_time 18 measured as an echo every 414 ms. At 108.7 bpm that is exactly
+# three steps, so the echoes land on dotted eighth notes.
+
+bpm = 108.7
+steps = 256
+
+[fx]
+delay_time = 18
+delay_feedback = 45
+delay_mix = 127
+delay_highpass = 0
+delay_lowpass = 127
+reverb_decay = 90
+reverb_mix = 110
+
+# Lead: a pluck. Operator A gives the attack its bite and dies away fast;
+# the B operators add a bell-like edge through the second output.
+[track.1]
+repeat = 64
+notes = [
+  [0,  "C5",  2, 110], [3,  "G4",  2, 85], [6,  "Eb5", 2, 95], [8,  "D5",  2, 90], [11, "C5",  2, 85], [14, "G4",  2, 80],
+  [16, "C5",  2, 110], [19, "Ab4", 2, 85], [22, "Eb5", 2, 95], [24, "D5",  2, 90], [27, "C5",  2, 85], [30, "Ab4", 2, 80],
+  [32, "D5",  2, 110], [35, "Bb4", 2, 85], [38, "F5",  2, 95], [40, "Eb5", 2, 90], [43, "D5",  2, 85], [46, "Bb4", 2, 80],
+  [48, "Eb5", 2, 110], [51, "C5",  2, 85], [54, "G5",  2, 100], [56, "Eb5", 2, 90], [59, "D5",  2, 85], [62, "C5",  2, 80],
+]
+
+[track.1.sound]
+volume = 120
+mix = 40
+a_level = 48
+a_decay = 45
+a_end = 10
+b_level = 30
+ratio_b = 1
+b_decay = 40
+b_end = 0
+amp_decay = 50
+amp_sustain = 40
+amp_release = 45
+delay_send = 127
+reverb_send = 50
+
+[track.1.automation]
+filter_freq = [[0, 60], [64, 85], [128, 65], [176, 127], [255, 127]]
+
+# Bass: feedback and drive for weight, with a filter envelope that snaps shut.
+[track.2]
+repeat = 64
+play = [[64, 128], [160, 256]]
+notes = [
+  [0,  "C2",  2, 115], [3,  "C2",  1, 90], [6,  "C2",  2, 105], [8,  "C3",  1, 85], [10, "C2",  2, 105], [14, "C2",  2, 95],
+  [16, "Ab1", 2, 115], [19, "Ab1", 1, 90], [22, "Ab1", 2, 105], [24, "Ab2", 1, 85], [26, "Ab1", 2, 105], [30, "Ab1", 2, 95],
+  [32, "Bb1", 2, 115], [35, "Bb1", 1, 90], [38, "Bb1", 2, 105], [40, "Bb2", 1, 85], [42, "Bb1", 2, 105], [46, "Bb1", 2, 95],
+  [48, "C2",  2, 115], [51, "C2",  1, 90], [54, "C2",  2, 105], [56, "C3",  1, 85], [58, "G1",  2, 105], [62, "Bb1", 2, 95],
+]
+
+[track.2.sound]
+a_level = 90
+a_decay = 60
+a_end = 30
+feedback = 40
+drive = 70
+filter_freq = 55
+filter_depth = 95
+filter_decay = 50
+filter_sustain = 0
+amp_release = 15
+
+# Pad: slow attack, detuned, wide. Its filter opens across the song.
+[track.3]
+repeat = 64
+notes = [
+  [0,  ["G3",  "C4", "Eb4"], 15, 80],
+  [16, ["Ab3", "C4", "Eb4"], 15, 80],
+  [32, ["Bb3", "D4", "F4"],  15, 80],
+  [48, ["G3",  "C4", "Eb4"], 15, 80],
+]
+
+[track.3.sound]
+volume = 88
+a_level = 35
+feedback = 30
+detune = 50
+harmonics = 80
+filter_reso = 20
+amp_attack = 45
+amp_release = 75
+chorus_send = 110
+reverb_send = 80
+
+[track.3.automation]
+filter_freq = [[0, 55], [128, 75], [192, 100], [255, 70]]
+
+# Hats: noise from maximum feedback, with a very short amp envelope.
+[track.4]
+repeat = 16
+play = [[64, 128], [144, 256]]
+notes = [
+  [0,  "C6", 1, 45], [2,  "C6", 1, 105], [4,  "C6", 1, 45], [6,  "C6", 1, 105],
+  [8,  "C6", 1, 45], [10, "C6", 1, 105], [12, "C6", 1, 45], [14, "C6", 1, 105],
+  [15, "C6", 1, 60],
+]
+
+[track.4.sound]
+volume = 120
+level = 127
+ratio_c = 10
+ratio_a = 127
+a_level = 127
+feedback = 127
+filter_type = 2
+filter_freq = 100
+amp_decay = 14
+amp_sustain = 0
+amp_release = 10
+reverb_send = 20

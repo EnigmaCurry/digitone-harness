@@ -14,8 +14,8 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 - SETTINGS > SYSTEM > USB CONFIG > **USB AUDIO/MIDI** (needed for recording;
   Overbridge mode exposes no audio to Linux).
 - SETTINGS > MIDI CONFIG > CHANNELS: tracks 1-4 on MIDI channels 1-4 (the
-  default). The FX channel is assumed to be 9; set `channel` under `[fx]` in a
-  song if yours differs.
+  default) and the FX channel on 9 (measured: the reverb and delay respond
+  there). Set `channel` under `[fx]` in a song if yours differs.
 - SETTINGS > MIDI CONFIG > PORT CONFIG: RECEIVE NOTES and RECEIVE CC/NRPN on.
 
 ## Commands
@@ -53,6 +53,10 @@ channel = 9           # the Digitone's FX channel (default 9)
 reverb_mix = 70
 
 [track.1]             # track number = MIDI channel; override with `channel`
+repeat = 16           # optional: the notes are a pattern this many steps long,
+                      # tiled across the song (default: no repeat)
+play = [[0, 16]]      # optional: step ranges [from, to) in which notes sound
+                      # (default: the whole song)
 notes = [
   # [step, pitch, length in steps, velocity (default 100)]
   [0, "C3", 2, 110],
@@ -60,8 +64,8 @@ notes = [
   [8.5, 60, 1],                   # steps may be fractional; pitch may be a MIDI number
 ]
 
-[track.1.sound]       # optional: parameters sent once at the start
-filter_reso = 40
+[track.1.sound]       # optional: the track's sound, set once at the start
+filter_reso = 40      # anything not listed comes from the init patch
 
 [track.1.automation]  # optional: [step, value] breakpoints, linearly interpolated
 filter_freq = [[0, 50], [16, 127], [31, 50]]
@@ -74,8 +78,26 @@ filter_freq = [[0, 50], [16, 127], [31, 50]]
   value after the last one, and restarts on each loop.
 - Parameter names are listed by `./digitone.py params` and come from Appendix B
   of the Digitone manual (OS 1.41); see `params.py`.
+- A track with a `sound` table is first reset to the init patch (`INIT` in
+  `params.py`: one clean carrier, filter open, no effects), so a song sounds
+  the same whatever was on the track before. A track without one keeps
+  whatever sound is loaded.
+- `[fx]` settings are not reset: only the ones listed are sent.
 
-See `examples/four-tracks.toml`.
+`examples/four-tracks.toml` plays notes on whatever sounds are loaded.
+`songs/first-light.toml` is a complete piece with its own sound design.
+
+## Effects notes
+
+- The delay runs on the Digitone's own clock, not the song's `bpm`.
+  `delay_time = 18` measured as one echo every 414 ms (about 23 ms per unit).
+  To have echoes land in time, choose `bpm` to fit: `first-light` uses
+  108.7 bpm so that 414 ms is exactly three steps.
+- Echoes are quiet: about 30 dB below the dry note with `delay_send` and
+  `delay_mix` both at 127.
+- One test with `delay_feedback = 70` came back at full scale. Later tests at
+  30 to 45 were fine. Keep feedback at 45 or below until that is understood,
+  and check the peak level of recordings.
 
 ## Parameter verification
 
@@ -93,7 +115,9 @@ parameters changed the sound. Not confirmed by measurement:
   `lfo2_phase`: no difference above the thresholds. These are subtle on a
   single sustained note, so this says little about whether they work.
 
-The FX parameters are not covered.
+The FX parameters are not covered by the sweep. `reverb_decay`, `reverb_mix`,
+`delay_time`, `delay_feedback` and `delay_mix` were each seen to change a
+recording when sent on channel 9.
 
 Value mappings learned along the way (raw CC values):
 
