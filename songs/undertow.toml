@@ -8,9 +8,8 @@
 #
 # Where First Light moves by automation, this one moves by LFO: every track
 # has at least one LFO working on it. LFO destinations are the measured values
-# (54 filter frequency, 71 pan, 72 volume); rates come from the README's
+# (55 filter frequency, 71 pan, 72 volume); rates come from the README's
 # formula and assume the Digitone's own tempo is about 81.5 bpm, as measured.
-# The LFO settings have not been played or recorded yet.
 #
 # Tempo: the delay's echo at delay_time 18 measured 414 ms. At 72.46 bpm that
 # is exactly two steps, so echoes land on eighth notes.
@@ -52,7 +51,7 @@ a_attack = 40
 a_decay = 80
 a_end = 40
 amp_attack = 20
-amp_release = 60
+amp_release = 40
 delay_send = 110
 reverb_send = 75
 # LFO 1: gentle tremolo, about 5 Hz.
@@ -85,10 +84,10 @@ feedback = 20
 drive = 45
 filter_freq = 50
 filter_reso = 15
-amp_release = 35
+amp_release = 15
 # LFO 1: opens and closes the filter once per bar (3.3 s), restarted by each
 # note (trig mode 1) so every bar breathes the same way.
-lfo1_dest = 54
+lfo1_dest = 55
 lfo1_speed = 121
 lfo1_mult = 1
 lfo1_mode = 1
@@ -99,11 +98,14 @@ lfo1_depth = 89
 # line up the same way twice.
 [track.3]
 repeat = 64
+# The chords are Dm, Bb, F, C, written as three lines that hold their common
+# notes instead of restriking them. The Digitone has 8 voices: restruck
+# three-note chords overlap their own release at every bar line and, with the
+# other tracks, ran out of voices (notes were cut off dead).
 notes = [
-  [0,  ["D3", "A3",  "F4"], 15, 80],
-  [16, ["D3", "Bb3", "F4"], 15, 80],
-  [32, ["C3", "A3",  "F4"], 15, 80],
-  [48, ["C3", "G3",  "E4"], 15, 80],
+  [0,  "F4",  45, 80], [48, "E4",  13, 80],                        # top
+  [0,  "A3",  13, 80], [16, "Bb3", 13, 80], [32, "A3", 13, 80], [48, "G3", 13, 80],
+  [0,  "D3",  29, 80], [32, "C3",  29, 80],                        # bottom
 ]
 
 [track.3.sound]
@@ -115,11 +117,11 @@ harmonics = 78
 filter_freq = 70
 filter_reso = 15
 amp_attack = 50
-amp_release = 85
+amp_release = 60
 chorus_send = 115
 reverb_send = 90
 # LFO 1: filter sweep, one cycle in about 6 s.
-lfo1_dest = 54
+lfo1_dest = 55
 lfo1_speed = 127
 lfo1_mult = 0
 lfo1_depth = 84

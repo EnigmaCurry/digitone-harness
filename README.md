@@ -76,6 +76,7 @@ filter_freq = [[0, 50], [16, 127], [31, 50]]
 - All parameter values are raw MIDI values, 0-127.
 - Automation holds its first value before the first breakpoint and its last
   value after the last one, and restarts on each loop.
+- A note that would run past the end of the song is released at the end.
 - Parameter names are listed by `./digitone.py params` and come from Appendix B
   of the Digitone manual (OS 1.41); see `params.py`.
 - A track with a `sound` table is first reset to the init patch (`INIT` in
@@ -88,6 +89,16 @@ filter_freq = [[0, 50], [16, 127], [31, 50]]
 
 `examples/four-tracks.toml` plays notes on whatever sounds are loaded.
 `songs/first-light.toml` is a complete piece with its own sound design.
+
+## Voices
+
+The Digitone has 8 voices across all four tracks. Measured: with 8 notes
+sounding, a ninth cuts the oldest one off dead. `play` (and `--dry-run`)
+estimates how many voices a song needs, counting each note until its release
+has mostly faded, and warns when that goes above 8. The release times are
+rough estimates. To stay inside the limit: hold common notes between chords
+instead of restriking them, end notes before the next ones start, and
+shorten `amp_release`.
 
 ## Effects notes
 
@@ -151,9 +162,9 @@ the manual's Appendix C. Found by putting a fast, full-depth LFO on each of the
 | 19 | ratio A (likely) | silent on a pure sine, audible once A is turned up |
 | 20 | ratio B (likely) | silent on a pure sine, audible with both outputs mixed |
 | 24 | mix (likely) | brings the second output into a pure sine |
-| 54 | filter frequency | opens a closed filter and lets the brightness through |
-| 55 | filter resonance | makes a closed filter louder but not brighter |
-| 57 | filter envelope (attack or depth) | opens a closed filter with a slower rise |
+| 54 | a two-state switch, probably filter type | level flips between two states each time the LFO crosses zero, with a click |
+| 55 | filter frequency | level of a filtered sound ramps smoothly up and down with a triangle LFO |
+| 57 | filter envelope depth (likely) | opens a closed filter, smoothly |
 | 62 | filter base or width (likely) | level of a pure sine swings, pitch steady |
 | 70 | drive (likely) | level changes; sits just before pan |
 | 71 | pan | stereo balance swings 11 dB, nothing else moves |
@@ -175,6 +186,11 @@ The LFO formula rests on that one rate measurement; other settings were not
 measured reliably. If the tempo is changed on the Digitone, both scale with it.
 
 Other LFO findings:
+
+- Do not use destination 54 for a filter sweep. An early version of
+  `undertow` did, and the bass and pad lurched twice per LFO cycle.
+- `lfo1_wave`: 0 triangle, 1 sine, 2 square, 3 sawtooth, 4 exponential,
+  5 ramp, 6 and above irregular (random). Read from tremolo shapes.
 
 - `lfo1_depth` is bipolar: 64 is no modulation, 0 and 127 are full depth in
   opposite directions.

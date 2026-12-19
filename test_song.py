@@ -72,6 +72,34 @@ class BuildTest(unittest.TestCase):
         starts = [t / 0.125 for t, order, _ in events if order == song.ON]
         self.assertEqual(starts, [5, 9])
 
+    def test_notes_are_released_at_the_end_of_the_song(self):
+        track = {"repeat": 4, "notes": [[2, "C4", 6]]}
+        _, events, duration = song.build({"steps": 8, "track": {"1": track}})
+        offs = [t for t, order, _ in events if order == song.OFF]
+        self.assertEqual(offs, [duration, duration])
+
+    def test_voice_load_counts_simultaneous_notes(self):
+        chord = ["C3", "D3", "E3", "F3", "G3", "A3", "B3", "C4"]
+        peak, overloads = song.voice_load({"track": {"1": {"notes": [[0, chord, 4]]}}})
+        self.assertEqual((peak, overloads), (8, []))
+        two = {"1": {"notes": [[0, chord, 4]]}, "2": {"notes": [[2, "C2", 1]]}}
+        peak, overloads = song.voice_load({"track": two})
+        self.assertEqual(peak, 9)
+        self.assertEqual(overloads, [(2.0, 9)])
+
+    def test_voice_load_counts_release_tails(self):
+        def peak(release):
+            sound = {"amp_release": release}
+            return song.voice_load({"track": {"1": {"sound": sound, "notes": [[0, "C3", 1], [1, "D3", 1]]}}})[0]
+        self.assertEqual(peak(0), 1)    # the first note is gone when the second starts
+        self.assertEqual(peak(100), 2)  # still fading
+
+    def test_voice_load_plucks_end_on_their_own(self):
+        sound = {"amp_sustain": 0, "amp_decay": 10, "amp_release": 127}
+        notes = [[0, "C3", 8], [4, "D3", 4]]
+        peak, _ = song.voice_load({"track": {"1": {"sound": sound, "notes": notes}}})
+        self.assertEqual(peak, 1)
+
     def test_automation_interpolates_and_holds(self):
         _, events, _ = song.build({
             "steps": 4,

@@ -158,7 +158,9 @@ def build(song):
             for step, pitches, length, vel in notes:
                 for p in pitches:
                     events.append(((base + step) * step_dur, ON, bytes([0x90 | ch, p, vel])))
-                    events.append(((base + step + length) * step_dur, OFF, bytes([0x80 | ch, p, 0])))
+                    # A note running past the end of the song is released at the end.
+                    off = min(base + step + length, loops * steps)
+                    events.append((off * step_dur, OFF, bytes([0x80 | ch, p, 0])))
             for num, points in curves:
                 for step, val in points:
                     events.append(((base + step) * step_dur, CC, bytes([0xB0 | ch, num, val])))
@@ -190,6 +192,52 @@ def play(midi, setup, events, duration):
     finally:
         for ch, note in held:
             midi.send(0x80 | ch, note, 0)
+
+
+VOICES = 8  # measured: a ninth note cuts the oldest one off dead
+
+# Rough envelope times, from measurement: a release of 30 took about 0.55 s to
+# fall 70 dB, and a decay of 64 with no sustain about 1.1 s. A voice is counted
+# until it has faded by about 30 dB: cutting off a quieter tail is not heard.
+RELEASE_SECONDS = 0.008  # per unit of amp_release
+DECAY_SECONDS = 0.007    # per unit of amp_decay, when amp_sustain is 0
+
+
+def voice_load(song):
+    """Estimate how many voices sound at once.
+
+    A note holds a voice from note-on until its release has mostly faded. Returns
+    (peak, overloads), where overloads lists (step, count) for each point at
+    which the count rises above VOICES. Release times are estimates, so treat
+    a peak of exactly VOICES + 1 as "probably", not "certainly".
+    """
+    _, events, _ = build(song)
+    step_dur = 60 / song.get("bpm", 120) / song.get("steps_per_beat", 4)
+    sounds = {}
+    for key, track in song.get("track", {}).items():
+        ch = track.get("channel", int(key)) - 1
+        sounds[ch] = params.INIT | track.get("sound", {})
+
+    changes, started = [], {}
+    for t, order, msg in events:
+        ch, key = msg[0] & 0x0F, (msg[0] & 0x0F, msg[1])
+        if order == ON:
+            started[key] = t
+        elif order == OFF and key in started:
+            start, sound = started.pop(key), sounds[ch]
+            end = t + sound["amp_release"] * RELEASE_SECONDS
+            if sound["amp_sustain"] == 0:  # the note dies on its own, held or not
+                end = min(end, start + sound["amp_decay"] * DECAY_SECONDS)
+            changes += [(start, 1), (max(end, start), -1)]
+
+    peak = count = 0
+    overloads = []
+    for t, delta in sorted(changes):  # at equal times, voices end before they start
+        count += delta
+        peak = max(peak, count)
+        if delta > 0 and count > VOICES:
+            overloads.append((t / step_dur, count))
+    return peak, overloads
 
 
 def describe(setup, events, duration):

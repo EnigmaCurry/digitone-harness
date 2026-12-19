@@ -159,9 +159,18 @@ def cmd_params(args):
 
 def cmd_play(args):
     try:
-        setup, events, duration = song.build(song.load(args.song))
+        data = song.load(args.song)
+        setup, events, duration = song.build(data)
     except (song.SongError, OSError) as e:
         sys.exit(f"{args.song}: {e}")
+    peak, overloads = song.voice_load(data)
+    if overloads:
+        where = ", ".join(f"step {s:g}" for s, _ in overloads[:6])
+        more = f" and {len(overloads) - 6} more" if len(overloads) > 6 else ""
+        print(f"warning: up to {peak} voices at once, but the Digitone has {song.VOICES}. "
+              f"Notes will be cut off at {where}{more}.", file=sys.stderr)
+    else:
+        print(f"voices: up to {peak} of {song.VOICES} at once", file=sys.stderr)
     if args.dry_run:
         print(song.describe(setup, events, duration))
         return
