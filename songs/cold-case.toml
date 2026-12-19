@@ -15,8 +15,8 @@
 # is three steps (a dotted eighth), so the arpeggio's echoes fill in the
 # sixteenths it leaves empty.
 #
-# LFO rates come from the README's formula and assume the Digitone's own tempo
-# is about 81.5 bpm: cycle = 376 s / ((speed - 64) * 2^mult).
+# Every take is the same: the slow movement is automation sent from this file,
+# not free-running LFOs, which start from a different point on each play.
 
 bpm = 103.3
 steps = 592
@@ -29,6 +29,10 @@ delay_width = 100
 reverb_decay = 95
 reverb_mix = 110
 chorus_mix = 100
+# The chorus sweeps on its own clock, which made each take different. With no
+# speed or depth it is a fixed doubling instead: still wide, but repeatable.
+chorus_speed = 0
+chorus_depth = 0
 
 # Lead: a glassy bell-like voice. Eight bars, two phrases; the second climbs.
 [track.1]
@@ -57,16 +61,16 @@ amp_sustain = 50
 amp_release = 30
 delay_send = 105
 reverb_send = 85
-# LFO 1: light tremolo, about 5 Hz.
+# LFO 1: light tremolo, about 5 Hz, restarted by each note so every take
+# is the same.
+lfo1_mode = 1
 lfo1_dest = 72
 lfo1_speed = 123
 lfo1_mult = 5
 lfo1_depth = 72
-# LFO 2: slow drift across the stereo field, one cycle in about 8 s.
-lfo2_dest = 71
-lfo2_speed = 111
-lfo2_mult = 0
-lfo2_depth = 80
+# Slow drift across the stereo field.
+[track.1.automation]
+pan = [[128, 50], [156, 78], [184, 50], [212, 78], [240, 50], [268, 78], [296, 50], [324, 78], [352, 50], [380, 78], [408, 50], [436, 78], [464, 50], [492, 78], [512, 64]]
 
 # Bass: a driven pulse on the eighths, jumping the octave in a 3-3-2 pattern.
 [track.2]
@@ -97,11 +101,9 @@ filter_reso = 25
 amp_decay = 40
 amp_sustain = 60
 amp_release = 10
-# LFO 1: the filter opens and closes over about 8 bars (19 s), free-running.
-lfo1_dest = 55
-lfo1_speed = 84
-lfo1_mult = 0
-lfo1_depth = 75
+# The filter opens and closes over about 8 bars.
+[track.2.automation]
+filter_freq = [[64, 52], [128, 68], [192, 54], [256, 70], [320, 52], [384, 60], [448, 70], [512, 56]]
 
 # Pad: three lines that hold their common notes (the Digitone has 8 voices).
 # Em: E B G | C: E C G | Am: E C A | Bsus4: E B F#, then the E falls to D#.
@@ -127,16 +129,10 @@ amp_attack = 55
 amp_release = 45
 chorus_send = 100
 reverb_send = 90
-# LFO 1: filter sweep, one cycle in about 4 bars (9.4 s).
-lfo1_dest = 55
-lfo1_speed = 104
-lfo1_mult = 0
-lfo1_depth = 76
-# LFO 2: slow pan, one cycle in about 6 s.
-lfo2_dest = 71
-lfo2_speed = 127
-lfo2_mult = 0
-lfo2_depth = 88
+# A filter sweep every 4 bars and a slower pan that drifts against it.
+[track.3.automation]
+filter_freq = [[0, 54], [32, 76], [64, 54], [96, 76], [128, 54], [160, 76], [192, 54], [224, 76], [256, 54], [288, 76], [320, 54], [352, 76], [384, 54], [416, 76], [448, 54], [480, 76], [512, 54], [544, 76], [576, 54], [592, 65]]
+pan = [[0, 44], [24, 84], [48, 44], [72, 84], [96, 44], [120, 84], [144, 44], [168, 84], [192, 44], [216, 84], [240, 44], [264, 84], [288, 44], [312, 84], [336, 44], [360, 84], [384, 44], [408, 84], [432, 44], [456, 84], [480, 44], [504, 84], [528, 44], [552, 84], [576, 44], [592, 64]]
 
 # Arpeggio: metallic plucks in a 3-3-2 rhythm; the delay fills the gaps.
 [track.4]
@@ -165,13 +161,8 @@ amp_sustain = 0
 amp_release = 20
 delay_send = 120
 reverb_send = 55
-# LFO 1: auto-pan, about 0.6 s per cycle.
-lfo1_dest = 71
-lfo1_speed = 103
-lfo1_mult = 4
-lfo1_depth = 110
-# LFO 2: the filter drifts open and shut over about 16 bars (38 s).
-lfo2_dest = 55
-lfo2_speed = 74
-lfo2_mult = 0
-lfo2_depth = 80
+# Pan swings every 5 steps, against the 3-3-2 rhythm, so successive plucks land
+# in different places; the filter drifts open and shut over about 16 bars.
+[track.4.automation]
+filter_freq = [[0, 62], [128, 90], [256, 66], [320, 62], [448, 92], [576, 70]]
+pan = [[0, 14], [2.5, 114], [5, 14], [7.5, 114], [10, 14], [12.5, 114], [15, 14], [17.5, 114], [20, 14], [22.5, 114], [25, 14], [27.5, 114], [30, 14], [32.5, 114], [35, 14], [37.5, 114], [40, 14], [42.5, 114], [45, 14], [47.5, 114], [50, 14], [52.5, 114], [55, 14], [57.5, 114], [60, 14], [62.5, 114], [65, 14], [67.5, 114], [70, 14], [72.5, 114], [75, 14], [77.5, 114], [80, 14], [82.5, 114], [85, 14], [87.5, 114], [90, 14], [92.5, 114], [95, 14], [97.5, 114], [100, 14], [102.5, 114], [105, 14], [107.5, 114], [110, 14], [112.5, 114], [115, 14], [117.5, 114], [120, 14], [122.5, 114], [125, 14], [127.5, 114], [130, 14], [132.5, 114], [135, 14], [137.5, 114], [140, 14], [142.5, 114], [145, 14], [147.5, 114], [150, 14], [152.5, 114], [155, 14], [157.5, 114], [160, 14], [162.5, 114], [165, 14], [167.5, 114], [170, 14], [172.5, 114], [175, 14], [177.5, 114], [180, 14], [182.5, 114], [185, 14], [187.5, 114], [190, 14], [192.5, 114], [195, 14], [197.5, 114], [200, 14], [202.5, 114], [205, 14], [207.5, 114], [210, 14], [212.5, 114], [215, 14], [217.5, 114], [220, 14], [222.5, 114], [225, 14], [227.5, 114], [230, 14], [232.5, 114], [235, 14], [237.5, 114], [240, 14], [242.5, 114], [245, 14], [247.5, 114], [250, 14], [252.5, 114], [255, 14], [257.5, 114], [260, 14], [262.5, 114], [265, 14], [267.5, 114], [270, 14], [272.5, 114], [275, 14], [277.5, 114], [280, 14], [282.5, 114], [285, 14], [287.5, 114], [290, 14], [292.5, 114], [295, 14], [297.5, 114], [300, 14], [302.5, 114], [305, 14], [307.5, 114], [310, 14], [312.5, 114], [315, 14], [317.5, 114], [320, 14], [322.5, 114], [325, 14], [327.5, 114], [330, 14], [332.5, 114], [335, 14], [337.5, 114], [340, 14], [342.5, 114], [345, 14], [347.5, 114], [350, 14], [352.5, 114], [355, 14], [357.5, 114], [360, 14], [362.5, 114], [365, 14], [367.5, 114], [370, 14], [372.5, 114], [375, 14], [377.5, 114], [380, 14], [382.5, 114], [385, 14], [387.5, 114], [390, 14], [392.5, 114], [395, 14], [397.5, 114], [400, 14], [402.5, 114], [405, 14], [407.5, 114], [410, 14], [412.5, 114], [415, 14], [417.5, 114], [420, 14], [422.5, 114], [425, 14], [427.5, 114], [430, 14], [432.5, 114], [435, 14], [437.5, 114], [440, 14], [442.5, 114], [445, 14], [447.5, 114], [450, 14], [452.5, 114], [455, 14], [457.5, 114], [460, 14], [462.5, 114], [465, 14], [467.5, 114], [470, 14], [472.5, 114], [475, 14], [477.5, 114], [480, 14], [482.5, 114], [485, 14], [487.5, 114], [490, 14], [492.5, 114], [495, 14], [497.5, 114], [500, 14], [502.5, 114], [505, 14], [507.5, 114], [510, 14], [512.5, 114], [515, 14], [517.5, 114], [520, 14], [522.5, 114], [525, 14], [527.5, 114], [530, 14], [532.5, 114], [535, 14], [537.5, 114], [540, 14], [542.5, 114], [545, 14], [547.5, 114], [550, 14], [552.5, 114], [555, 14], [557.5, 114], [560, 14], [562.5, 114], [565, 14], [567.5, 114], [570, 14], [572.5, 114], [575, 14], [577.5, 114], [580, 14], [582.5, 114], [585, 14], [587.5, 114], [590, 14], [592, 64]]

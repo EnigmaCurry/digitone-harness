@@ -19,12 +19,15 @@ Recording needs the Digitone in USB AUDIO/MIDI mode.
 """
 import argparse
 import array
+import atexit
+import ctypes
 import errno
 import math
 import os
 import re
 import select
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -33,6 +36,13 @@ import wave
 
 import params
 import song
+
+
+def die_with_parent():
+    """Run in a child process before it starts: have the kernel stop it when
+    this program dies, however that happens, so that a recording or a route to
+    the speakers is never left running."""
+    ctypes.CDLL(None).prctl(1, signal.SIGTERM)  # 1 = PR_SET_PDEATHSIG
 
 
 def find_card():
@@ -96,7 +106,7 @@ class Recorder:
         self.proc = subprocess.Popen(
             ["pw-record", "--target", pipewire_source(), "--rate", "48000",
              "--channels", "2", "--format", "s16", path],
-            stderr=subprocess.PIPE,
+            stderr=subprocess.PIPE, preexec_fn=die_with_parent,
         )
         time.sleep(0.5)  # let the stream start before any notes play
         if self.proc.poll() is not None:
@@ -123,8 +133,9 @@ class Monitor:
         if enabled and has_audio(card) and shutil.which("pw-loopback"):
             self.proc = subprocess.Popen(
                 ["pw-loopback", "--name", "digitone-monitor", "--capture", pipewire_source()],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=die_with_parent,
             )
+            atexit.register(self.stop)
             time.sleep(0.3)  # let the route come up before the first note
 
     def stop(self, tail=0.0):
@@ -354,6 +365,9 @@ def cmd_record(args):
 
 
 def main():
+    # Closing the terminal or a kill should exit the normal way, releasing notes.
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, lambda *_: sys.exit(1))
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     channel = dict(type=int, default=1, help="MIDI channel = track number (default 1)")
