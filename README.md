@@ -99,10 +99,11 @@ fade = 3              # optional: steps it then takes to reach full depth
   value, eight times per step. Measured on filter frequency: the fine byte
   gives in-between settings, so slow sweeps do not move in audible steps.
   Breakpoint values may be fractions.
-- Pitch bend. Measured on the init patch, the full range is about 2 semitones
-  each way, so `bend = 0.5` is a semitone up and a vibrato `depth` of 0.08 is
-  about a sixth of a semitone. The range belongs to the sound loaded on the
-  Digitone and may differ for other sounds. The bend is returned to centre
+- Pitch bend. The range belongs to the sound loaded on each track of the
+  Digitone, not to the song: on this unit tracks 1, 3 and 4 bend 2 semitones
+  each way and track 2 bends 1. At 2 semitones `bend = 0.5` is a semitone up
+  and a vibrato `depth` of 0.08 is about a sixth of a semitone. Run
+  `verify_params.py --tracks` to measure yours (see Track sounds). The bend is returned to centre
   when the song ends or is stopped. Vibrato made this way is the same on
   every take, unlike an LFO.
 - Vibrato `delay` and `fade` count from the start of the track's most recent
@@ -185,8 +186,18 @@ causes, and what makes a take repeat (`songs/cold-case.toml` does all of it):
 - **Chorus** sweeps on its own clock. `chorus_speed = 0` with
   `chorus_depth = 0` leaves a fixed doubling that repeats.
 
-With all three, two takes of `cold-case` matched within 0.4 dB per bar on
-average; 3 of 37 bars still differed by 1.5 to 2.5 dB.
+With all three, takes of `cold-case` match within 0.4 dB per bar on average.
+What is left is not tied to particular bars: over three takes the bars that
+differed most (by 1 to 2 dB) were different ones each time. Two things were
+tested as the cause:
+
+- **Voice stealing** is part of it. The song uses all 8 voices; a variant with
+  shorter releases that peaks at 7 halved the difference (0.2 dB per bar on
+  average, 1.0 at most).
+- **Reverb** is not. With the reverb off the takes differed as much as before.
+
+The rest is unexplained. It is mostly in the quiet top of the spectrum, where
+the variant still differed by up to 4 dB in single bars.
 
 When comparing takes, let the reverb die away before starting the next one
 (`--tail 14`), or the second take does not start from silence.
@@ -250,33 +261,93 @@ Value mappings learned along the way (raw CC values):
   at zero.
 - `pan`: 0 is hard left, 127 hard right.
 
+## Track sounds
+
+A song's `sound` table starts from the init patch, but some settings of the
+sound loaded on a track have no CC and stay as they are: octave, pitch bend
+depth, what velocity does, and what the mod wheel, breath and aftertouch are
+assigned to. So the same song can sound different on another track or after
+loading another sound. `verify_params.py --tracks` plays the init patch on
+each track and reports them. On this unit (2026-12-18):
+
+| Track | Pitch | Bend | Velocity | Other |
+|------:|-------|------|----------|-------|
+| 1 | as played | 2 semitones | changes level | aftertouch changes pitch and tone |
+| 2 | as played | 1 semitone | changes tone, not level | init patch is not a sine; mod wheel lowers level |
+| 3 | an octave up | 2 semitones | changes level | mod wheel raises level |
+| 4 | as played | 2 semitones | changes level | |
+
+Every song sets the mod wheel, breath and aftertouch to 0 and centres the
+bend on its tracks before it starts. To make a track plain, use CLEAR TRACK
+SOUND on the Digitone (manual 14.4.3).
+
 ## LFO notes
 
 All of this is from measurement on one Digitone (2026-12-18).
 
-Destination values (`lfo1_dest`, `lfo2_dest`). They do not follow the order of
-the manual's Appendix C. Found by putting a fast, full-depth LFO on each of the
-128 values and measuring how the note wobbled:
+Destination values (`lfo1_dest`, `lfo2_dest`). They follow the order of the
+manual's Appendix C, starting at 17, with a few gaps and with filter type
+added at 54. Found by using the LFO as a constant offset (square wave, slowest
+speed, restarted by each note, depth above or below the centre of 64) and
+comparing what each of the values 1 to 90 did to a note with what each
+parameter does when set directly.
+
+"Measured" means the destination's effect matched that parameter's own.
+"By position" means it sits where the manual's order puts it and what it did
+is consistent with that, but the test could not tell it from its neighbours.
 
 | Value | Destination | Evidence |
 |------:|-------------|----------|
-| 0 | none | no wobble |
-| 17 | algorithm (likely) | timbre changes on a pure sine |
-| 18 | ratio C | pitch of a pure sine jumps |
-| 19 | ratio A (likely) | silent on a pure sine, audible once A is turned up |
-| 20 | ratio B (likely) | silent on a pure sine, audible with both outputs mixed |
-| 24 | mix (likely) | brings the second output into a pure sine |
-| 54 | a two-state switch, probably filter type | level flips between two states each time the LFO crosses zero, with a click |
-| 55 | filter frequency | level of a filtered sound ramps smoothly up and down with a triangle LFO |
-| 57 | filter envelope depth (likely) | opens a closed filter, smoothly |
-| 62 | filter base or width (likely) | level of a pure sine swings, pitch steady |
-| 70 | drive (likely) | level changes; sits just before pan |
-| 71 | pan | stereo balance swings 11 dB, nothing else moves |
-| 72 | volume | level swings 7 to 8 dB, pitch steady |
-| 73-75 | reverb, delay, chorus send (likely) | follows the manual's amp order; 75 shows a stereo effect |
+| 0 | none | |
+| 17 | algorithm | measured |
+| 18 | ratio C | measured: pitch moves an octave per unit of depth |
+| 19 | ratio A | by position; audible once A is turned up |
+| 20 | ratio B | measured |
+| 21 | harmonics | measured |
+| 22, 23 | detune, feedback | by position |
+| 24 | mix | by position; brings the second output in |
+| 27 | A attack | measured |
+| 28 | A decay | measured |
+| 29 | A end | by position; changes the tail of the note |
+| 30 | A level | measured (weaker match) |
+| 31-33 | B attack, decay, end | by position; they change the timbre over the note |
+| 34 | B level | measured |
+| 35 | A delay | measured |
+| 36 | B delay | by position; small effect |
+| 42 | pitch, all operators | measured: 2 semitones per unit of depth, both ways |
+| 43 | pitch, A and B2 | by position; does not move the carrier |
+| 44 | ratio, all operators | measured: moves a sine exactly as 18 does |
+| 45-49 | A and B together: level, attack, decay, end, delay | by position |
+| 50 | ratio C offset | by position; moves the pitch |
+| 51-53 | ratio A, B1, B2 offset | by position; no change on the test sound |
+| 54 | filter type | measured: a switch, it clicks. Not a place for an LFO |
+| 55 | filter frequency | measured |
+| 56 | filter resonance | by position |
+| 57 | filter envelope depth | measured |
+| 58 | filter attack | measured |
+| 59, 60 | filter decay, sustain | by position; filter-like changes |
+| 61 | filter release | measured |
+| 62 | filter base | by position |
+| 63 | filter width | measured |
+| 64 | filter envelope delay | by position |
+| 66 | amp attack | by position; at full depth the note does not sound in time |
+| 67 | amp decay | by position; small level change |
+| 68 | amp sustain | measured |
+| 69 | amp release | measured |
+| 70 | drive | measured |
+| 71 | pan | measured: only the stereo balance moves |
+| 72 | volume | measured |
+| 73 | reverb send | measured (weaker match) |
+| 74 | delay send | measured |
+| 75 | chorus send | measured |
 
-Values 34, 42, 44, 45 and 50 also modulate pitch or timbre strongly but are
-not identified. Other values showed no wobble on the test sounds.
+Not identified: 25 (changes the attack a little) and 38 (changes the timbre).
+Values 1-16, 26, 37, 39-41, 65 and 76-90 did nothing audible.
+
+Depth is centred on 64: above it the destination moves one way, below it the
+other. A whole unit is a lot for pitch, so a sound value may be a fraction,
+which is sent by NRPN: `lfo1_dest = 42` with `lfo1_depth = 64.1` measured as a
+vibrato of 20 cents each way.
 
 Rates. The LFOs follow the Digitone's tempo (see Tempo), not the song's `bpm`.
 Measured at 86 bpm (a 2.79 s bar): an LFO with `lfo1_speed` 110, `lfo1_mult` 8

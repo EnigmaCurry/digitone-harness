@@ -57,10 +57,18 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(fx[params.FX["reverb_mix"]], 70)
         self.assertEqual(fx[params.FX["delay_time"]], params.FX_INIT["delay_time"])
         sent = {m[1]: m[2] for m in setup if m[0] == 0xB2}
-        self.assertEqual(len(fx) + len(sent), len(setup))
-        self.assertEqual(len(sent), len(params.TRACK))
+        # ... plus mod wheel and breath at 0, aftertouch at 0 and the bend centred
+        self.assertEqual(setup[-4:], [bytes([0xB2, 1, 0]), bytes([0xB2, 2, 0]), bytes([0xD2, 0]), bytes([0xE2, 0, 64])])
+        self.assertEqual(len(fx) + len(sent) + 2, len(setup))
+        self.assertEqual(len(sent), len(params.TRACK) + 2)
         self.assertEqual(sent[params.TRACK["filter_freq"]], 64)
         self.assertEqual(sent[params.TRACK["volume"]], params.INIT["volume"])
+
+    def test_fractional_sound_values_go_by_nrpn(self):
+        setup, _, _ = song.build({"track": {"1": {"sound": {"lfo1_depth": 64.25, "pan": 70}}}})
+        # LFO 1 depth is NRPN (1, 55): coarse 64, fine 32 (a quarter of a unit)
+        self.assertIn(bytes([0xB0, 99, 1, 0xB0, 98, 55, 0xB0, 6, 64, 0xB0, 38, 32]), setup)
+        self.assertIn(bytes([0xB0, 10, 70]), setup)   # whole values stay plain CCs
 
     def test_no_sound_table_sends_nothing(self):
         setup, _, _ = song.build({"track": {"1": {"notes": [[0, "C4", 1]]}}})

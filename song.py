@@ -125,6 +125,16 @@ def nrpn_message(ch, number, value14):
                   status, 6, value14 >> 7, status, 38, value14 & 0x7F])
 
 
+def set_message(ch, table, name, v, where):
+    """The message that sets one parameter at the start of a song: a plain CC
+    for a whole value, an NRPN (which has a fine byte) for a fraction."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 127:
+        raise SongError(f"{where}: value {v!r} must be a number from 0 to 127")
+    if v != int(v) and name in params.NRPN:
+        return nrpn_message(ch, params.NRPN[name], fine(v))
+    return bytes([0xB0 | ch, table[name], int(round(v))])
+
+
 def load(path):
     with open(path, "rb") as f:
         try:
@@ -158,7 +168,7 @@ def build(song):
             cc_number(params.FX, name, "fx")
         # Like track sounds, the effects start from a known state.
         for name, v in (params.FX_INIT | fx).items():
-            setup.append(bytes([fx_status, params.FX[name], cc_value(v, f"fx.{name}")]))
+            setup.append(set_message(fx_ch, params.FX, name, v, f"fx.{name}"))
 
     for key, track in song.get("track", {}).items():
         where = f"track.{key}"
@@ -173,7 +183,11 @@ def build(song):
             # Start from the init patch so the result does not depend on
             # whatever sound the track held before.
             for name, v in (params.INIT | track["sound"]).items():
-                setup.append(bytes([0xB0 | ch, params.TRACK[name], cc_value(v, f"{where}.sound.{name}")]))
+                setup.append(set_message(ch, params.TRACK, name, v, f"{where}.sound.{name}"))
+            # Mod wheel, breath and aftertouch at rest, and the bend centred: the
+            # sound loaded on the Digitone may have them assigned to something.
+            setup += [bytes([0xB0 | ch, 1, 0]), bytes([0xB0 | ch, 2, 0]), bytes([0xD0 | ch, 0]),
+                      bend_message(ch, BEND_CENTRE)]
 
         period = track.get("repeat", steps)
         ranges = track.get("play", [[0, steps]])

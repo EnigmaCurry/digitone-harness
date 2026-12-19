@@ -11,6 +11,10 @@ baseline there.
 
   verify_params.py [--channel 1] [NAME ...]     track parameters
   verify_params.py --fx [NAME ...]              effect parameters
+  verify_params.py --nrpn ...                   the same, setting by NRPN
+  verify_params.py --tracks                     what the sound loaded on each
+                                                track does that the init patch
+                                                cannot reset (see README)
 """
 import argparse
 import array
@@ -172,6 +176,103 @@ def features(path):
     }
 
 
+def note_pitch(path, expect):
+    """Pitch of a recorded note in cents relative to `expect` Hz, by
+    autocorrelation: it works on bright sounds, where zero crossings do not."""
+    with wave.open(path, "rb") as w:
+        rate = w.getframerate()
+        data = array.array("h", w.readframes(w.getnframes()))[0::2]
+    top = max((abs(x) for x in data), default=0)
+    if top < 60:
+        return None
+    start = next(i for i, x in enumerate(data) if abs(x) > 0.2 * top) + int(0.15 * rate)
+    seg = data[start:start + int(0.25 * rate)]
+    lo, hi = int(rate / (expect * 4.5)), int(rate / (expect / 4.5))  # two octaves either way
+
+    def corr(lag):
+        return sum(seg[i] * seg[i + lag] for i in range(0, len(seg) - hi - 1, 2))
+
+    scores = {lag: corr(lag) for lag in range(lo, hi)}
+    best = max(scores.values())
+    if best <= 0:
+        return None
+    # the shortest lag that is a local peak nearly as strong as the best one is the period
+    lag = next(l for l in range(lo + 1, hi - 1)
+               if scores[l] >= 0.9 * best and scores[l] >= scores[l - 1] and scores[l] >= scores[l + 1])
+    a, b, c = scores[lag - 1], scores[lag], scores[lag + 1]
+    fine = lag + (0.5 * (a - c) / (a - 2 * b + c) if a - 2 * b + c else 0)
+    return 1200 * math.log2(rate / fine / expect)
+
+
+def check_tracks(fx_channel):
+    """Report what each track's loaded sound does beyond the init patch.
+
+    Octave, velocity routing, pitch bend depth and the mod wheel, breath and
+    aftertouch assignments belong to the sound loaded on the Digitone. They
+    have no CC, so a song's `sound` table cannot reset them.
+    """
+    global NOTE, NOTE_SECONDS
+    NOTE, NOTE_SECONDS = 60, 0.6
+    bench = Bench(1, fx_channel)
+    bench.tail = 0.2
+    bench.set(params.FX_INIT)
+    midi = bench.midi
+
+    def play(ch, vel=100):
+        time.sleep(1.5)  # from silence: a fading release would be measured too
+        path = os.path.join(bench.tmp.name, "probe.wav")
+        rec = digitone.Recorder(path, midi.card)
+        midi.note_on(ch, NOTE, vel)
+        time.sleep(NOTE_SECONDS)
+        midi.note_off(ch, NOTE)
+        time.sleep(bench.tail)
+        rec.proc.terminate()
+        rec.proc.wait()
+        f = features(path)
+        f["cents"] = note_pitch(path, 261.63)
+        return f
+
+    def versus(f, base):
+        if f["cents"] is None or base["cents"] is None:
+            return "silent"
+        return (f"level {f['rms'] - base['rms']:+.1f} dB, tone x{f['bright'] / max(1, base['bright']):.1f}, "
+                f"pitch {f['cents'] - base['cents']:+.0f} cents")
+
+    for ch in (1, 2, 3, 4):
+        bench.channel = ch
+        status = 0xB0 | (ch - 1)
+        bench.set(params.INIT | {"phase_reset": 1})
+        for msg in ((status, 1, 0), (status, 2, 0), (0xD0 | (ch - 1), 0), (0xE0 | (ch - 1), 0, 64)):
+            midi.send(*msg)
+        base = play(ch)
+        print(f"track {ch}: init patch, C4 at velocity 100")
+        if base["cents"] is None:
+            print("  silent")
+            continue
+        octaves = round(base["cents"] / 1200)
+        if abs(base["cents"]) < 30:
+            note = ""
+        elif octaves and abs(base["cents"] - 1200 * octaves) < 30:
+            note = f"   <- {octaves:+d} octave: the sound's octave setting, probably"
+        else:
+            note = "   <- off pitch: something is routed to pitch, or the tone is too rich to measure"
+        print(f"  pitch            {base['cents']:+.0f} cents from C4{note}")
+        print(f"  tone             centroid {base['bright']:.0f} Hz (a plain sine reads about 350)")
+        soft, hard = play(ch, 20), play(ch, 127)
+        print(f"  velocity 20      {versus(soft, base)}")
+        print(f"  velocity 127     {versus(hard, base)}")
+        for label, on, off in (("bend full up", (0xE0 | (ch - 1), 127, 127), (0xE0 | (ch - 1), 0, 64)),
+                               ("bend full down", (0xE0 | (ch - 1), 0, 0), (0xE0 | (ch - 1), 0, 64)),
+                               ("mod wheel 127", (status, 1, 127), (status, 1, 0)),
+                               ("breath 127", (status, 2, 127), (status, 2, 0)),
+                               ("aftertouch 127", (0xD0 | (ch - 1), 127), (0xD0 | (ch - 1), 0))):
+            midi.send(*on)
+            f = play(ch)
+            midi.send(*off)
+            print(f"  {label:16s} {versus(f, base)}", flush=True)
+        bench.set(params.INIT)
+
+
 def changed(a, b):
     """Names of the features that differ between two recordings."""
     out = []
@@ -225,9 +326,14 @@ def main():
     ap.add_argument("--channel", type=int, default=1)
     ap.add_argument("--fx", action="store_true", help="check the effect parameters")
     ap.add_argument("--fx-channel", type=int, default=9)
+    ap.add_argument("--tracks", action="store_true",
+                    help="report what each track's loaded sound does that the init patch cannot reset")
     ap.add_argument("--nrpn", action="store_true",
                     help="set the probed parameter by NRPN instead of CC, to check the NRPN numbers")
     args = ap.parse_args()
+    if args.tracks:
+        check_tracks(args.fx_channel)
+        return
     table = params.FX if args.fx else params.TRACK
     names = args.names or list(table)
     for n in names:
