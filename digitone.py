@@ -342,7 +342,7 @@ SYNC_GAP = 2.0     # seconds from the click to the first step of the pass
 SYNC_LEAD = 0.5    # seconds of each stem before that first step
 SYNC_NOTE = 96     # C7
 SYNC_SOUND = params.INIT | {"amp_decay": 10, "amp_sustain": 0, "amp_release": 5, "phase_reset": 1}
-SYNC_FLOOR = 1000  # a click quieter than this (of 32768) is not trusted
+SYNC_FLOOR = 200   # a click quieter than this (of 32768) is not trusted; measured: it peaks near 2100
 
 
 def find_click(samples, rate, expected, window=0.4):

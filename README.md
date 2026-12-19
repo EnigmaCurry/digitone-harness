@@ -212,7 +212,10 @@ as many passes as there are tracks with notes.
   click, and each stem is cut from where its click is heard in the recording
   instead of by the computer's clock, so that step 0 falls half a second into
   every stem. The click is not in the stems. The song's sounds are sent again
-  before every pass, so every track needs a `sound` table.
+  before every pass, so every track needs a `sound` table. Measured on
+  2026-12-19 with a short percussive song recorded twice: without `--sync`
+  the two runs were 10.7 ms apart (one buffer of the recorder), with it the
+  same notes fell within 0.7 ms of each other.
 
 Only one program can use the Digitone's MIDI port at a time. A second
 `digitone.py` started while another is running stops with a message.
