@@ -77,6 +77,34 @@ filter_freq = [[0, 50], [16, 127], [31, 50]]
 
 See `examples/four-tracks.toml`.
 
+## Parameter verification
+
+`./verify_params.py` sets a plain baseline sound on track 1, then records the
+same note at a low, middle and high value of each track parameter and compares
+loudness, pitch, spectral centroid, stereo balance, attack time and length.
+It overwrites the sound on that track of the selected pattern.
+
+Measured on a Digitone running the sweep on 2026-12-18: 50 of the 63 track
+parameters changed the sound. Not confirmed by measurement:
+
+- `mute`: notes played over MIDI still sounded at every value.
+- `detune`, `a_delay`, `a_trig`, `a_reset`, `b_trig`, `b_reset`,
+  `phase_reset`, `amp_reset`, `lfo1_wave`, `lfo1_phase`, `lfo1_mode`,
+  `lfo2_phase`: no difference above the thresholds. These are subtle on a
+  single sustained note, so this says little about whether they work.
+
+The FX parameters are not covered.
+
+Value mappings learned along the way (raw CC values):
+
+- `ratio_c`: 0 is 0.25x, 3 is 1x (C3 measured at 129 Hz), 64 and above is 16x.
+- `filter_type`: 1 is a lowpass. 0 and 2 let the sound through with the cutoff
+  at zero.
+- `pan`: 0 is hard left, 127 hard right.
+- `lfo1_dest` / `lfo2_dest`: 0, 64 and above do nothing audible; 17, 18, 21,
+  24, 30, 34, 42, 44 and 45 are among the values that do. Which destination
+  each value selects is not mapped yet.
+
 ## Tests
 
 ```
