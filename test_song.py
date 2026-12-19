@@ -64,6 +64,12 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(sent[params.TRACK["filter_freq"]], 64)
         self.assertEqual(sent[params.TRACK["volume"]], params.INIT["volume"])
 
+    def test_transpose_moves_a_tracks_notes(self):
+        _, events, _ = song.build({"track": {"3": {"transpose": 12, "notes": [[0, "C4", 4], [4, ["E4", 67], 4]]}}})
+        self.assertEqual(sorted({m[1] for _, _, m in events if m[0] == 0x92}), [72, 76, 79])
+        with self.assertRaises(song.SongError):
+            song.build({"track": {"1": {"transpose": 60, "notes": [[0, "C6", 4]]}}})
+
     def test_fractional_sound_values_go_by_nrpn(self):
         setup, _, _ = song.build({"track": {"1": {"sound": {"lfo1_depth": 64.25, "pan": 70}}}})
         # LFO 1 depth is NRPN (1, 55): coarse 64, fine 32 (a quarter of a unit)
@@ -206,6 +212,15 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(song.feedback_peak({}), 0)
         self.assertEqual(song.feedback_peak({"fx": {"delay_feedback": 40,
                                                     "automation": {"delay_feedback": [[0, 30], [8, 60]]}}}), 60)
+
+    def test_pattern(self):
+        self.assertIsNone(song.pattern_message({}))
+        self.assertEqual(song.pattern_message({"pattern": "A01"}), bytes([0xC9, 0]))
+        self.assertEqual(song.pattern_message({"pattern": "h16", "pattern_channel": 1}), bytes([0xC0, 127]))
+        self.assertEqual(song.pattern_message({"pattern": 17}), bytes([0xC9, 16]))
+        for bad in ({"pattern": "I01"}, {"pattern": "A17"}, {"pattern": 0}, {"pattern": "A01", "pattern_channel": 0}):
+            with self.assertRaises(song.SongError):
+                song.pattern_message(bad)
 
     def test_clock(self):
         self.assertIsNone(song.clock_bpm({"bpm": 100}))

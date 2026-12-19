@@ -28,6 +28,7 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 ./digitone.py play SONG.toml --dry-run    print the MIDI events, send nothing
 ./digitone.py stems SONG.toml DIR    record each track on its own
 ./digitone.py tempo 120              set the Digitone's tempo (by MIDI clock)
+./digitone.py pattern H16            select a pattern (by program change)
 ./digitone.py note --note C3 --channel 2
 ./digitone.py set filter_freq 64 --channel 1
 ./digitone.py probe filter_freq      same note at two values, compare the sound
@@ -90,6 +91,15 @@ delay = 2             # optional: steps each note stays straight before it start
 fade = 3              # optional: steps it then takes to reach full depth
 ```
 
+- `transpose = 12` in a track moves all its notes by that many semitones.
+- `pattern = "H16"` at the top of a song switches the Digitone to that pattern
+  (A01 to H16, or 1 to 128) before the song is sent, so the song always starts
+  from the same sounds: keep that pattern cleared. It is sent as a program
+  change on `pattern_channel` (default 10, the Digitone's auto channel) and
+  works only with PROG CH RECEIVE switched on in SETTINGS > MIDI CONFIG >
+  SYNC. With it off, which is the Digitone's default, nothing happens. Not
+  yet confirmed on hardware: on 2026-12-18 the Digitone ignored program
+  change on all 16 channels, so the setting was off.
 - Pitches use C4 = 60 (middle C). The Digitone's own display may name octaves
   differently.
 - All parameter values are raw MIDI values, 0-127.
@@ -100,10 +110,9 @@ fade = 3              # optional: steps it then takes to reach full depth
   gives in-between settings, so slow sweeps do not move in audible steps.
   Breakpoint values may be fractions.
 - Pitch bend. The range belongs to the sound loaded on each track of the
-  Digitone, not to the song: on this unit tracks 1, 3 and 4 bend 2 semitones
-  each way and track 2 bends 1. At 2 semitones `bend = 0.5` is a semitone up
-  and a vibrato `depth` of 0.08 is about a sixth of a semitone. Run
-  `verify_params.py --tracks` to measure yours (see Track sounds). The bend is returned to centre
+  Digitone, not to the song. On a cleared track it is 2 semitones each way,
+  so `bend = 0.5` is a semitone up and a vibrato `depth` of 0.08 is about a
+  sixth of a semitone (see Track sounds). The bend is returned to centre
   when the song ends or is stopped. Vibrato made this way is the same on
   every take, unlike an LFO.
 - Vibrato `delay` and `fade` count from the start of the track's most recent
@@ -267,19 +276,29 @@ A song's `sound` table starts from the init patch, but some settings of the
 sound loaded on a track have no CC and stay as they are: octave, pitch bend
 depth, what velocity does, and what the mod wheel, breath and aftertouch are
 assigned to. So the same song can sound different on another track or after
-loading another sound. `verify_params.py --tracks` plays the init patch on
-each track and reports them. On this unit (2026-12-18):
+loading another sound.
 
-| Track | Pitch | Bend | Velocity | Other |
-|------:|-------|------|----------|-------|
-| 1 | as played | 2 semitones | changes level | aftertouch changes pitch and tone |
-| 2 | as played | 1 semitone | changes tone, not level | init patch is not a sine; mod wheel lowers level |
-| 3 | an octave up | 2 semitones | changes level | mod wheel raises level |
-| 4 | as played | 2 semitones | changes level | |
+**The songs expect cleared tracks.** Use CLEAR TRACK SOUND on each track of
+the Digitone (manual 14.4.3), then run `verify_params.py --tracks`, which
+plays the init patch on each track and reports these settings. A cleared
+track plays a sine on pitch, bends 2 semitones each way, gets quieter with
+lower velocity (14 dB down at velocity 20) and ignores the mod wheel, breath
+and aftertouch. Every song also sets those three to 0 and centres the bend
+on its tracks before it starts.
 
-Every song sets the mod wheel, breath and aftertouch to 0 and centres the
-bend on its tracks before it starts. To make a track plain, use CLEAR TRACK
-SOUND on the Digitone (manual 14.4.3).
+History, because the first five songs were written before this was known.
+Until 2026-12-18 the tracks of this unit held other sounds: track 3 played
+an octave up, and on track 2 velocity made the tone much brighter instead of
+louder and the bend range was 1 semitone. After the tracks were cleared the
+songs were adjusted to sound as they did: `transpose = 12` on track 3, a
+brighter and louder bass (`a_level`, `filter_freq`, `volume`) on track 2, and
+halved bass bends in Glass Voice. Compared per bar with the recordings made
+before, the average level in each band (below 150 Hz, 150 Hz to 2 kHz, 2 to
+8 kHz) is within 1 dB for Glass Voice and Cold Case, within 2 dB for Echo
+Harbor and within 3 dB for Undertow. A fixed setting cannot copy what
+velocity did note by note, so single bars differ by more. First Light matches
+in its first half; from bar 11 its lead is 2 to 3 dB louder and brighter than
+in the old recording, for a reason not found.
 
 ## LFO notes
 

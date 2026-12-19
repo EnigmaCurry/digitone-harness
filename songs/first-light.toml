@@ -68,13 +68,16 @@ notes = [
   [48, "C2",  2, 115], [51, "C2",  1, 90], [54, "C2",  2, 105], [56, "C3",  1, 85], [58, "G1",  2, 105], [62, "Bb1", 2, 95],
 ]
 
+# Brighter and louder than first written: the sound that used to be loaded on
+# track 2 of the Digitone added this through velocity. Matched to the approved
+# recording on a cleared track.
 [track.2.sound]
-a_level = 90
+a_level = 120
 a_decay = 60
 a_end = 30
 feedback = 40
 drive = 70
-filter_freq = 55
+filter_freq = 75
 filter_depth = 95
 filter_decay = 50
 filter_sustain = 0
@@ -82,6 +85,9 @@ amp_release = 15
 
 # Pad: slow attack, detuned, wide. Its filter opens across the song.
 [track.3]
+# This song was written while the sound loaded on track 3 of the Digitone
+# played an octave up. `transpose` keeps it at that pitch on a cleared track.
+transpose = 12
 repeat = 64
 notes = [
   [0,  ["G3",  "C4", "Eb4"], 15, 80],

@@ -82,14 +82,17 @@ notes = [
   [56, "B1", 1, 90],  [58, "B1", 1, 85], [60, "B2", 1, 105], [62, "D#2", 1, 95],
 ]
 
+# Brighter and louder than first written: the sound that used to be loaded on
+# track 2 of the Digitone added this through velocity. Matched to the approved
+# recording on a cleared track.
 [track.2.sound]
 phase_reset = 1  # all operators restart with each note, so every take is the same
-a_level = 75
+a_level = 115
 a_decay = 45
 a_end = 20
 feedback = 22
 drive = 50
-filter_freq = 60
+filter_freq = 80
 filter_depth = 78
 filter_decay = 40
 filter_sustain = 20
@@ -99,11 +102,14 @@ amp_sustain = 60
 amp_release = 10
 # The filter opens and closes over about 8 bars.
 [track.2.automation]
-filter_freq = [[64, 52], [128, 68], [192, 54], [256, 70], [320, 52], [384, 60], [448, 70], [512, 56]]
+filter_freq = [[64, 72], [128, 88], [192, 74], [256, 90], [320, 72], [384, 80], [448, 90], [512, 76]]
 
 # Pad: three lines that hold their common notes (the Digitone has 8 voices).
 # Em: E B G | C: E C G | Am: E C A | Bsus4: E B F#, then the E falls to D#.
 [track.3]
+# This song was written while the sound loaded on track 3 of the Digitone
+# played an octave up. `transpose` keeps it at that pitch on a cleared track.
+transpose = 12
 repeat = 64
 notes = [
   [0,  "G4",  29, 80], [32, "A4",  13, 80], [48, "F#4", 13, 80],   # top

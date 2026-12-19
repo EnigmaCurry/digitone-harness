@@ -97,6 +97,30 @@ def bend_message(ch, value14):
     return bytes([0xE0 | ch, value14 & 0x7F, value14 >> 7])
 
 
+def parse_pattern(name):
+    """Program change number (0-127) of a Digitone pattern: "A01" to "H16", or 1 to 128."""
+    if isinstance(name, int) and not isinstance(name, bool) and 1 <= name <= 128:
+        return name - 1
+    if isinstance(name, str) and len(name) in (2, 3) and name[0].upper() in "ABCDEFGH" and name[1:].isdigit():
+        if 1 <= int(name[1:]) <= 16:
+            return "ABCDEFGH".index(name[0].upper()) * 16 + int(name[1:]) - 1
+    raise SongError(f"pattern {name!r} must be A01 to H16, or a number from 1 to 128")
+
+
+def pattern_message(song):
+    """The program change that selects the song's `pattern`, or None.
+
+    `pattern_channel` is the channel the Digitone listens on for program
+    change (PROG CH IN CH); its default, the auto channel, is 10.
+    """
+    if "pattern" not in song:
+        return None
+    ch = song.get("pattern_channel", 10)
+    if not isinstance(ch, int) or isinstance(ch, bool) or not 1 <= ch <= 16:
+        raise SongError("`pattern_channel` must be a MIDI channel from 1 to 16")
+    return bytes([0xC0 | (ch - 1), parse_pattern(song["pattern"])])
+
+
 def clock_bpm(song):
     """Tempo of the MIDI clock to send while the song plays, or None.
 
@@ -196,6 +220,10 @@ def build(song):
         if not all(isinstance(r, list) and len(r) == 2 for r in ranges):
             raise SongError(f"{where}: `play` must be a list of [from, to] step ranges")
 
+        transpose = track.get("transpose", 0)
+        if not isinstance(transpose, int) or isinstance(transpose, bool):
+            raise SongError(f"{where}: `transpose` must be a whole number of semitones")
+
         notes = []
         for n in track.get("notes", []):
             if not isinstance(n, list) or not 3 <= len(n) <= 4:
@@ -207,7 +235,9 @@ def build(song):
             if length <= 0 or not 1 <= vel <= 127:
                 raise SongError(f"{where}: note {n!r} needs length > 0 and velocity 1 to 127")
             pitches = pitch if isinstance(pitch, list) else [pitch]
-            pitches = [parse_pitch(p) for p in pitches]
+            pitches = [parse_pitch(p) + transpose for p in pitches]
+            if not all(0 <= p <= 127 for p in pitches):
+                raise SongError(f"{where}: note {n!r} is out of range after `transpose`")
             # Tile the pattern across the song, keeping only the ranges to play.
             for start in range(0, steps, period):
                 at = start + step

@@ -265,6 +265,7 @@ def cmd_play(args):
         data = song.load(args.song)
         setup, events, duration = song.build(data)
         song.clock_bpm(data)
+        song.pattern_message(data)
     except (song.SongError, OSError) as e:
         sys.exit(f"{args.song}: {e}")
     peak, overloads = song.voice_load(data)
@@ -285,6 +286,7 @@ def cmd_play(args):
         return
     midi = Midi()
     listen = Monitor(midi.card, not args.no_listen)
+    select_pattern(midi, data)
     clock, setup = start_clock(midi, data, setup)
     rec = Recorder(args.record, midi.card) if args.record else None
     tail = args.tail
@@ -307,6 +309,7 @@ def cmd_stems(args):
         data = song.load(args.song)
         setup, events, duration = song.build(data)
         song.clock_bpm(data)
+        song.pattern_message(data)
     except (song.SongError, OSError) as e:
         sys.exit(f"{args.song}: {e}")
     tracks = []
@@ -325,6 +328,7 @@ def cmd_stems(args):
     os.makedirs(args.outdir, exist_ok=True)
     midi = Midi()
     listen = Monitor(midi.card, not args.no_listen)
+    select_pattern(midi, data)
     clock, setup = start_clock(midi, data, setup)
     with tempfile.TemporaryDirectory() as tmp:
         whole = os.path.join(tmp, "stems.wav")
@@ -355,6 +359,29 @@ def cmd_stems(args):
             out.setparams(fmt)
             out.writeframes(frames[a:b].ljust(b - a, b"\0"))
         show(path, analyze(path))
+
+
+PATTERN_WAIT = 1.0  # seconds for the Digitone to change pattern before it is sent a sound
+
+
+def select_pattern(midi, data):
+    """Switch the Digitone to the song's `pattern`, if it names one."""
+    msg = song.pattern_message(data)
+    if msg:
+        midi.send(*msg)
+        time.sleep(PATTERN_WAIT)
+
+
+def cmd_pattern(args):
+    """Select a pattern on the Digitone by program change."""
+    try:
+        msg = song.pattern_message({"pattern": int(args.pattern) if args.pattern.isdigit() else args.pattern,
+                                    "pattern_channel": args.channel})
+    except song.SongError as e:
+        sys.exit(str(e))
+    Midi().send(*msg)
+    print(f"Sent program change {msg[1]} on channel {args.channel}. The Digitone follows it only if "
+          "PROG CH RECEIVE is on (SETTINGS > MIDI CONFIG > SYNC).")
 
 
 def cmd_tempo(args):
@@ -470,6 +497,11 @@ def main():
                    help="seconds of silence to leave after each pass for echoes and reverb to die away")
     s.add_argument("--no-listen", **no_listen)
     s.set_defaults(fn=cmd_stems)
+
+    s = sub.add_parser("pattern")
+    s.add_argument("pattern", help="A01 to H16, or 1 to 128")
+    s.add_argument("--channel", type=int, default=10, help="the Digitone's PROG CH IN CH (default 10)")
+    s.set_defaults(fn=cmd_pattern)
 
     s = sub.add_parser("tempo")
     s.add_argument("bpm", type=float)

@@ -79,13 +79,17 @@ notes = [
   [48, "C2",  11, 110], [60, "C2",  3, 90],
 ]
 
+# Brighter and louder than first written: the sound that used to be loaded on
+# track 2 of the Digitone added this through velocity. Matched to the approved
+# recording on a cleared track.
 [track.2.sound]
-a_level = 45
+volume = 115
+a_level = 100
 a_decay = 90
 a_end = 60
 feedback = 20
 drive = 45
-filter_freq = 50
+filter_freq = 70
 filter_reso = 15
 amp_release = 15
 # LFO 1: opens and closes the filter once per bar (3.3 s), restarted by each
@@ -100,6 +104,9 @@ lfo1_depth = 89
 # LFO 2 works on a second destination at a different rate, so the two never
 # line up the same way twice.
 [track.3]
+# This song was written while the sound loaded on track 3 of the Digitone
+# played an octave up. `transpose` keeps it at that pitch on a cleared track.
+transpose = 12
 repeat = 64
 # The chords are Dm, Bb, F, C, written as three lines that hold their common
 # notes instead of restriking them. The Digitone has 8 voices: restruck

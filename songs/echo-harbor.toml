@@ -88,19 +88,26 @@ notes = [
   [48, "G1", 4, 110], [55, "G1", 1, 80], [56, "G1", 3, 100], [60, "G2", 2, 90],
 ]
 
+# Brighter and louder than first written: the sound that used to be loaded on
+# track 2 of the Digitone added this through velocity. Matched to the approved
+# recording on a cleared track.
 [track.2.sound]
+volume = 118
 phase_reset = 1
-a_level = 45
+a_level = 98
 a_decay = 90
 a_end = 60
 feedback = 20
 drive = 45
-filter_freq = 55
+filter_freq = 75
 filter_reso = 15
 amp_release = 15
 
 # Stabs: short three-note chords off the beat (upper notes of Am7, Fmaj7, G).
 [track.3]
+# This song was written while the sound loaded on track 3 of the Digitone
+# played an octave up. `transpose` keeps it at that pitch on a cleared track.
+transpose = 12
 repeat = 64
 notes = [
   [3,  ["C4", "E4", "G4"], 1, 100], [10, ["C4", "E4", "G4"], 1, 85],
