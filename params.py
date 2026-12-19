@@ -108,3 +108,30 @@ FX = {
     "overdrive": 29,
     "pattern_volume": 95,
 }
+
+# A plain starting sound: one clean carrier, filter open, no effects, no LFO.
+# A song track with a `sound` table starts from this, so that songs do not
+# depend on whatever sound the track held before. Raw CC values, found by
+# measurement (see verify_params.py), not taken from the manual.
+INIT = {
+    "mute": 0, "level": 100,
+    "algorithm": 0, "ratio_c": 3, "ratio_a": 3, "ratio_b": 3,
+    "harmonics": 64, "detune": 0, "feedback": 0, "mix": 0,
+    "a_attack": 0, "a_decay": 100, "a_end": 100, "a_level": 0,
+    "b_attack": 0, "b_decay": 100, "b_end": 100, "b_level": 0,
+    "a_delay": 0, "a_trig": 127, "a_reset": 127,
+    "b_delay": 0, "b_trig": 127, "b_reset": 127, "phase_reset": 127,
+    # filter_type 1 measured as a lowpass; 0 ignores the cutoff entirely.
+    "filter_freq": 127, "filter_reso": 0, "filter_type": 1,
+    "filter_attack": 0, "filter_decay": 64, "filter_sustain": 127,
+    "filter_release": 64, "filter_depth": 64, "filter_delay": 0,
+    "filter_base": 0, "filter_width": 127,
+    "amp_attack": 0, "amp_decay": 64, "amp_sustain": 127, "amp_release": 30,
+    "drive": 0, "pan": 64, "volume": 100,
+    "chorus_send": 0, "delay_send": 0, "reverb_send": 0, "amp_reset": 127,
+    "lfo1_speed": 110, "lfo1_mult": 8, "lfo1_fade": 64, "lfo1_dest": 0,
+    "lfo1_wave": 0, "lfo1_phase": 0, "lfo1_mode": 0, "lfo1_depth": 64,
+    "lfo2_speed": 110, "lfo2_mult": 8, "lfo2_fade": 64, "lfo2_dest": 0,
+    "lfo2_wave": 0, "lfo2_phase": 0, "lfo2_mode": 0, "lfo2_depth": 64,
+}
+assert INIT.keys() == TRACK.keys()

@@ -46,16 +46,28 @@ class BuildTest(unittest.TestCase):
         )
         self.assertEqual([e[1] for e in events], [song.ON, song.OFF, song.ON, song.OFF])
 
-    def test_sound_and_fx_go_in_setup(self):
+    def test_sound_starts_from_the_init_patch(self):
         setup, events, _ = song.build({
             "fx": {"channel": 12, "reverb_mix": 70},
             "track": {"3": {"sound": {"filter_freq": 64}}},
         })
         self.assertEqual(events, [])
-        self.assertEqual(setup, [
-            bytes([0xBB, params.FX["reverb_mix"], 70]),
-            bytes([0xB2, params.TRACK["filter_freq"], 64]),
-        ])
+        self.assertEqual(setup[0], bytes([0xBB, params.FX["reverb_mix"], 70]))
+        sent = {m[1]: m[2] for m in setup[1:]}
+        self.assertTrue(all(m[0] == 0xB2 for m in setup[1:]))
+        self.assertEqual(len(sent), len(params.TRACK))
+        self.assertEqual(sent[params.TRACK["filter_freq"]], 64)
+        self.assertEqual(sent[params.TRACK["volume"]], params.INIT["volume"])
+
+    def test_no_sound_table_sends_nothing(self):
+        setup, _, _ = song.build({"track": {"1": {"notes": [[0, "C4", 1]]}}})
+        self.assertEqual(setup, [])
+
+    def test_repeat_and_play_ranges(self):
+        track = {"repeat": 4, "notes": [[1, "C4", 1]], "play": [[4, 12]]}
+        _, events, _ = song.build({"steps": 16, "track": {"1": track}})
+        starts = [t / 0.125 for t, order, _ in events if order == song.ON]
+        self.assertEqual(starts, [5, 9])
 
     def test_automation_interpolates_and_holds(self):
         _, events, _ = song.build({
@@ -74,6 +86,8 @@ class BuildTest(unittest.TestCase):
             {"track": {"1": {"notes": [[0, "C4"]]}}},
             {"track": {"lead": {"notes": []}}},
             {"fx": {"nope": 1}},
+            {"track": {"1": {"repeat": 4, "notes": [[4, "C4", 1]]}}},
+            {"track": {"1": {"play": [4, 8]}}},
         ]
         for bad in bad_songs:
             with self.assertRaises(song.SongError, msg=bad):

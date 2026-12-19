@@ -32,29 +32,9 @@ VALUES = (0, 64, 127)  # the middle value catches bipolar parameters
 ECHO_SECONDS = 3.0     # wait for delay and reverb tails to die away
 LFO_DEST = 21          # a destination value measured to change the sound audibly
 
-# A plain sound that every probe starts from and returns to. Raw CC values,
-# chosen by guess: the manual does not give the value mappings.
-BASELINE = {
-    "mute": 0, "level": 100,
-    "algorithm": 0, "ratio_c": 3, "ratio_a": 3, "ratio_b": 3,
-    "harmonics": 64, "detune": 0, "feedback": 0, "mix": 64,
-    "a_attack": 0, "a_decay": 100, "a_end": 100, "a_level": 0,
-    "b_attack": 0, "b_decay": 100, "b_end": 100, "b_level": 0,
-    "a_delay": 0, "a_trig": 127, "a_reset": 127,
-    "b_delay": 0, "b_trig": 127, "b_reset": 127, "phase_reset": 127,
-    # filter_type 1 measured as a lowpass; 0 ignores the cutoff entirely.
-    "filter_freq": 127, "filter_reso": 0, "filter_type": 1,
-    "filter_attack": 0, "filter_decay": 64, "filter_sustain": 127,
-    "filter_release": 64, "filter_depth": 64, "filter_delay": 0,
-    "filter_base": 0, "filter_width": 127,
-    "amp_attack": 0, "amp_decay": 64, "amp_sustain": 127, "amp_release": 30,
-    "drive": 0, "pan": 64, "volume": 100,
-    "chorus_send": 0, "delay_send": 0, "reverb_send": 0, "amp_reset": 127,
-    "lfo1_speed": 110, "lfo1_mult": 8, "lfo1_fade": 64, "lfo1_dest": 0,
-    "lfo1_wave": 0, "lfo1_phase": 0, "lfo1_mode": 0, "lfo1_depth": 64,
-    "lfo2_speed": 110, "lfo2_mult": 8, "lfo2_fade": 64, "lfo2_dest": 0,
-    "lfo2_wave": 0, "lfo2_phase": 0, "lfo2_mode": 0, "lfo2_depth": 64,
-}
+# The sound every probe starts from and returns to: the init patch, but with
+# both outputs mixed so that the B operators are audible.
+BASELINE = params.INIT | {"mix": 64}
 
 # Parameters that only do something when others are set a certain way.
 CONTEXT = {

@@ -112,9 +112,20 @@ def build(song):
             raise SongError(f"{where}: needs a `channel` from 1 to 16")
         ch -= 1
 
-        for name, v in track.get("sound", {}).items():
-            num = cc_number(params.TRACK, name, f"{where}.sound")
-            setup.append(bytes([0xB0 | ch, num, cc_value(v, f"{where}.sound.{name}")]))
+        if "sound" in track:
+            for name in track["sound"]:
+                cc_number(params.TRACK, name, f"{where}.sound")
+            # Start from the init patch so the result does not depend on
+            # whatever sound the track held before.
+            for name, v in (params.INIT | track["sound"]).items():
+                setup.append(bytes([0xB0 | ch, params.TRACK[name], cc_value(v, f"{where}.sound.{name}")]))
+
+        period = track.get("repeat", steps)
+        ranges = track.get("play", [[0, steps]])
+        if not isinstance(period, int) or isinstance(period, bool) or period < 1:
+            raise SongError(f"{where}: `repeat` must be a whole number of steps")
+        if not all(isinstance(r, list) and len(r) == 2 for r in ranges):
+            raise SongError(f"{where}: `play` must be a list of [from, to] step ranges")
 
         notes = []
         for n in track.get("notes", []):
@@ -122,12 +133,17 @@ def build(song):
                 raise SongError(f"{where}: note {n!r} must be [step, pitch, length] or [step, pitch, length, velocity]")
             step, pitch, length = n[0], n[1], n[2]
             vel = n[3] if len(n) == 4 else 100
-            if not 0 <= step < steps:
-                raise SongError(f"{where}: note {n!r} starts outside steps 0 to {steps - 1}")
+            if not 0 <= step < period:
+                raise SongError(f"{where}: note {n!r} starts outside steps 0 to {period - 1}")
             if length <= 0 or not 1 <= vel <= 127:
                 raise SongError(f"{where}: note {n!r} needs length > 0 and velocity 1 to 127")
             pitches = pitch if isinstance(pitch, list) else [pitch]
-            notes.append((step, [parse_pitch(p) for p in pitches], length, vel))
+            pitches = [parse_pitch(p) for p in pitches]
+            # Tile the pattern across the song, keeping only the ranges to play.
+            for start in range(0, steps, period):
+                at = start + step
+                if at < steps and any(lo <= at < hi for lo, hi in ranges):
+                    notes.append((at, pitches, length, vel))
 
         curves = []
         for name, points in track.get("automation", {}).items():
