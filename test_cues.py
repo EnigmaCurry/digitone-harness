@@ -177,7 +177,7 @@ class NarrationTest(unittest.TestCase):
 
     def test_report_passes_quiet_music_that_follows_the_energy(self):
         # music file time = piece time + 0.5: quiet under the title, louder under the scream, quiet after
-        wav = self.composition([(0.5, 12.5, 0.01), (12.5, 20.5, 0.05), (22.5, 31, 0.005)])
+        wav = self.composition([(0.5, 12.5, 0.04), (12.5, 20.5, 0.15), (22.5, 31, 0.04)])
         text = compose.cue_report("t", wav)
         self.assertNotIn("PROBLEM", text)
         self.assertIn("0:12-0:20", text)
@@ -190,6 +190,7 @@ class NarrationTest(unittest.TestCase):
         problems = [l for l in compose.cue_report("t", wav).splitlines() if l.startswith("PROBLEM")]
         self.assertTrue(any("at 0:00-0:12 the music is" in p and "under the voice" in p for p in problems), problems)
         self.assertTrue(any("0:12-0:20 energy 8" in p and "0:00-0:12 energy 2" in p for p in problems), problems)
+        self.assertTrue(any("at 0:22-0:30 the music is" in p and "not heard" in p for p in problems), problems)
 
 
 if __name__ == "__main__":

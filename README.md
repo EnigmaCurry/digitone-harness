@@ -587,14 +587,18 @@ speech is understood, 300 Hz to 3.4 kHz. Then:
 
 - The table also shows how far the music lies under the voice in that band
   once the music is turned by the underlay gain (`--underlay`, default
-  -12 dB; `underlay_db` in `state.json`). Under 6 dB in a row where the voice
-  speaks sends the section back.
+  -12 dB; `underlay_db` in `state.json`). In a row where the voice speaks it
+  must be between 6 and 22 dB under: closer covers the words, further is not
+  heard, and either sends the section back.
 - Each preview is also written as `previews/NAME.mix.wav`: the music at that
   gain under the voice, which is what to listen to at a listening point.
 
-The 6 dB, the -12 dB and the rule about energy are first guesses that nobody
-has listened to. They keep the music out of the voice's band; they do not
-show that the words can still be followed.
+These numbers are guesses, and the first set was wrong. On 2026-12-19 the
+check had only the 6 dB limit and the brief asked for restraint; the first
+two sections came out as near-sines below 150 Hz, 30 to 40 dB under the
+voice, and the person who listened heard "a very low note in the background,
+repeating every so often, not music". The 22 dB limit and a brief that asks
+for music throughout came from that. Nobody has listened to the result yet.
 
 `prompts/templates/underscore.md` is the session for such a piece (drums,
 bass and drone, riff and pad, lead, the effects, and the narration, with the

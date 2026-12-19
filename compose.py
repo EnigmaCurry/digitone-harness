@@ -237,6 +237,8 @@ def cmd_build(args):
 
 UNDERLAY_DB = -12    # how far a recording of the music is turned down when it is mixed under the voice
 UNDER_VOICE = 6      # dB the music must then stay below the voice, in the speech band
+HEARD_WITHIN = 22    # ...and it must not lie further below than this, or nobody hears it
+HEARD_FROM = 2       # rows of at least this energy must be heard (energy 1 may be silence)
 ENERGY_STEP = 3      # two rows whose planned energy differs by this much must differ in level the same way
 ENERGY_LEAST = 4     # seconds a row must last to be compared like that
 
@@ -327,8 +329,9 @@ def cue_report(name, wav):
            "`music` is the level of everything, `speech band` of 300 Hz to 3.4 kHz, both as recorded."]
     if v:
         out.append(f"`under voice` is how far the music's speech band lies below the voice's once the music is "
-                   f"turned by {gain:g} dB, as it will be mixed; it must be at least {UNDER_VOICE} dB wherever the "
-                   "voice speaks.")
+                   f"turned by {gain:g} dB, as it will be mixed. Wherever the voice speaks it must be at least "
+                   f"{UNDER_VOICE} dB (or the words are covered) and at most {HEARD_WITHIN} dB (or the music is not "
+                   f"heard; rows of energy below {HEARD_FROM} may be silent).")
     out.append(f"{'time':>11s}  {'song bar':>8s}  {'energy':>8s}  {'music':>6s}  {'speech band':>11s}"
                + (f"  {'voice':>6s}  {'under voice':>11s}" if v else ""))
     for c in cuesheet.in_span(sheet(name), max(t0, at), t1):
@@ -344,6 +347,11 @@ def cue_report(name, wav):
                     problems.append(f"at {span_text(c)} the music is {under:.1f} dB under the voice in the speech band; "
                                     f"it must be at least {UNDER_VOICE}. Make it quieter there, or move its energy "
                                     "below 300 Hz or above 3.4 kHz")
+                if under > HEARD_WITHIN and max(c["energy"]) >= HEARD_FROM:
+                    problems.append(f"at {span_text(c)} the music is {under:.1f} dB under the voice in the speech band: "
+                                    f"more than {HEARD_WITHIN}, so it is not heard. A listener on ordinary speakers "
+                                    "hears what is between 300 Hz and 3.4 kHz. Put pitched material there (harmony, "
+                                    "a figure, a line), not only a louder bass")
             else:
                 line += f"  {'silent':>6s}  {'':>11s}"
         out.append(line)
@@ -382,6 +390,7 @@ def underscore_text(name):
     values = {"voice": said, "name": name, "dir": rel(cdir(name)),
               "length": cuesheet.clock(sh["seconds"]), "seconds": f"{sh['seconds']:g}",
               "underlay": f"{underlay(name):g}", "under_voice": str(UNDER_VOICE),
+              "heard_within": str(HEARD_WITHIN), "heard_from": str(HEARD_FROM),
               "speech_db": f"{v['speech_db']:g}" if v else "", "max_section": str(cuesheet.MAX_SECTION),
               "energy_step": str(ENERGY_STEP)}
     for _ in range(2):

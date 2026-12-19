@@ -65,9 +65,10 @@ Master: a limiter with its ceiling at -1 dBFS, catching peaks only.
 - **The mix ducks the score a little under speech and lets it rise in
   pauses.** That is a few dB, not a rescue: a passage that measures too
   loud in the speech band is still too loud.
-- **Track 3 is where the score and the voice collide.** Driven fifths fill
-  300 Hz to 3 kHz. Under speech keep track 3 low in pitch, muted or soft;
-  open it up in the gaps and at the peaks.
+- **Track 3 is where the score is heard, and where it meets the voice.**
+  It carries most of the music a listener hears between 300 Hz and 3 kHz.
+  Under speech it plays the whole time, clean or muted; the drive comes up
+  in the gaps and at the peaks.
 - **Reverb and delay tails are part of the mix** and are heard most in the
   pauses the voice leaves. Compose them.
 - Respect the Digitone's eight shared voices, and leave headroom: aim for

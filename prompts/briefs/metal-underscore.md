@@ -18,28 +18,38 @@ bass line from any existing game, film or band.
 
 ## What a score under a voice is
 
-The narrator is the lead instrument and the music is the band behind a
-singer who never stops. The score's job is to make the listener feel what
-the words describe a moment before, or a moment after, the words say it,
-and otherwise to stay out of the way.
+Think of the soundtrack of a game level, playing while a character talks:
+it is music the whole time, with a pulse, a key, a riff you could hum, and
+it would stand as a track with the voice taken away. It is not film-score
+room tone. The narrator is the singer who never stops, and the band plays
+behind the singer; it does not leave the stage.
 
-- **Most of the piece is not riffing.** The outline's energy says how much
-  music each stretch can carry. At energy 1 to 3 the score is a drone, a
-  pulse, a single held note, room tone, or nothing. At 4 to 5 it has a
-  pattern and a bass. Only at 6 and above does the band play, and the full
-  riff belongs to the one or two places the outline says have earned it.
-- **Restraint makes the peaks.** A riff that has been heard in fragments
-  for fifteen minutes (its rhythm on a muted drone, its first two notes on
-  the bass, its contour in a slow lead) lands when it finally arrives whole.
-  A riff played in full at minute one has nowhere to go.
+- **There is always music.** At every energy from 2 up, a listener who
+  attends to the score hears harmony, rhythm and a figure they could
+  recognise. A single low note, a drone on its own, or a heartbeat on its
+  own is not music and is not enough, however fitting it seems. The only
+  silences are the ones the outline marks, and they are seconds long.
+- **Energy is intensity, not presence.** What changes with the outline's
+  energy is how the band plays:
+  - 1: silence, or one sound dying away.
+  - 2 to 3: the band at its quietest. A clean, undriven arpeggio or a slow
+    riff fragment in the middle register, a bass line that moves, perhaps a
+    soft kick on the bar. Sparse, but with a pulse and a progression.
+  - 4 to 5: a groove. Muted riff, bass, half-time kick and snare.
+  - 6 to 7: the band playing. Driven riff, full kit, the lead in the gaps.
+  - 8 and above: everything, at the outline's peaks.
+- **Hold back completeness, not sound.** The main riff can be withheld
+  until the story earns it while the band still plays the whole time: its
+  rhythm under other notes, its first half, its bass line alone, a clean
+  version. What arrives at the peak is the whole riff with the drive on,
+  not the first music of the piece.
 - **Follow the story's point of view.** Violence done to the characters and
   strength that belongs to a character are different music even at the same
-  loudness: one is chaotic, out of time, dissonant, imposed from outside;
-  the other is in time, controlled, and the listener knows its theme.
+  intensity: one is chaotic, dissonant, pushing against the bar line,
+  imposed from outside; the other is in time, controlled, and the listener
+  knows its theme.
 - **Hit the cuts.** A sentence cut off by a scream, a door, a silence: the
   music changes on that step.
-- **Leave the ends of sentences alone.** Do not put a hit, a fill or a new
-  entry on the last words of a line unless the outline marks a cue there.
 
 ## The band, made from four tracks
 
@@ -48,10 +58,10 @@ than one job over the piece. One allocation to start from:
 
 | Track | In the heavy passages | In the quiet ones |
 |-------|-----------------------|-------------------|
-| 1 | Kick and snare from one FM sound, by pitch and velocity | Heartbeat, clock tick, distant impacts, or silent |
-| 2 | Bass: doubles the riff an octave down, holds the pedal | The drone the whole piece hangs on |
-| 3 | Rhythm guitar: fifths and octaves with drive, muted chugs | A dark pad made from the same sound with the drive and brightness taken out |
-| 4 | Lead: the motifs, harmonised lines, feedback-like held notes | Single notes, far back in the reverb; the recurring cues |
+| 1 | Kick and snare from one FM sound, by pitch and velocity | A soft kick on the bar, a tick, a rim-like click: still a pulse |
+| 2 | Bass: doubles the riff an octave down, holds the pedal | A slow bass line that moves through the harmony, bright enough to be heard as pitch |
+| 3 | Rhythm guitar: fifths and octaves with drive, muted chugs | The same guitar played clean: arpeggios, picked fragments of the riff, held chords |
+| 4 | Lead: the motifs, harmonised lines, feedback-like held notes | Short phrases and single notes in the pauses; the recurring cues |
 
 What makes FM read as metal:
 
@@ -70,8 +80,8 @@ What makes FM read as metal:
   genre's colours.
 - **Drums are few and heavy.** A kick that is felt, a snare that is a burst
   of noise with a body. Half-time under slow riffs; double kick only at the
-  peak. No drums at all is a strong choice and most of this piece should
-  make it.
+  peak. In the quiet passages the kit thins to a kick or a tick, but
+  something keeps time.
 - **The lead is not a guitar solo.** It states motifs. Bends and vibrato
   (see the README) make a held note feel played.
 
@@ -113,9 +123,13 @@ remembered. Use that difference on purpose.
 
 ## What to avoid
 
-- Wall-to-wall music. Silence and near-silence are most of a good score.
-- Melody in the voice's range under speech.
-- Busy drums under speech.
+- **Drones and single notes standing in for music.** This is the failure to
+  fear most. If a passage is one sustained sound, or one event that repeats,
+  it is not finished.
+- Music that lives only in the sub-bass. Most listeners will not hear it.
+- A new melody under every sentence; a riff that repeats is easier to talk
+  over than a line that wanders.
+- Busy drum fills under speech.
 - The same swell-and-hit at every cue.
 - A peak that is only louder. It must also be faster, wider, brighter or
   more complete than what came before.
