@@ -516,8 +516,13 @@ def run_trial(name, tid, args):
         print(f"trial {tid}: recording the seed alone...", flush=True)
         preview(name, tid, only=track_of(tid), listen=args.listen)
     feedback = st.get("feedback", {}).pop(tid, "")
-    passed = False
+    # A run that was interrupted after its agent finished (the Digitone went away, say)
+    # left a trial that may only need checking: do not pay for the agent again.
+    passed = not feedback and os.path.exists(os.path.join(tdir(name, tid), "accompaniment.py")) \
+        and not gate(name, tid, args)
     for attempt in range(1, MAX_ATTEMPTS + 1):
+        if passed:
+            break
         agent(name, tid, f"trial-{tid}" + (f"-try{attempt}" if attempt > 1 else ""),
               prompt_for(name, tid, feedback), args.model)
         problems = gate(name, tid, args)

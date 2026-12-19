@@ -395,6 +395,68 @@ def build(song):
     return setup, events, loops * steps * step_dur
 
 
+PPQ = 480  # ticks per quarter note in exported MIDI files
+
+
+def _messages(data):
+    """Split a run of bytes into MIDI messages (an NRPN is four control changes)."""
+    i = 0
+    while i < len(data):
+        n = 2 if data[i] & 0xF0 in (0xC0, 0xD0) else 3
+        yield bytes(data[i:i + n])
+        i += n
+
+
+def _varlen(n):
+    out = [n & 0x7F]
+    while n > 0x7F:
+        n >>= 7
+        out.append(0x80 | n & 0x7F)
+    return bytes(reversed(out))
+
+
+def midi_file(song, notes_only=False, fx=False, title=""):
+    """The song as a Standard MIDI File (format 1): a tempo track, then one
+    track per Digitone track, each on its own channel.
+
+    By default a track holds what `play` sends on its channel: the sound (at
+    the start), the notes, pitch bend and automation, so that playing the
+    file into a Digitone gives the song. notes_only leaves just the notes.
+    fx adds one more track with the effects channel's settings and automation."""
+    setup, events, duration = build(song)
+    bpm = song.get("bpm", 120)
+    tick = lambda seconds: round(seconds * bpm / 60 * PPQ)
+    fx_ch = song.get("fx", {}).get("channel", 9) - 1
+    wanted = {}        # channel -> track name
+    for key, track in sorted(song.get("track", {}).items()):
+        wanted[track.get("channel", int(key) if key.isdigit() else 0) - 1] = f"Track {key}"
+    if fx and "fx" in song and not notes_only:
+        wanted[fx_ch] = "FX"
+    per = {ch: [] for ch in wanted}                      # channel -> [(tick, message)]
+    timed = [(0, m) for raw in setup for m in _messages(raw)]
+    timed += [(tick(t), m) for t, _, raw in events for m in _messages(raw)]
+    for at, m in timed:                                  # already in playing order
+        ch = m[0] & 0x0F
+        if ch in per and (not notes_only or m[0] & 0xF0 in (0x80, 0x90)):
+            per[ch].append((at, m))
+
+    def chunk(name, items):
+        body = b"\x00\xff\x03" + _varlen(len(name.encode())) + name.encode()
+        last = 0
+        for at, m in items:
+            body += _varlen(at - last) + m
+            last = at
+        body += _varlen(max(0, tick(duration) - last)) + b"\xff\x2f\x00"
+        return b"MTrk" + len(body).to_bytes(4, "big") + body
+
+    beats = song.get("beats_per_bar", 4)
+    conductor = [(0, b"\xff\x51\x03" + round(60_000_000 / bpm).to_bytes(3, "big")),
+                 (0, b"\xff\x58\x04" + bytes([beats, 2, 24, 8]))]
+    tracks = [chunk(title or "song", conductor)] + [chunk(wanted[ch], per[ch]) for ch in wanted]
+    return b"MThd" + (6).to_bytes(4, "big") + (1).to_bytes(2, "big") + len(tracks).to_bytes(2, "big") \
+        + PPQ.to_bytes(2, "big") + b"".join(tracks)
+
+
 FEEDBACK_LIMIT = 56  # measured: by 70 the delay's echoes grow instead of fading
 
 

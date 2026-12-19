@@ -253,5 +253,65 @@ class BuildTest(unittest.TestCase):
                 song.build(bad)
 
 
+class MidiFileTest(unittest.TestCase):
+    SONG = {"bpm": 120, "steps": 16, "fx": {"reverb_mix": 70},
+            "track": {"1": {"notes": [[0, "C3", 2], [4, ["E3", "G3"], 4, 90]], "sound": {"a_level": 40},
+                            "automation": {"filter_freq": [[0, 50], [8, 100]]}},
+                      "2": {"notes": [[8, 72, 1]]}}}
+
+    def chunks(self, blob):
+        self.assertEqual(blob[:8], b"MThd\x00\x00\x00\x06")
+        out, i = [], 14
+        while i < len(blob):
+            self.assertEqual(blob[i:i + 4], b"MTrk")
+            n = int.from_bytes(blob[i + 4:i + 8], "big")
+            out.append(blob[i + 8:i + 8 + n])
+            i += 8 + n
+        self.assertEqual(len(out), int.from_bytes(blob[10:12], "big"))
+        return out
+
+    def events(self, body):
+        """[(tick, bytes)] of a track chunk's channel messages."""
+        out, i, at = [], 0, 0
+        while i < len(body):
+            delta = 0
+            while True:
+                delta = delta << 7 | body[i] & 0x7F
+                i += 1
+                if not body[i - 1] & 0x80:
+                    break
+            at += delta
+            if body[i] == 0xFF:
+                i += 3 + body[i + 2]
+                continue
+            n = 2 if body[i] & 0xF0 in (0xC0, 0xD0) else 3
+            out.append((at, body[i:i + n]))
+            i += n
+        return out
+
+    def test_notes_only_is_one_track_per_channel(self):
+        blob = song.midi_file(self.SONG, notes_only=True)
+        self.assertEqual(int.from_bytes(blob[12:14], "big"), 480)
+        tempo, one, two = self.chunks(blob)
+        self.assertIn(b"\xff\x51\x03\x07\xa1\x20", tempo)            # 500000 microseconds per beat
+        self.assertEqual(self.events(one), [(0, b"\x90\x30\x64"), (240, b"\x80\x30\x00"),
+                                            (480, b"\x90\x34\x5a"), (480, b"\x90\x37\x5a"),
+                                            (960, b"\x80\x34\x00"), (960, b"\x80\x37\x00")])
+        self.assertEqual(self.events(two), [(960, b"\x91\x48\x64"), (1080, b"\x81\x48\x00")])
+        self.assertTrue(one.endswith(b"\xff\x2f\x00"))
+
+    def test_the_full_file_carries_sound_and_automation_and_fx_on_request(self):
+        chunks = self.chunks(song.midi_file(self.SONG))
+        self.assertEqual(len(chunks), 3)
+        one = self.events(chunks[1])
+        self.assertTrue(all(m[0] & 0x0F == 0 for _, m in one))
+        self.assertGreater(sum(1 for at, m in one if at == 0 and m[0] == 0xB0), len(params.INIT))   # the sound
+        self.assertTrue(any(at > 0 and m[0] == 0xB0 for at, m in one))                              # automation
+        self.assertEqual([at for at, m in one], sorted(at for at, m in one))
+        with_fx = self.chunks(song.midi_file(self.SONG, fx=True))
+        self.assertEqual(len(with_fx), 4)
+        self.assertTrue(all(m[0] == 0xB8 for _, m in self.events(with_fx[3])))
+
+
 if __name__ == "__main__":
     unittest.main()

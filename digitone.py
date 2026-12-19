@@ -5,6 +5,7 @@
   digitone.py params                 list parameter names and CC numbers
   digitone.py play SONG.toml         play a song file (see README.md)
   digitone.py stems SONG.toml DIR    record each track on its own into DIR
+  digitone.py export SONG.toml OUT.mid   write the song as a MIDI file, one channel per track
   digitone.py tempo BPM              set the Digitone's tempo (by MIDI clock)
   digitone.py note [--note C4]       play one note on a track
   digitone.py set NAME VALUE         set one sound parameter (0-127)
@@ -461,6 +462,19 @@ def cmd_stems(args):
         show(path, analyze(path))
 
 
+def cmd_export(args):
+    try:
+        data = song.load(args.song)
+        blob = song.midi_file(data, args.notes_only, args.fx, os.path.splitext(os.path.basename(args.song))[0])
+    except (song.SongError, OSError) as e:
+        sys.exit(f"{args.song}: {e}")
+    with open(args.out, "wb") as f:
+        f.write(blob)
+    n = int.from_bytes(blob[10:12], "big") - 1
+    print(f"{args.out}: {n} tracks, {len(blob) / 1024:.0f} kB, {data.get('bpm', 120):g} bpm"
+          + (", notes only" if args.notes_only else ", with sounds, pitch bend and automation"))
+
+
 PATTERN_WAIT = 1.0  # seconds for the Digitone to change pattern before it is sent a sound
 
 
@@ -623,6 +637,14 @@ def main():
                         "different runs line up with each other (every track needs a `sound` table)")
     s.add_argument("--no-listen", **no_listen)
     s.set_defaults(fn=cmd_stems)
+
+    s = sub.add_parser("export")
+    s.add_argument("song")
+    s.add_argument("out", help="MIDI file to write, for example out.mid")
+    s.add_argument("--notes-only", action="store_true",
+                   help="leave out the sounds, pitch bend and automation")
+    s.add_argument("--fx", action="store_true", help="add a track for the effects channel")
+    s.set_defaults(fn=cmd_export)
 
     s = sub.add_parser("pattern")
     s.add_argument("pattern", help="A01 to H16, or 1 to 128")

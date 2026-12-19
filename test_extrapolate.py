@@ -257,6 +257,15 @@ class MakeTest(Base):
         self.assertEqual(self.calls, ["trial-3", "trial-3-try2"])
         self.assertEqual(extrapolate.state("tide")["trials"], {"3": "passed"})
 
+    def test_a_trial_already_written_is_checked_not_written_again(self):
+        self.args.seeds = "3"
+        extrapolate.create("tide", self.song, hardware=False)
+        self.agent("tide", "3", "by hand", "") if os.makedirs(extrapolate.tdir("tide", "3")) is None else None
+        self.calls.clear()
+        extrapolate.cmd_make(self.args)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(extrapolate.state("tide")["trials"], {"3": "passed"})
+
     def test_revise_runs_a_trial_again_unless_others_grew_from_it(self):
         self.args.generations, self.args.seeds = 2, "2"
         extrapolate.cmd_make(self.args)

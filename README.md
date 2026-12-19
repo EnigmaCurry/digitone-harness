@@ -32,6 +32,7 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 ./digitone.py analyze out.wav        measure a recording bar by bar
 ./digitone.py stems SONG.toml DIR    record each track on its own
 ./extrapolate.py make SONG.toml      new parts written to each track alone: 4 stems become 16
+./digitone.py export SONG.toml out.mid   write the song as a MIDI file
 ./digitone.py tempo 120              set the Digitone's tempo (by MIDI clock)
 ./digitone.py pattern H16            select a pattern (by program change)
 ./digitone.py note --note C3 --channel 2
@@ -168,6 +169,17 @@ changes. A hard drum hit out of silence also counts as a click.
 
 These numbers show where a recording is loud, dull, bright, clicking or
 empty. They do not show whether it is good.
+
+## MIDI files
+
+`./digitone.py export SONG.toml out.mid` writes the song as a Standard MIDI
+File (format 1, 480 ticks per quarter note): a tempo track, then one track
+per Digitone track, each on its own channel (1 to 4). A track holds what
+`play` sends on that channel: the sound as NRPN and CC at the start, the
+notes, pitch bend with any vibrato, and the automation as NRPN. `--notes-only`
+keeps just the notes, which is what a DAW or another synth wants. `--fx` adds
+a fifth track with the effects channel's settings and automation (channel 9);
+without it a Digitone playing the file keeps whatever effects it has.
 
 ## Tempo
 
