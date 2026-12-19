@@ -4,3 +4,6 @@ __pycache__/
 *.wav.json
 compositions/*/logs/
 compositions/*/previews/
+extrapolations/*/logs/
+extrapolations/*/trials/*/previews/
+extrapolations/*/stems/.recording/

@@ -233,7 +233,11 @@ def hardware(name):
 
 def record(name, toml, label, extra, listen):
     """Play part of a song on the Digitone, record and measure it. Returns the report text."""
-    out = os.path.join(cdir(name), "previews")
+    return record_to(os.path.join(cdir(name), "previews"), toml, label, extra, listen)
+
+
+def record_to(out, toml, label, extra, listen):
+    """The same, with the recording and its measurements kept in the folder `out`."""
     os.makedirs(out, exist_ok=True)
     wav = os.path.join(out, f"{label}.wav")
     cmd = [os.path.join(ROOT, "digitone.py"), "play", toml, "--record", wav, "--tail", "5"] + extra
@@ -359,14 +363,14 @@ def claude(name, label, prompt, model=None):
     return claude_code(name, label, prompt, model, logs, stamp)
 
 
-def opencode(name, label, prompt, model, logs, stamp):
+def opencode(name, label, prompt, model, logs, stamp, agent="compose"):
     """One headless run of opencode in the repository.
 
     It runs as the agent defined in .opencode/agents/compose.md, which may
     write only under compositions/ and run only the harness's own commands;
     --auto approves what that agent does not deny, so nothing waits for an
     answer. The model, endpoint and key are opencode's own configuration."""
-    cmd = ["opencode", "run", "--agent", "compose", "--auto", "--format", "json", "--archived",
+    cmd = ["opencode", "run", "--agent", agent, "--auto", "--format", "json", "--archived",
            "--title", f"{name}: {label}"]
     if model:
         cmd += ["--model", model]
@@ -413,10 +417,13 @@ def opencode(name, label, prompt, model, logs, stamp):
     return "\n".join(text).strip()
 
 
-def claude_code(name, label, prompt, model, logs, stamp):
-    """One headless run of Claude Code in the repository."""
+def claude_code(name, label, prompt, model, logs, stamp, deny=(), tools=TOOLS):
+    """One headless run of Claude Code in the repository. `deny`: permission
+    rules for what this run may not do, such as "Read(./songs/**)"."""
     cmd = ["claude", "-p", prompt, "--permission-mode", "acceptEdits", "--output-format", "json",
-           "--allowedTools", *TOOLS]
+           "--allowedTools", *tools]
+    if deny:
+        cmd += ["--disallowedTools", *deny]
     if model:
         cmd += ["--model", model]
     print(f"[{time.strftime('%H:%M:%S')}] {label}: running Claude Code...", flush=True)

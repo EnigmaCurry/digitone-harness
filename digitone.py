@@ -334,9 +334,57 @@ def cmd_play(args):
     clock.stop()  # after the tail: the echoes keep time with the clock
 
 
+# A sync click: a short, dry, high note played a fixed time before each pass of
+# `stems --sync`. Each stem is cut by where its click is heard in the
+# recording, not by the computer's clock, so stems recorded in different runs
+# start at the same instant of the song.
+SYNC_GAP = 2.0     # seconds from the click to the first step of the pass
+SYNC_LEAD = 0.5    # seconds of each stem before that first step
+SYNC_NOTE = 96     # C7
+SYNC_SOUND = params.INIT | {"amp_decay": 10, "amp_sustain": 0, "amp_release": 5, "phase_reset": 1}
+SYNC_FLOOR = 1000  # a click quieter than this (of 32768) is not trusted
+
+
+def find_click(samples, rate, expected, window=0.4):
+    """Index of the sample at which a click starts, near `expected` seconds
+    into one channel of a recording, or None if there is no click there."""
+    lo = max(0, int((expected - window) * rate))
+    seg = samples[lo:int((expected + window) * rate)]
+    peak = max((abs(x) for x in seg), default=0)
+    if peak < SYNC_FLOOR:
+        return None
+    return lo + next(i for i, x in enumerate(seg) if abs(x) >= peak // 4)
+
+
+def sync_click(midi, ch):
+    """Play the click on a track (0-15). Returns the time it was sent."""
+    for name, v in SYNC_SOUND.items():
+        midi.send(*song.set_message(ch, params.TRACK, name, v, name))
+    time.sleep(0.2)
+    at = time.monotonic()
+    midi.send(0x90 | ch, SYNC_NOTE, 127)
+    time.sleep(0.05)
+    midi.send(0x80 | ch, SYNC_NOTE, 0)
+    time.sleep(0.25)   # let it die away before the song's own sound replaces it
+    return at
+
+
+def stem_tracks(data, events, only=None):
+    """[(track key, its events)] for the tracks that play notes; `only` picks some of them.
+    A track's events are its own plus the effects automation, which every pass needs."""
+    fx_ch = data.get("fx", {}).get("channel", 9) - 1
+    out = []
+    for key, track in sorted(data.get("track", {}).items()):
+        ch = track.get("channel", int(key)) - 1
+        own = [e for e in events if e[2][0] & 0x0F == ch or (e[2][0] & 0x0F == fx_ch and e[1] == song.CC)]
+        if any(e[1] == song.ON for e in own) and (only is None or key in only):
+            out.append((key, own))
+    return out
+
+
 def cmd_stems(args):
     """Record each track on its own, in one continuous recording cut into
-    equal slots, so that the stems line up with each other sample for sample."""
+    slots, so that the stems line up with each other sample for sample."""
     try:
         data = song.load(args.song)
         setup, events, duration = song.build(data)
@@ -344,24 +392,26 @@ def cmd_stems(args):
         song.pattern_message(data)
     except (song.SongError, OSError) as e:
         sys.exit(f"{args.song}: {e}")
-    tracks = []
-    fx_ch = data.get("fx", {}).get("channel", 9) - 1
-    for key, track in sorted(data.get("track", {}).items()):
-        ch = track.get("channel", int(key)) - 1
-        # The track's own events, plus any effects automation, in every pass.
-        own = [e for e in events if e[2][0] & 0x0F == ch or (e[2][0] & 0x0F == fx_ch and e[1] == song.CC)]
-        if any(e[1] == song.ON for e in own):
-            tracks.append((key, own))
+    only = set(args.tracks.split(",")) if args.tracks else None
+    tracks = stem_tracks(data, events, only)
+    if only and only - {k for k, _ in tracks}:
+        sys.exit(f"{args.song}: no notes on track {', '.join(sorted(only - {k for k, _ in tracks}))}")
     if not tracks:
         sys.exit(f"{args.song}: no track has any notes")
-    slot = duration + args.tail
+    if args.sync and any("sound" not in t for t in data["track"].values()):
+        sys.exit(f"{args.song}: --sync plays its click on a track and then sets the song's sounds again, "
+                 "so every track needs a `sound` table")
+    slot = duration + args.tail + (SYNC_GAP + 0.5 if args.sync else 0)
     print(f"{len(tracks)} stems, {slot:.0f} s each: about {len(tracks) * slot / 60:.1f} minutes")
 
     os.makedirs(args.outdir, exist_ok=True)
     midi = Midi()
     listen = Monitor(midi.card, not args.no_listen)
     select_pattern(midi, data)
+    every_pass = list(setup)
     clock, setup = start_clock(midi, data, setup)
+    click_ch = data["track"][tracks[0][0]].get("channel", int(tracks[0][0])) - 1
+    clicks = []    # seconds into the recording at which each click was sent, roughly
     with tempfile.TemporaryDirectory() as tmp:
         whole = os.path.join(tmp, "stems.wav")
         rec = Recorder(whole, midi.card)
@@ -369,13 +419,19 @@ def cmd_stems(args):
         try:
             for i, (key, own) in enumerate(tracks):
                 print(f"track {key}...")
-                # Sounds and effects are set once; every pass plays through them.
-                song.play(midi, setup if i == 0 else [], own, duration, start=base + i * slot)
+                if args.sync:
+                    at = sync_click(midi, click_ch)
+                    clicks.append(at - rec.started - 0.07)
+                    song.play(midi, every_pass, own, duration, start=at + SYNC_GAP)
+                    time.sleep(max(0, at + SYNC_GAP + duration + args.tail - time.monotonic()))
+                else:
+                    # Sounds and effects are set once; every pass plays through them.
+                    song.play(midi, setup if i == 0 else [], own, duration, start=base + i * slot)
         except KeyboardInterrupt:
             rec.proc.terminate()
             listen.stop()
             sys.exit("stopped: no stems written")
-        rec.stop(max(0, base + len(tracks) * slot - time.monotonic()))
+        rec.stop(0.3 if args.sync else max(0, base + len(tracks) * slot - time.monotonic()))
         listen.stop()
         clock.stop()
 
@@ -384,8 +440,20 @@ def cmd_stems(args):
             frames = w.readframes(w.getnframes())
     size = fmt.sampwidth * fmt.nchannels
     for i, (key, _) in enumerate(tracks):
-        # Slot i of the recording. Each stem keeps the same short lead-in.
-        a, b = round(i * slot * rate) * size, round((i + 1) * slot * rate) * size
+        if args.sync:
+            # From SYNC_LEAD before the first step, counted from where the click is heard.
+            lo = max(0, int((clicks[i] - 0.5) * rate))
+            near = array.array("h", frames[lo * size:int((clicks[i] + 0.5) * rate) * size])[::fmt.nchannels]
+            found = find_click(near, rate, clicks[i] - lo / rate)
+            if found is None:
+                print(f"warning: no sync click found for track {key}: cut by the clock instead, "
+                      "so this stem may be some milliseconds off", file=sys.stderr)
+                found = round(clicks[i] * rate) - lo
+            first = lo + found + round((SYNC_GAP - SYNC_LEAD) * rate)
+            a, b = first * size, (first + round((SYNC_LEAD + duration + args.tail) * rate)) * size
+        else:
+            # Slot i of the recording. Each stem keeps the same short lead-in.
+            a, b = round(i * slot * rate) * size, round((i + 1) * slot * rate) * size
         path = os.path.join(args.outdir, f"track-{key}.wav")
         with wave.open(path, "wb") as out:
             out.setparams(fmt)
@@ -549,6 +617,10 @@ def main():
     s.add_argument("outdir", help="folder to write track-N.wav files into")
     s.add_argument("--tail", type=float, default=4.0,
                    help="seconds of silence to leave after each pass for echoes and reverb to die away")
+    s.add_argument("--tracks", metavar="N,N", help="record only these tracks (default: every track with notes)")
+    s.add_argument("--sync", action="store_true",
+                   help="play a click before each pass and cut each stem by it, so that stems from "
+                        "different runs line up with each other (every track needs a `sound` table)")
     s.add_argument("--no-listen", **no_listen)
     s.set_defaults(fn=cmd_stems)
 

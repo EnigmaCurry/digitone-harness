@@ -31,6 +31,7 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 ./digitone.py play SONG.toml --section NAME              ... or a named section
 ./digitone.py analyze out.wav        measure a recording bar by bar
 ./digitone.py stems SONG.toml DIR    record each track on its own
+./extrapolate.py make SONG.toml      new parts written to each track alone: 4 stems become 16
 ./digitone.py tempo 120              set the Digitone's tempo (by MIDI clock)
 ./digitone.py pattern H16            select a pattern (by program change)
 ./digitone.py note --note C3 --channel 2
@@ -204,6 +205,14 @@ as many passes as there are tracks with notes.
 - The stems are not a perfect split of one performance: free-running LFOs are
   at a different point in each pass, and a track alone never runs out of
   voices the way the full mix can.
+
+- `--tracks 2,4` records only those tracks.
+- `--sync` is for stems that must line up with stems from another run, as
+  the extrapolated ones below must. Before each pass it plays a short dry
+  click, and each stem is cut from where its click is heard in the recording
+  instead of by the computer's clock, so that step 0 falls half a second into
+  every stem. The click is not in the stems. The song's sounds are sent again
+  before every pass, so every track needs a `sound` table.
 
 Only one program can use the Digitone's MIDI port at a time. A second
 `digitone.py` started while another is running stops with a message.
@@ -524,6 +533,93 @@ usage: expect a stage to take several minutes, a 10-section piece to need
 some 25 runs, and every preview to take as long as the music it plays. Logs
 of each run, with the prompt sent and the cost reported, are kept in
 `compositions/NAME/logs/`.
+
+## Extrapolating stems
+
+A finished song is four stems. `extrapolate.py` treats it as the base for
+more: each track becomes the seed of a **blind trial**, in which an agent is
+given that one track on its own, never the other three, and writes new parts
+for the three tracks it leaves free.
+
+```
+./extrapolate.py make songs/slack-water.toml
+```
+
+Four trials give twelve new stems beside the four original ones: 16 stems,
+and 120 ways to play two of them together, against the 6 the song had. All
+of them have the song's length and tempo and are recorded through its
+effects, so any of them can be laid side by side in a DAW.
+
+Stems are named by where they come from. `1` to `4` are the song's tracks.
+The trial seeded by track 2 is trial `2`, and its new stems are `2.1`, `2.3`
+and `2.4`; the last number is the Digitone track the stem plays on.
+`--generations 2` goes on from there: every new stem becomes a seed in turn,
+so trial `2.3` writes `2.3.1`, `2.3.2` and `2.3.4` to stem `2.3` alone,
+blind to stem `2` as well. That is 52 stems after two generations and 160
+after three, at one trial per stem.
+
+What is left in `extrapolations/NAME/`:
+
+- `stems/NAME-ID.wav`, and `stems/index.md`: every stem, what it was written
+  to, and the role its trial gave it.
+- `mixes/NAME-ID.wav`: each seed played together with its three new tracks,
+  as an alternative version of the song.
+- `trials/ID/`: a trial's workspace. `accompaniment.py` is the source of its
+  three tracks, `notes.md` what the agent found in the seed and what it wrote
+  and why, `trial.toml` the playable result.
+
+Other commands:
+
+```
+./extrapolate.py make SONG.toml --seeds 2,4        only these tracks of the song
+./extrapolate.py make SONG.toml --generations 2
+./extrapolate.py status NAME
+./extrapolate.py stems NAME                        record what is not recorded yet
+./extrapolate.py revise NAME 2 "the bass fights the seed in bars 40-56"
+./extrapolate.py preview NAME 2 --bars 17:32 --only 2,3 --listen
+```
+
+`make` carries on where it stopped. It takes `--backend opencode`,
+`--model`, `--no-hardware` and `--listen` as `compose.py` does. Trials run
+one after another, because they share the Digitone.
+
+How a trial works:
+
+- The seed is read from its parent song every time the trial is built, so
+  nothing the agent writes can change it. The trial gets it as `seed.toml`
+  (the track's notes, sound and automation, with the song's section names
+  removed) and `seed.md` (a summary: where it plays and rests, its pitches
+  and rhythm, what moves in its sound), plus a recording of the seed alone,
+  measured bar by bar.
+- The effects are fixed as the song has them, automation included. The
+  seed's sound depends on them, and every stem must be recorded through the
+  same ones to be combined with the others. A trial sets its own tracks'
+  sends and nothing else.
+- The driver checks the result as `compose.py` does (it builds, stays within
+  8 voices with the seed, strikes no held note), and also that all three free
+  tracks play, each with a sound of its own. It then records the whole trial
+  and looks for clipping. A trial gets three attempts.
+- The agent is told to write each track so that it holds up as a duo with
+  the seed, not only as a third of a trio, since that is how the stems are
+  used.
+
+How blind it is. The agent is told what it may read and why. Under Claude
+Code its file tools are also denied the song, `songs/`, `compositions/`,
+`recordings/` and everything in the extrapolation outside its own workspace
+(checked: Read and Grep are refused there). It is not a sandbox: the agent
+can run Python, which can open any file, and the folder name tells it the
+song's name unless you pass `--name`. With opencode only `songs/`,
+`compositions/` and `recordings/` are denied; the other trials are kept from
+it by instruction alone.
+
+What the trials do not share is a key. A trial takes its harmony from its
+seed, so trials seeded by pitched tracks usually agree, but a trial seeded
+by a kick or a hat has nothing to go on and chooses for itself. `--key`
+tells every trial the pitch classes the whole song uses, most used first.
+That is the one thing about the rest of the song it then knows.
+
+Nobody has listened to any of it when it is done. The measurements say a
+stem is there, not that it is good.
 
 ## Tests
 
