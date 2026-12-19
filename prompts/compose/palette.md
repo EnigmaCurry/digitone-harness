@@ -17,8 +17,13 @@ Experiment on the Digitone rather than guessing. Write a small
 `{dir}/audition.py`, run `./compose.py preview {name} --audition`, read the
 measurements, change one thing, run it again. A sound that measures at
 -40 dBFS or has no energy where you meant it to have some is a sound that
-does not work, whatever the parameter values suggest. Keep the audition
-short while you experiment: each run takes as long as the music.
+does not work, whatever the parameter values suggest.
+
+Each run takes as long as the music it plays, and this stage should take
+about fifteen minutes in all. Keep experiments to a few bars, test several
+questions in one run rather than one per run, and plan on about six runs.
+Spend them on what the concept depends on most; note what you did not get to
+test rather than testing everything.
 
 For each sound decide which parameters will be automated over the piece and
 between what limits, and check the extremes of those ranges in the audition,

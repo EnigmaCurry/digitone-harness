@@ -77,12 +77,19 @@ def find_clicks(mono, rate):
     return out
 
 
+FLAT_LEVEL = 29500     # about -0.9 dBFS: flat runs below this are wave crests, not clipping
+
+
 def flat_tops(ch):
-    """Runs of 5 or more nearly equal loud samples: the sign of a limiter or clipping."""
+    """Runs of 5 or more equal samples close to full scale: clipping.
+
+    The level matters: the crest of a clean low sine is also a long run of
+    nearly equal samples, at any level.
+    """
     runs, run = 0, 1
     for i in range(1, len(ch)):
         a, b = ch[i - 1], ch[i]
-        if abs(b) > 6000 and abs(a - b) <= max(2, abs(b) * 0.002):
+        if abs(b) > FLAT_LEVEL and abs(a - b) <= 2:
             run += 1
         else:
             runs += run >= 5
@@ -159,7 +166,7 @@ def report(m):
     if m["peak"] > HOT_DB:
         problems.append(f"peak {m['peak']:.1f} dBFS is close to clipping")
     if m["flat_tops"]:
-        problems.append(f"{m['flat_tops']} flat-topped runs of samples (limiting or clipping)")
+        problems.append(f"{m['flat_tops']} flat-topped runs of samples at full scale (clipping)")
     if m["clicks"]:
         first = ", ".join(f"bar {c['bar']} step {c['step']:g}" for c in m["clicks"][:8])
         problems.append(f"{len(m['clicks'])} clicks (a hard percussive onset out of silence also counts): {first}"

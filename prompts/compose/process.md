@@ -68,7 +68,8 @@ matter most:
   filter envelope plus drive on chords made a tick at each chord that the
   delay then repeated; feedback plus a filter envelope on a bass made clicks
   at note starts; a reverb and delay swell together reached -0.8 dBFS. Keep
-  peaks below about -3 dBFS.
+  peaks below about -3 dBFS, and aim for the busiest passage to peak between
+  -9 and -4 dBFS: much quieter than that wastes the recording's range.
 
 ## The composition library
 

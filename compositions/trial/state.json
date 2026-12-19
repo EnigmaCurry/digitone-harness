@@ -1,0 +1,9 @@
+{
+ "minutes": "3-4",
+ "hardware": true,
+ "done": {
+  "concept": "passed",
+  "palette": "passed"
+ },
+ "awaiting": "compositions/trial/previews/audition.wav (after palette)"
+}

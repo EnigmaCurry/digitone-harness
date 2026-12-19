@@ -325,7 +325,8 @@ def cmd_play(args):
             json.dump({"song": args.song, "bpm": data.get("bpm", 120),
                        "steps_per_beat": data.get("steps_per_beat", 4),
                        "beats_per_bar": data.get("beats_per_bar", 4),
-                       "song_start": round(start - rec.started, 3),
+                       # measured: the recording starts about 50 ms after pw-record is launched
+                       "song_start": round(start - rec.started - 0.05, 3),
                        "first_bar": first_step // per_bar + 1,
                        "bars": math.ceil(duration / song.step_seconds(data) / per_bar),
                        "sections": song.sections(data)}, f, indent=1)

@@ -1,0 +1,16 @@
+{
+  "title": "Slack Water",
+  "bpm": 120,
+  "seed": 7,
+  "tail_bars": 4,
+  "audition_bars": 20,
+  "sections": [
+    {"name": "sluice", "bars": 12, "energy": 2},
+    {"name": "current", "bars": 16, "energy": 4},
+    {"name": "eddies", "bars": 20, "energy": 6},
+    {"name": "slack", "bars": 10, "energy": 2},
+    {"name": "turn", "bars": 24, "energy": 8},
+    {"name": "open", "bars": 16, "energy": 6},
+    {"name": "estuary", "bars": 8, "energy": 1}
+  ]
+}
