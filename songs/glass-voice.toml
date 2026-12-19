@@ -1,0 +1,180 @@
+# Glass Voice
+#
+# A slow song in G minor for a singing lead: Gm | Eb | Bb | D, four times,
+# then one last Gm. Everything expressive is done with pitch.
+#   bars 1-4    pad and bass
+#   bars 5-12   the lead sings; plucks answer on the offbeats
+#   bars 13-16  the lead goes up an octave
+#   bar 17      home on Gm
+#
+# Pitch bend (full range is about two semitones each way):
+#   lead  scoops up into the first note of a phrase, slides a whole tone up
+#         from C to D (bar 12) and from Bb to C and back (bar 14), falls away
+#         at the ends of bars 8 and 16, and climbs into the final G
+#   bass  scoops into every bar and dives out of each fourth one
+#   pad   a very slow, shallow vibrato, like tape that does not run true
+# The lead's vibrato is the harness's own (about 5 Hz, a seventh of a
+# semitone each way), so it is the same on every take.
+#
+# The song sends MIDI clock: delay_time 23 is an echo three steps later.
+
+bpm = 84
+steps = 272
+clock = true
+
+[fx]
+delay_time = 23
+delay_feedback = 45
+delay_mix = 110
+delay_width = 100
+reverb_decay = 100
+reverb_mix = 115
+chorus_mix = 100
+# A fixed doubling: with speed and depth the chorus differs on every take.
+chorus_speed = 0
+chorus_depth = 0
+
+# Lead: a soft, round voice whose tone blooms after the attack.
+[track.1]
+notes = [
+  # bars 5-8
+  [64,  "D5", 10, 100], [74,  "C5",  2, 80], [76,  "Bb4", 4, 85],
+  [80,  "G4",  8, 90],  [88,  "Bb4", 8, 95],
+  [96,  "F5", 10, 100], [106, "Eb5", 2, 80], [108, "D5",  4, 85],
+  [112, "A4", 14, 95],                                            # falls away
+  # bars 9-12
+  [128, "G5", 10, 105], [138, "F5",  2, 80], [140, "D5",  4, 90],
+  [144, "Eb5", 8, 95],  [152, "G5",  8, 100],
+  [160, "F5",  6, 100], [166, "D5",  6, 90], [172, "Bb4", 4, 85],
+  [176, "C5", 12, 100],                                           # bent up to D
+  # bars 13-16
+  [192, "Bb5", 8, 110], [200, "A5",  4, 90], [204, "G5",  4, 90],
+  [208, "G5",  6, 95],  [214, "Bb5", 10, 105],                    # bent to C and back
+  [224, "D6", 10, 110], [234, "C6",  2, 85], [236, "Bb5", 4, 90],
+  [240, "A5", 14, 100],                                           # falls away
+  # bar 17
+  [256, "G5", 14, 100],                                           # climbs into the note
+]
+
+[track.1.vibrato]
+rate = 5.2
+depth = 0.07
+
+[track.1.automation]
+bend = [
+  [63.9, 0], [64, -0.5], [65.5, 0],                    # scoop into bar 5
+  [95.9, 0], [96, -0.5], [97.5, 0],                    # and bar 7
+  [122, 0], [126, -1], [127.9, -1],                    # fall at the end of bar 8
+  [128, -0.5], [129.5, 0],                             # scoop into bar 9
+  [176, 0], [179, 1], [191.8, 1],                      # C slides up to D, bar 12
+  [192, -0.5], [193.5, 0],                             # scoop into bar 13
+  [218, 0], [220, 1], [222, 1], [223.5, 0],            # Bb up to C and back, bar 14
+  [223.9, 0], [224, -0.5], [225.5, 0],                 # scoop into bar 15
+  [250, 0], [254, -1], [259, 0],                       # fall, then climb into the last G
+]
+
+[track.1.sound]
+phase_reset = 1
+volume = 112
+a_level = 32
+a_attack = 40
+a_decay = 80
+a_end = 40
+amp_attack = 20
+amp_release = 35
+delay_send = 100
+reverb_send = 85
+
+# Bass: a low, driven sub that leans into each bar.
+[track.2]
+repeat = 64
+notes = [
+  [0,  "G2",  7, 110], [8,  "G2",  3, 90], [11, "G2",  1, 80], [12, "G2",  3, 95],
+  [16, "Eb2", 7, 110], [24, "Eb2", 3, 90], [27, "Eb2", 1, 80], [28, "Eb2", 3, 95],
+  [32, "Bb1", 7, 110], [40, "Bb1", 3, 90], [43, "Bb1", 1, 80], [44, "Bb1", 3, 95],
+  [48, "D2",  7, 110], [56, "D2",  3, 90], [59, "D2",  1, 80], [60, "D2",  4, 100],
+]
+
+[track.2.automation]
+bend = [
+  [0, -0.5], [1, 0], [15.9, 0], [16, -0.5], [17, 0], [31.9, 0],
+  [32, -0.5], [33, 0], [47.9, 0], [48, -0.5], [49, 0], [60, 0],
+  [63.6, -1], [63.9, -1], [64, -0.5], [65, 0], [79.9, 0], [80, -0.5],
+  [81, 0], [95.9, 0], [96, -0.5], [97, 0], [111.9, 0], [112, -0.5],
+  [113, 0], [124, 0], [127.6, -1], [127.9, -1], [128, -0.5], [129, 0],
+  [143.9, 0], [144, -0.5], [145, 0], [159.9, 0], [160, -0.5], [161, 0],
+  [175.9, 0], [176, -0.5], [177, 0], [188, 0], [191.6, -1], [191.9, -1],
+  [192, -0.5], [193, 0], [207.9, 0], [208, -0.5], [209, 0], [223.9, 0],
+  [224, -0.5], [225, 0], [239.9, 0], [240, -0.5], [241, 0], [252, 0],
+  [255.6, -1], [255.9, -1], [256, -0.5], [257, 0],
+]
+
+[track.2.sound]
+phase_reset = 1
+a_level = 45
+a_decay = 90
+a_end = 60
+feedback = 20
+drive = 45
+filter_freq = 55
+filter_reso = 15
+amp_release = 15
+
+# Pad: three lines that hold their common notes (the Digitone has 8 voices).
+# Gm: G Bb D | Eb: G Bb Eb | Bb: F Bb D | D: F# A D
+[track.3]
+repeat = 64
+notes = [
+  [0,  "D4",  13, 80], [16, "Eb4", 13, 80], [32, "D4", 29, 80],   # top
+  [0,  "Bb3", 45, 80], [48, "A3",  13, 80],                       # middle
+  [0,  "G3",  29, 80], [32, "F3",  13, 80], [48, "F#3", 13, 80],  # bottom
+]
+
+[track.3.vibrato]
+rate = 0.25
+depth = 0.04
+
+[track.3.sound]
+phase_reset = 1
+volume = 120
+mix = 40
+a_level = 35
+ratio_a = 2
+b_level = 30
+ratio_b = 1
+detune = 30
+filter_freq = 72
+filter_reso = 20
+amp_attack = 55
+amp_release = 45
+chorus_send = 100
+reverb_send = 90
+
+[track.3.automation]
+filter_freq = [[0, 64], [64, 72], [192, 86], [256, 68]]
+
+# Plucks: soft answers on the offbeats; the delay carries them on.
+[track.4]
+repeat = 64
+play = [[64, 256]]
+notes = [
+  [2,  "G4",  1, 80], [6,  "D5",  1, 65], [10, "Bb4", 1, 75], [14, "D5",  1, 60],
+  [18, "G4",  1, 80], [22, "Eb5", 1, 65], [26, "Bb4", 1, 75], [30, "Eb5", 1, 60],
+  [34, "F4",  1, 80], [38, "D5",  1, 65], [42, "Bb4", 1, 75], [46, "D5",  1, 60],
+  [50, "F#4", 1, 80], [54, "D5",  1, 65], [58, "A4",  1, 75], [62, "D5",  1, 60],
+]
+
+[track.4.sound]
+phase_reset = 1
+volume = 115
+a_level = 50
+a_decay = 30
+a_end = 0
+amp_decay = 30
+amp_sustain = 0
+amp_release = 25
+delay_send = 120
+reverb_send = 60
+
+[track.4.automation]
+pan = [[64, 40], [96, 88], [128, 40], [160, 88], [192, 40], [224, 88], [256, 64]]

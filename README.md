@@ -113,6 +113,7 @@ depth = 0.08          # share of the full bend range
 
 `examples/four-tracks.toml` plays notes on whatever sounds are loaded.
 `songs/first-light.toml` is a complete piece with its own sound design.
+`songs/glass-voice.toml` shows pitch bend and vibrato.
 
 ## Tempo
 
