@@ -11,18 +11,19 @@
 #   bars 33-36  pad and arpeggio alone
 #   bar 37      one last Em
 #
-# Tempo: the delay's echo at delay_time 19 measured 436 ms. At 103.3 bpm that
-# is three steps (a dotted eighth), so the arpeggio's echoes fill in the
+# The song sends MIDI clock, so the delay keeps time with it: delay_time 23 is
+# three steps (a dotted eighth), and the arpeggio's echoes fill in the
 # sixteenths it leaves empty.
 #
 # Every take is the same: the slow movement is automation sent from this file,
 # not free-running LFOs, which start from a different point on each play.
 
 bpm = 103.3
+clock = true
 steps = 592
 
 [fx]
-delay_time = 19
+delay_time = 23
 delay_feedback = 48
 delay_mix = 115
 delay_width = 100

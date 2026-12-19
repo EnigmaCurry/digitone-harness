@@ -105,9 +105,64 @@ class BuildTest(unittest.TestCase):
             "steps": 4,
             "track": {"1": {"automation": {"filter_freq": [[1, 0], [2, 8]]}}},
         })
-        values = [(t, m[2]) for t, _, m in events]
-        # Flat at 0 until step 1, a ramp to 8 at step 2, then held.
-        self.assertEqual(values, [(0.0, 0), (0.15625, 2), (0.1875, 4), (0.21875, 6), (0.25, 8)])
+        # Each point is one NRPN: select filter frequency (1, 20), then coarse and fine value.
+        self.assertTrue(all(m[:6] == bytes([0xB0, 99, 1, 0xB0, 98, 20]) for _, _, m in events))
+        values = [(t, m[8] + m[11] / 128) for t, _, m in events]
+        # Flat at 0 until step 1, a ramp to 8 at step 2 (one unit per point), then held.
+        self.assertEqual(values[0], (0.0, 0))
+        self.assertEqual(values[1:], [(0.125 + i / 64, float(i)) for i in range(1, 9)])
+
+    def test_automation_uses_the_fine_byte(self):
+        _, events, _ = song.build({
+            "steps": 16,
+            "track": {"1": {"automation": {"pan": [[0, 60], [16, 61]]}}},
+        })
+        fine = [m[11] for _, _, m in events]
+        self.assertEqual(len(events), 128)        # one unit spread over 128 points
+        self.assertEqual(fine[:3], [0, 1, 2])
+        self.assertTrue(all(m[8] == 60 for _, _, m in events))
+
+    def test_bend_curve(self):
+        setup, events, _ = song.build({
+            "steps": 2,
+            "track": {"2": {"automation": {"bend": [[0, 0], [1, 1]]}}},
+        })
+        self.assertEqual(setup, [bytes([0xE1, 0, 64])])     # starts centred
+        values = [m[1] | m[2] << 7 for _, _, m in events]
+        self.assertEqual(values[0], 8192)
+        self.assertEqual(values[-1], 16383)                 # full bend up, then held
+        self.assertEqual(values, sorted(values))
+        self.assertTrue(all(m[0] == 0xE1 for _, _, m in events))
+
+    def test_vibrato_swings_around_the_centre(self):
+        _, events, _ = song.build({
+            "bpm": 120, "steps": 16,
+            "track": {"1": {"vibrato": {"rate": 5, "depth": 0.5}}},
+        })
+        values = [m[1] | m[2] << 7 for _, _, m in events]
+        self.assertAlmostEqual(max(values), 8192 + 4096, delta=40)
+        self.assertAlmostEqual(min(values), 8192 - 4096, delta=40)
+
+    def test_play_recentres_the_bend(self):
+        sent = []
+
+        class Fake:
+            def send(self, *data):
+                sent.append(bytes(data))
+
+        setup, events, duration = song.build({
+            "bpm": 6000, "steps": 1,
+            "track": {"3": {"automation": {"bend": [[0, 1]]}}},
+        })
+        song.play(Fake(), setup, events, duration)
+        self.assertEqual(sent[-1], bytes([0xE2, 0, 64]))
+
+    def test_clock(self):
+        self.assertIsNone(song.clock_bpm({"bpm": 100}))
+        self.assertEqual(song.clock_bpm({"bpm": 100, "clock": True}), 100)
+        self.assertEqual(song.clock_bpm({"bpm": 100, "clock": 86}), 86)
+        with self.assertRaises(song.SongError):
+            song.clock_bpm({"clock": "yes"})
 
     def test_errors(self):
         bad_songs = [
@@ -119,6 +174,10 @@ class BuildTest(unittest.TestCase):
             {"fx": {"nope": 1}},
             {"track": {"1": {"repeat": 4, "notes": [[4, "C4", 1]]}}},
             {"track": {"1": {"play": [4, 8]}}},
+            {"track": {"1": {"automation": {"pan": [[0, 200]]}}}},
+            {"track": {"1": {"automation": {"bend": [[0, 2]]}}}},
+            {"track": {"1": {"vibrato": {"rate": 5}}}},
+            {"track": {"1": {"vibrato": {"rate": 5, "depth": 3}}}},
         ]
         for bad in bad_songs:
             with self.assertRaises(song.SongError, msg=bad):

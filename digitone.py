@@ -5,6 +5,7 @@
   digitone.py params                 list parameter names and CC numbers
   digitone.py play SONG.toml         play a song file (see README.md)
   digitone.py stems SONG.toml DIR    record each track on its own into DIR
+  digitone.py tempo BPM              set the Digitone's tempo (by MIDI clock)
   digitone.py note [--note C4]       play one note on a track
   digitone.py set NAME VALUE         set one sound parameter (0-127)
   digitone.py probe NAME             record a note at two values of a
@@ -31,6 +32,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import wave
 
@@ -85,6 +87,10 @@ class Midi:
     def cc(self, ch, num, val):
         self.send(0xB0 | (ch - 1), num, max(0, min(127, int(val))))
 
+    def nrpn(self, ch, name, value):
+        """Set a parameter by NRPN. value: 0 to 127, fractions allowed."""
+        self.send(*song.nrpn_message(ch - 1, params.NRPN[name], song.fine(value)))
+
     def read(self, timeout):
         if select.select([self.fd], [], [], timeout)[0]:
             return os.read(self.fd, 4096)
@@ -118,6 +124,56 @@ class Recorder:
         self.proc.terminate()
         self.proc.wait()
         return analyze(self.path)
+
+
+class Clock:
+    """Sends MIDI clock to the Digitone from a background thread.
+
+    The Digitone takes its tempo from incoming clock (measured: no Start
+    message is needed, so its own sequencer stays stopped) and keeps that tempo
+    afterwards. Its delay time and LFO speeds are counted in that tempo.
+    """
+
+    # Measured: after the clock starts or changes tempo, echoes are irregular
+    # for a few seconds. Four seconds was always enough.
+    LEAD = 4.0
+
+    def __init__(self, midi, bpm):
+        self.bpm, self.thread = bpm, None
+        if bpm:
+            self.halt = threading.Event()
+            self.thread = threading.Thread(target=self.run, args=(midi, 60 / bpm / 24), daemon=True)
+            self.thread.start()
+
+    def run(self, midi, tick):
+        due = time.monotonic()
+        while not self.halt.wait(max(0, due - time.monotonic())):
+            midi.send(0xF8)
+            due += tick
+
+    def stop(self):
+        if self.thread:
+            self.halt.set()
+            self.thread.join()
+            self.thread = None
+
+
+def start_clock(midi, data, setup):
+    """Start the song's clock, if it asks for one, and wait for the Digitone
+    to settle on the tempo. Sends `setup` first when it does, and returns what
+    is left of `setup` to send."""
+    clock = Clock(midi, song.clock_bpm(data))
+    if clock.thread:
+        print(f"clock: {clock.bpm:g} bpm, starting in {Clock.LEAD:g} s", file=sys.stderr)
+        for msg in setup:
+            midi.send(*msg)
+        setup = []
+        try:
+            time.sleep(Clock.LEAD)
+        except KeyboardInterrupt:
+            clock.stop()
+            sys.exit("stopped")
+    return clock, setup
 
 
 class Monitor:
@@ -208,6 +264,7 @@ def cmd_play(args):
     try:
         data = song.load(args.song)
         setup, events, duration = song.build(data)
+        song.clock_bpm(data)
     except (song.SongError, OSError) as e:
         sys.exit(f"{args.song}: {e}")
     peak, overloads = song.voice_load(data)
@@ -220,9 +277,12 @@ def cmd_play(args):
         print(f"voices: up to {peak} of {song.VOICES} at once", file=sys.stderr)
     if args.dry_run:
         print(song.describe(setup, events, duration))
+        if song.clock_bpm(data):
+            print(f"clock: {song.clock_bpm(data):g} bpm")
         return
     midi = Midi()
     listen = Monitor(midi.card, not args.no_listen)
+    clock, setup = start_clock(midi, data, setup)
     rec = Recorder(args.record, midi.card) if args.record else None
     tail = args.tail
     try:
@@ -234,6 +294,7 @@ def cmd_play(args):
         show(args.record, rec.stop(tail))
         tail = 0.0
     listen.stop(tail)
+    clock.stop()  # after the tail: the echoes keep time with the clock
 
 
 def cmd_stems(args):
@@ -242,6 +303,7 @@ def cmd_stems(args):
     try:
         data = song.load(args.song)
         setup, events, duration = song.build(data)
+        song.clock_bpm(data)
     except (song.SongError, OSError) as e:
         sys.exit(f"{args.song}: {e}")
     tracks = []
@@ -258,6 +320,7 @@ def cmd_stems(args):
     os.makedirs(args.outdir, exist_ok=True)
     midi = Midi()
     listen = Monitor(midi.card, not args.no_listen)
+    clock, setup = start_clock(midi, data, setup)
     with tempfile.TemporaryDirectory() as tmp:
         whole = os.path.join(tmp, "stems.wav")
         rec = Recorder(whole, midi.card)
@@ -273,6 +336,7 @@ def cmd_stems(args):
             sys.exit("stopped: no stems written")
         rec.stop(max(0, base + len(tracks) * slot - time.monotonic()))
         listen.stop()
+        clock.stop()
 
         with wave.open(whole, "rb") as w:
             fmt, rate = w.getparams(), w.getframerate()
@@ -286,6 +350,14 @@ def cmd_stems(args):
             out.setparams(fmt)
             out.writeframes(frames[a:b].ljust(b - a, b"\0"))
         show(path, analyze(path))
+
+
+def cmd_tempo(args):
+    """Set the Digitone's tempo by sending it clock for a few seconds."""
+    clock = Clock(Midi(), args.bpm)
+    time.sleep(Clock.LEAD)
+    clock.stop()
+    print(f"The Digitone's tempo is now {args.bpm:g} bpm. It keeps it until it is changed.")
 
 
 def cmd_note(args):
@@ -393,6 +465,10 @@ def main():
                    help="seconds of silence to leave after each pass for echoes and reverb to die away")
     s.add_argument("--no-listen", **no_listen)
     s.set_defaults(fn=cmd_stems)
+
+    s = sub.add_parser("tempo")
+    s.add_argument("bpm", type=float)
+    s.set_defaults(fn=cmd_tempo)
 
     s = sub.add_parser("note")
     s.add_argument("--channel", **channel)

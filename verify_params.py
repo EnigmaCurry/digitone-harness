@@ -191,10 +191,12 @@ class Bench:
         self.tail = TAIL_SECONDS
         self.tmp = tempfile.TemporaryDirectory()
 
-    def set(self, values):
+    def set(self, values, nrpn=False):
         """Set track and effect parameters, each on its own channel."""
         for name, val in values.items():
-            if name in params.FX:
+            if nrpn:
+                self.midi.nrpn(self.fx_channel if name in params.FX else self.channel, name, val)
+            elif name in params.FX:
                 self.midi.cc(self.fx_channel, params.FX[name], val)
             else:
                 self.midi.cc(self.channel, params.TRACK[name], val)
@@ -223,6 +225,8 @@ def main():
     ap.add_argument("--channel", type=int, default=1)
     ap.add_argument("--fx", action="store_true", help="check the effect parameters")
     ap.add_argument("--fx-channel", type=int, default=9)
+    ap.add_argument("--nrpn", action="store_true",
+                    help="set the probed parameter by NRPN instead of CC, to check the NRPN numbers")
     args = ap.parse_args()
     table = params.FX if args.fx else params.TRACK
     names = args.names or list(table)
@@ -252,7 +256,7 @@ def main():
         results = []
         values = PROBE_VALUES.get(name, VALUES)
         for val in values:
-            bench.set({name: val})
+            bench.set({name: val}, nrpn=args.nrpn)
             results.append(bench.measure())
         diff = sorted({d for a in results for b in results for d in changed(a, b)} - set(noisy))
         print(f"{name:16s} {'CHANGED ' + ','.join(diff) if diff else 'no change'}", flush=True)

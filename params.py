@@ -1,7 +1,8 @@
 """Digitone (original) MIDI CC numbers.
 
 Source: Digitone User Manual OS 1.41, Appendix B (MIDI implementation).
-Values are 7-bit (0-127). Only the CC MSB is used.
+CC values are 7-bit (0-127); only the CC MSB is used. The same parameters can
+be set by NRPN (see NRPN below), which carries a second, fine byte.
 
 The trig parameters Portamento Time (15) and Portamento On (16) are left out:
 the manual lists 16 for both Portamento On and Ratio B.
@@ -150,3 +151,35 @@ FX_INIT = {
 }
 assert FX_INIT.keys() == FX.keys()
 assert not FX.keys() & TRACK.keys()  # names say which channel a parameter is on
+
+# NRPN (MSB, LSB) numbers for the same parameters, from the same appendix.
+# Used for automation: NRPN values have a fine byte, so sweeps move smoothly.
+NRPN = {
+    # track parameters, on the track's channel
+    "mute": (1, 101), "level": (1, 100), "algorithm": (1, 72), "ratio_c": (1, 73),
+    "ratio_a": (1, 74), "ratio_b": (1, 75), "harmonics": (1, 76), "detune": (1, 77),
+    "feedback": (1, 78), "mix": (1, 79), "a_attack": (1, 80), "a_decay": (1, 81), "a_end": (1, 82),
+    "a_level": (1, 83), "b_attack": (1, 84), "b_decay": (1, 85), "b_end": (1, 86),
+    "b_level": (1, 87), "a_delay": (1, 88), "a_trig": (1, 89), "a_reset": (1, 90),
+    "b_delay": (1, 91), "b_trig": (1, 92), "b_reset": (1, 93), "phase_reset": (1, 94),
+    "filter_freq": (1, 20), "filter_reso": (1, 21), "filter_type": (1, 22),
+    "filter_attack": (1, 16), "filter_decay": (1, 17), "filter_sustain": (1, 18),
+    "filter_release": (1, 19), "filter_depth": (1, 23), "filter_delay": (1, 66),
+    "filter_base": (1, 24), "filter_width": (1, 25), "amp_attack": (1, 32), "amp_decay": (1, 33),
+    "amp_sustain": (1, 34), "amp_release": (1, 35), "drive": (1, 36), "pan": (1, 37),
+    "volume": (1, 38), "chorus_send": (1, 41), "delay_send": (1, 40), "reverb_send": (1, 39),
+    "amp_reset": (1, 42), "lfo1_speed": (1, 48), "lfo1_mult": (1, 49), "lfo1_fade": (1, 50),
+    "lfo1_dest": (1, 51), "lfo1_wave": (1, 52), "lfo1_phase": (1, 53), "lfo1_mode": (1, 54),
+    "lfo1_depth": (1, 55), "lfo2_speed": (1, 57), "lfo2_mult": (1, 58), "lfo2_fade": (1, 59),
+    "lfo2_dest": (1, 60), "lfo2_wave": (1, 61), "lfo2_phase": (1, 62), "lfo2_mode": (1, 63),
+    "lfo2_depth": (1, 64),
+    # effect parameters, on the FX channel. The chorus is left out: the
+    # manual's numbers for it, (2, 0) to (2, 6), did nothing when measured.
+    "delay_time": (2, 10), "delay_pingpong": (2, 11), "delay_width": (2, 12),
+    "delay_feedback": (2, 13), "delay_highpass": (2, 14), "delay_lowpass": (2, 15),
+    "delay_reverb_send": (2, 16), "delay_mix": (2, 17), "reverb_predelay": (2, 20),
+    "reverb_decay": (2, 21), "reverb_shelf_freq": (2, 22), "reverb_shelf_gain": (2, 23),
+    "reverb_highpass": (2, 24), "reverb_lowpass": (2, 25), "reverb_mix": (2, 26),
+    "overdrive": (2, 37), "pattern_volume": (2, 38),
+}
+assert NRPN.keys() == {k for k in TRACK.keys() | FX.keys() if not k.startswith("chorus_") or k == "chorus_send"}

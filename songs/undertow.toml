@@ -15,6 +15,9 @@
 # is exactly two steps, so echoes land on eighth notes.
 
 bpm = 72.46
+# Pins the Digitone's tempo to the one this song's delay and LFOs were tuned
+# against (measured later as 86, not the 81.5 assumed above).
+clock = 86.0
 steps = 208
 
 [fx]

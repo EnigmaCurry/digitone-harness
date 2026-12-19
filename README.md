@@ -27,6 +27,7 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 ./digitone.py play SONG.toml --record out.wav
 ./digitone.py play SONG.toml --dry-run    print the MIDI events, send nothing
 ./digitone.py stems SONG.toml DIR    record each track on its own
+./digitone.py tempo 120              set the Digitone's tempo (by MIDI clock)
 ./digitone.py note --note C3 --channel 2
 ./digitone.py set filter_freq 64 --channel 1
 ./digitone.py probe filter_freq      same note at two values, compare the sound
@@ -54,6 +55,7 @@ bpm = 110             # default 120
 steps = 32            # length in steps (default 16)
 steps_per_beat = 4    # default 4: a step is a 16th note
 loops = 2             # default 1
+clock = true          # optional: send MIDI clock at the song's tempo (see Tempo)
 
 [fx]                  # optional: effect parameters, sent once at the start
 channel = 9           # the Digitone's FX channel (default 9)
@@ -76,6 +78,11 @@ filter_reso = 40      # anything not listed comes from the init patch
 
 [track.1.automation]  # optional: [step, value] breakpoints, linearly interpolated
 filter_freq = [[0, 50], [16, 127], [31, 50]]
+bend = [[0, 0], [8, -1], [12, 0]]   # pitch bend, from -1 (full down) to 1 (full up)
+
+[track.1.vibrato]     # optional: a steady vibrato, added to `bend`
+rate = 5.5            # cycles per second
+depth = 0.08          # share of the full bend range
 ```
 
 - Pitches use C4 = 60 (middle C). The Digitone's own display may name octaves
@@ -83,6 +90,16 @@ filter_freq = [[0, 50], [16, 127], [31, 50]]
 - All parameter values are raw MIDI values, 0-127.
 - Automation holds its first value before the first breakpoint and its last
   value after the last one, and restarts on each loop.
+- Automation is sent as NRPN, which carries a fine byte as well as the 0-127
+  value, eight times per step. Measured on filter frequency: the fine byte
+  gives in-between settings, so slow sweeps do not move in audible steps.
+  Breakpoint values may be fractions.
+- Pitch bend. Measured on the init patch, the full range is about 2 semitones
+  each way, so `bend = 0.5` is a semitone up and a vibrato `depth` of 0.08 is
+  about a sixth of a semitone. The range belongs to the sound loaded on the
+  Digitone and may differ for other sounds. The bend is returned to centre
+  when the song ends or is stopped. Vibrato made this way is the same on
+  every take, unlike an LFO.
 - A note that would run past the end of the song is released at the end.
 - Parameter names are listed by `./digitone.py params` and come from Appendix B
   of the Digitone manual (OS 1.41); see `params.py`.
@@ -96,6 +113,27 @@ filter_freq = [[0, 50], [16, 127], [31, 50]]
 
 `examples/four-tracks.toml` plays notes on whatever sounds are loaded.
 `songs/first-light.toml` is a complete piece with its own sound design.
+
+## Tempo
+
+The Digitone's delay time and LFO speeds are counted in the Digitone's own
+tempo, not the song's `bpm`. Measured:
+
+- It takes its tempo from incoming MIDI clock, without a Start message (its
+  own sequencer stays stopped), and it keeps that tempo after the clock stops.
+- One echo lasts (`delay_time` + 1) / 128 of a bar: 312.5 ms at `delay_time`
+  19 and 120 bpm, 375 ms at 100 bpm.
+
+`clock = true` in a song sends clock at the song's `bpm` while it plays, so
+`delay_time = 8 x steps - 1` puts an echo exactly that many steps later (23
+for three steps). `clock = 86` sends clock at that tempo instead, whatever the
+`bpm`. Either way play starts four seconds later: after the clock starts or
+changes tempo the echoes are irregular for a few seconds.
+
+Without `clock`, a song uses whatever tempo the Digitone was last left at,
+which a clocked song or `./digitone.py tempo` may have changed. `first-light`
+and `undertow` were written against this Digitone's tempo of 86 bpm and now
+say `clock = 86.0` to keep it.
 
 ## Stems
 
@@ -149,10 +187,7 @@ shorten `amp_release`.
 
 ## Effects notes
 
-- The delay runs on the Digitone's own clock, not the song's `bpm`.
-  `delay_time = 18` measured as one echo every 414 ms (about 23 ms per unit).
-  To have echoes land in time, choose `bpm` to fit: `first-light` uses
-  108.7 bpm so that 414 ms is exactly three steps.
+- The delay time follows the Digitone's tempo: see Tempo above.
 - Echoes are quiet: about 30 dB below the dry note with `delay_send` and
   `delay_mix` both at 127.
 - **Keep `delay_feedback` at 56 or below.** Echoes fade more slowly as it
@@ -185,6 +220,12 @@ parameters changed the sound. Not confirmed by measurement:
 `./verify_params.py --fx` does the same for the effect parameters, sent on
 channel 9. Measured on 2026-12-18: 23 of the 24 changed the sound. Only
 `reverb_shelf_gain` showed no difference above the thresholds.
+
+`--nrpn` runs either sweep setting each parameter by NRPN instead of CC, to
+check the NRPN numbers in `params.py`. Measured on 2026-12-18: the track
+parameters behaved as they do by CC (50 of 63 changed the sound). Of the
+effects, the seven chorus parameters did nothing by NRPN, though they work by
+CC, so they are left out of the NRPN table; the other 17 behaved as by CC.
 
 Value mappings learned along the way (raw CC values):
 
@@ -221,16 +262,16 @@ the manual's Appendix C. Found by putting a fast, full-depth LFO on each of the
 Values 34, 42, 44, 45 and 50 also modulate pitch or timbre strongly but are
 not identified. Other values showed no wobble on the test sounds.
 
-Rates. The LFOs and the delay both follow the Digitone's own tempo (PTN/TEMPO
-on the device), not the song's `bpm`. Measured: `delay_time` 18 gives 414 ms,
-and an LFO with `lfo1_speed` 110, `lfo1_mult` 8 cycles every 30 ms. Both fit a
-device tempo of about 81.5 bpm (a 2.94 s bar) if:
+Rates. The LFOs follow the Digitone's tempo (see Tempo), not the song's `bpm`.
+Measured at 86 bpm (a 2.79 s bar): an LFO with `lfo1_speed` 110, `lfo1_mult` 8
+cycles every 30 ms, which fits
 
-- delay time is in 1/128 notes: `delay_time` x bar / 128
 - one LFO cycle lasts bar x 128 / ((speed - 64) x 2^mult)
 
-The LFO formula rests on that one rate measurement; other settings were not
-measured reliably. If the tempo is changed on the Digitone, both scale with it.
+The formula rests on that one rate measurement; other settings were not
+measured reliably. An earlier version of these notes gave the tempo as 81.5
+bpm, from a wrong guess at the delay formula. The LFO lengths quoted in the
+comments of `undertow` were worked out from that and are about 5% long.
 
 Other LFO findings:
 

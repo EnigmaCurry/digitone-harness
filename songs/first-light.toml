@@ -14,6 +14,8 @@
 # three steps, so the echoes land on dotted eighth notes.
 
 bpm = 108.7
+# Pins the Digitone's tempo to the one this song's delay was tuned against.
+clock = 86.0
 steps = 256
 
 [fx]

@@ -3,16 +3,20 @@
 See README.md for the format. A song is turned into a flat, time-sorted list
 of MIDI events, which is then streamed to the Digitone in real time.
 """
+import math
 import re
 import time
 import tomllib
 
 import params
 
-# Sort order for events at the same instant: note-offs, then CCs, then note-ons.
+# Sort order for events at the same instant: note-offs, then parameter changes
+# (NRPN, pitch bend), then note-ons.
 OFF, CC, ON = 0, 1, 2
 
-AUTOMATION_RESOLUTION = 4  # automation points sent per step
+AUTOMATION_RESOLUTION = 8  # automation points sent per step
+BEND_RESOLUTION = 16       # pitch bend points per step: fine enough for vibrato
+BEND_CENTRE = 8192
 
 NOTE_OFFSETS = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
 
@@ -48,34 +52,76 @@ def cc_value(v, where):
     return int(round(v))
 
 
-def automation_points(points, total_steps, where):
-    """Yield (step, value) samples of a breakpoint curve, linearly interpolated.
-
-    The value holds flat before the first breakpoint and after the last.
-    Repeated values are skipped.
-    """
+def breakpoints(points, where, lo, hi):
+    """Check a list of [step, value] pairs and return it sorted, as floats."""
     try:
-        pts = sorted((float(s), float(cc_value(v, where))) for s, v in points)
+        pts = sorted((float(s), float(v)) for s, v in points)
+        ok = all(not isinstance(v, bool) and lo <= v <= hi for _, v in points)
     except (TypeError, ValueError):
         raise SongError(f"{where}: expected a list of [step, value] pairs")
-    if not pts:
-        return
+    if not ok:
+        raise SongError(f"{where}: values must be numbers from {lo} to {hi}")
+    return pts
+
+
+def curve_at(pts, step):
+    """Value of a breakpoint curve at a step: linear between breakpoints, flat
+    before the first and after the last."""
+    if step <= pts[0][0]:
+        return pts[0][1]
+    if step >= pts[-1][0]:
+        return pts[-1][1]
+    for (s0, v0), (s1, v1) in zip(pts, pts[1:]):
+        if s0 <= step <= s1:
+            return v0 + (v1 - v0) * (step - s0) / (s1 - s0) if s1 > s0 else v1
+
+
+def automation_points(points, total_steps, where):
+    """Yield (step, value) samples of a breakpoint curve of 0-127 values.
+
+    Values are 14-bit (see `fine`), so slow sweeps move in steps too small to
+    hear. Repeated values are skipped.
+    """
+    pts = breakpoints(points, where, 0, 127)
     last = None
-    for i in range(int(total_steps * AUTOMATION_RESOLUTION)):
+    for i in range(int(total_steps * AUTOMATION_RESOLUTION) if pts else 0):
         step = i / AUTOMATION_RESOLUTION
-        if step <= pts[0][0]:
-            val = pts[0][1]
-        elif step >= pts[-1][0]:
-            val = pts[-1][1]
-        else:
-            for (s0, v0), (s1, v1) in zip(pts, pts[1:]):
-                if s0 <= step <= s1:
-                    val = v0 + (v1 - v0) * (step - s0) / (s1 - s0) if s1 > s0 else v1
-                    break
-        val = int(round(val))
+        val = fine(curve_at(pts, step))
         if val != last:
             yield step, val
             last = val
+
+
+def bend_message(ch, value14):
+    return bytes([0xE0 | ch, value14 & 0x7F, value14 >> 7])
+
+
+def clock_bpm(song):
+    """Tempo of the MIDI clock to send while the song plays, or None.
+
+    `clock = true` sends clock at the song's own tempo; a number sends it at
+    that tempo instead.
+    """
+    c = song.get("clock", False)
+    if c is False:
+        return None
+    if c is True:
+        return float(song.get("bpm", 120))
+    if isinstance(c, (int, float)) and 20 <= c <= 300:
+        return float(c)
+    raise SongError("`clock` must be true, false or a tempo from 20 to 300 bpm")
+
+
+def fine(v):
+    """A 0-127 value, fractions allowed, as the 14-bit number NRPN carries."""
+    return min(16383, max(0, int(round(v * 128))))
+
+
+def nrpn_message(ch, number, value14):
+    """The four controller messages that set one NRPN, as one bytes object."""
+    status = 0xB0 | ch
+    return bytes([status, 99, number[0], status, 98, number[1],
+                  status, 6, value14 >> 7, status, 38, value14 & 0x7F])
 
 
 def load(path):
@@ -149,9 +195,24 @@ def build(song):
                     notes.append((at, pitches, length, vel))
 
         curves = []
-        for name, points in track.get("automation", {}).items():
-            num = cc_number(params.TRACK, name, f"{where}.automation")
-            curves.append((num, list(automation_points(points, steps, f"{where}.automation.{name}"))))
+        automation = dict(track.get("automation", {}))
+        bend = automation.pop("bend", None)
+        for name, points in automation.items():
+            cc_number(params.TRACK, name, f"{where}.automation")
+            curves.append((params.NRPN[name], list(automation_points(points, steps, f"{where}.automation.{name}"))))
+
+        # Pitch bend: a curve from -1 to 1 (full bend down to full bend up),
+        # with an optional steady vibrato on top.
+        bend_pts = breakpoints(bend, f"{where}.automation.bend", -1, 1) if bend else [(0.0, 0.0)]
+        vibrato = track.get("vibrato")
+        if vibrato is not None:
+            rate, depth = (vibrato.get(k) if isinstance(vibrato, dict) else None for k in ("rate", "depth"))
+            numbers = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (rate, depth))
+            if not numbers or rate <= 0 or not 0 <= depth <= 1 or set(vibrato) - {"rate", "depth"}:
+                raise SongError(f"{where}: `vibrato` needs a `rate` in Hz and a `depth` from 0 to 1")
+        bends = bend is not None or vibrato is not None
+        if bends:
+            setup.append(bend_message(ch, BEND_CENTRE))
 
         for loop in range(loops):
             base = loop * steps
@@ -161,9 +222,19 @@ def build(song):
                     # A note running past the end of the song is released at the end.
                     off = min(base + step + length, loops * steps)
                     events.append((off * step_dur, OFF, bytes([0x80 | ch, p, 0])))
-            for num, points in curves:
+            for number, points in curves:
                 for step, val in points:
-                    events.append(((base + step) * step_dur, CC, bytes([0xB0 | ch, num, val])))
+                    events.append(((base + step) * step_dur, CC, nrpn_message(ch, number, val)))
+            last = None
+            for i in range(steps * BEND_RESOLUTION if bends else 0):
+                t = (base + i / BEND_RESOLUTION) * step_dur
+                v = curve_at(bend_pts, i / BEND_RESOLUTION)
+                if vibrato:
+                    v += vibrato["depth"] * math.sin(2 * math.pi * vibrato["rate"] * t)
+                val = BEND_CENTRE + int(round(max(-1.0, min(1.0, v)) * 8191))
+                if val != last:
+                    events.append((t, CC, bend_message(ch, val)))
+                    last = val
 
     events.sort()
     return setup, events, loops * steps * step_dur
@@ -179,13 +250,15 @@ def play(midi, setup, events, duration, start=None):
     if start is None:
         start = time.monotonic() + 0.05  # let the sound settle before the first note
     time.sleep(max(0, start - time.monotonic()))
-    held = set()
+    held, bent = set(), set()
     try:
         for t, order, msg in events:
             delay = start + t - time.monotonic()
             if delay > 0:
                 time.sleep(delay)
             midi.send(*msg)
+            if msg[0] & 0xF0 == 0xE0:
+                bent.add(msg[0] & 0x0F)
             if order == ON:
                 held.add((msg[0] & 0x0F, msg[1]))
             elif order == OFF:
@@ -196,6 +269,8 @@ def play(midi, setup, events, duration, start=None):
     finally:
         for ch, note in held:
             midi.send(0x80 | ch, note, 0)
+        for ch in bent:  # never leave a track bent out of tune
+            midi.send(*bend_message(ch, BEND_CENTRE))
 
 
 VOICES = 8  # measured: a ninth note cuts the oldest one off dead
