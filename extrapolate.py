@@ -595,33 +595,48 @@ def stem_file(name, sid):
     return os.path.join(edir(name), "stems", f"{name}-{sid}.wav")
 
 
+STEM_TRIES = 3     # runs of one stem before giving up: the Digitone has dropped off USB mid-recording
+STEM_WAIT = 15     # seconds to let it come back
+
+
 def record_stems(name, listen=False):
-    """Record every stem of a passed trial that is not recorded yet. Each
-    trial's stems are one run of `digitone.py stems --sync`."""
+    """Record every stem of a passed trial that is not recorded yet.
+
+    Each stem is its own run of `digitone.py stems --sync`, which cuts it by
+    its sync click, so stems of separate runs line up as well as stems of
+    one. A run that fails costs one stem, not a trial's four, and is tried
+    again."""
     st = state(name)
     out = os.path.join(edir(name), "stems")
     for tid in sorted((t for t, v in st["trials"].items() if v == "passed"), key=lambda t: (generation(t), t)):
         want = {k: f"{tid}.{k}" for k in free_tracks(tid)}
         if generation(tid) == 0:
             want[tid] = tid                      # the seed is one of the song's own tracks
-        want = {k: sid for k, sid in want.items() if not os.path.exists(stem_file(name, sid))}
-        if not want:
-            continue
-        tmp = os.path.join(out, ".recording")
-        shutil.rmtree(tmp, ignore_errors=True)
-        os.makedirs(tmp)
-        print(f"recording stems {', '.join(sorted(want.values()))}...", flush=True)
-        cmd = [os.path.join(ROOT, "digitone.py"), "stems", os.path.join(tdir(name, tid), "trial.toml"), tmp,
-               "--sync", "--tail", str(st.get("tail", 4)), "--tracks", ",".join(sorted(want))]
-        r = subprocess.run(cmd + ([] if listen else ["--no-listen"]), capture_output=True, text=True, cwd=ROOT)
-        if r.returncode:
-            raise Failed(f"could not record the stems of trial {tid}: {(r.stderr or r.stdout).strip().splitlines()[-1]}")
-        for line in r.stderr.splitlines():
-            if line.startswith("warning: no sync click"):
-                print(line, flush=True)
-        for k, sid in want.items():
+        for k, sid in sorted(want.items(), key=lambda x: x[1]):
+            if os.path.exists(stem_file(name, sid)):
+                continue
+            tmp = os.path.join(out, ".recording")
+            cmd = [os.path.join(ROOT, "digitone.py"), "stems", os.path.join(tdir(name, tid), "trial.toml"), tmp,
+                   "--sync", "--tail", str(st.get("tail", 4)), "--tracks", k] + ([] if listen else ["--no-listen"])
+            for attempt in range(1, STEM_TRIES + 1):
+                shutil.rmtree(tmp, ignore_errors=True)
+                os.makedirs(tmp)
+                print(f"recording stem {sid}..." + (f" (try {attempt})" if attempt > 1 else ""), flush=True)
+                r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+                if not r.returncode:
+                    break
+                why = ((r.stderr or r.stdout).strip().splitlines() or ["no output"])[-1]
+                if attempt == STEM_TRIES:
+                    write_index(name)
+                    raise Failed(f"could not record stem {sid}: {why}\nThe stems recorded so far are kept: "
+                                 f"`./extrapolate.py stems {name}` carries on from here.")
+                print(f"stem {sid} failed ({why}); trying again in {STEM_WAIT} s", flush=True)
+                time.sleep(STEM_WAIT)
+            for line in r.stderr.splitlines():
+                if line.startswith("warning: no sync click"):
+                    print(line, flush=True)
             os.replace(os.path.join(tmp, f"track-{k}.wav"), stem_file(name, sid))
-        shutil.rmtree(tmp)
+            shutil.rmtree(tmp)
     write_index(name)
 
 

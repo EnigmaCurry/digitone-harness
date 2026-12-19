@@ -594,7 +594,9 @@ Other commands:
 ./extrapolate.py preview NAME 2 --bars 17:32 --only 2,3 --listen
 ```
 
-`make` carries on where it stopped. It takes `--backend opencode`,
+`make` carries on where it stopped, and so does `stems`: each stem is recorded in a run
+of its own and tried again if the run fails, so a Digitone that drops off USB
+for a moment (it has, twice, on 2026-12-19) costs one stem's time. It takes `--backend opencode`,
 `--model`, `--no-hardware` and `--listen` as `compose.py` does. Trials run
 one after another, because they share the Digitone.
 

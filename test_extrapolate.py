@@ -294,7 +294,9 @@ class MakeTest(Base):
         self.assertFalse(os.path.exists(record))
         extrapolate.record_stems("tide")
         calls = [json.loads(l) for l in compose.read(record).splitlines()]
-        self.assertEqual([c[c.index("--tracks") + 1] for c in calls], ["1,2,3,4", "2,3,4", "1,2,4", "1,2,3"])
+        self.assertEqual([c[c.index("--tracks") + 1] for c in calls],             # one run per stem
+                         ["2", "1", "3", "4", "2", "3", "4", "1", "2", "4", "1", "2", "3"])
+        self.assertEqual([os.path.basename(os.path.dirname(c[1])) for c in calls], ["2"] * 4 + ["2.1"] * 3 + ["2.3"] * 3 + ["2.4"] * 3)
         self.assertTrue(all("--sync" in c and "--no-listen" in c for c in calls))
         names = sorted(f for f in os.listdir(os.path.join(extrapolate.edir("tide"), "stems")) if f.endswith(".wav"))
         self.assertEqual(len(names), 1 + 3 + 9)     # the seed, its three, and three for each of those
@@ -302,7 +304,28 @@ class MakeTest(Base):
         self.assertIn("tide-2.3.1.wav", names)
         self.assertNotIn("tide-1.wav", names)       # track 1 of the song was not a seed in this run
         extrapolate.record_stems("tide")
-        self.assertEqual(len(compose.read(record).splitlines()), 4)
+        self.assertEqual(len(compose.read(record).splitlines()), 13)
+
+    def test_a_stem_that_fails_is_tried_again_and_the_others_are_kept(self):
+        record = os.path.join(self.tmp.name, "calls.jsonl")
+        fake = os.path.join(self.tmp.name, "digitone.py")
+        flag = os.path.join(self.tmp.name, "dropped")
+        with open(fake, "w") as f:      # the second run fails once, as when the Digitone drops off USB
+            f.write(FAKE_DIGITONE.format(python=sys.executable, record=record).replace(
+                "for t in tracks:", f"n = len(open({record!r}).readlines())\n"
+                f"if n == 2 and not os.path.exists({flag!r}):\n    open({flag!r}, 'w').close()\n"
+                "    sys.exit('OSError: [Errno 19] No such device')\nfor t in tracks:"))
+        os.chmod(fake, os.stat(fake).st_mode | stat.S_IXUSR)
+        self.args.seeds = "2"
+        extrapolate.cmd_make(self.args)
+        wait, extrapolate.STEM_WAIT = extrapolate.STEM_WAIT, 0
+        try:
+            extrapolate.record_stems("tide")
+        finally:
+            extrapolate.STEM_WAIT = wait
+        self.assertEqual(len(compose.read(record).splitlines()), 5)      # four stems, one of them twice
+        names = [f for f in os.listdir(os.path.join(extrapolate.edir("tide"), "stems")) if f.endswith(".wav")]
+        self.assertEqual(len(names), 4)
 
 
 class SyncTest(unittest.TestCase):
