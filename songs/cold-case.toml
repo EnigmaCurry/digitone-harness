@@ -1,0 +1,177 @@
+# Cold Case
+#
+# Cyber-noir in E minor: a detective working late under neon and rain.
+# Em(add9) | Cmaj7 | Am7 | Bsus4 -> B, four bars, over and over.
+#   bars 1-4    pad and arpeggio
+#   bars 5-8    the bass pulse comes in
+#   bars 9-16   lead melody
+#   bars 17-20  breakdown: pad and bass only
+#   bars 21-24  the arpeggio returns
+#   bars 25-32  lead melody again
+#   bars 33-36  pad and arpeggio alone
+#   bar 37      one last Em
+#
+# Tempo: the delay's echo at delay_time 19 measured 436 ms. At 103.3 bpm that
+# is three steps (a dotted eighth), so the arpeggio's echoes fill in the
+# sixteenths it leaves empty.
+#
+# LFO rates come from the README's formula and assume the Digitone's own tempo
+# is about 81.5 bpm: cycle = 376 s / ((speed - 64) * 2^mult).
+
+bpm = 103.3
+steps = 592
+
+[fx]
+delay_time = 19
+delay_feedback = 48
+delay_mix = 115
+delay_width = 100
+reverb_decay = 95
+reverb_mix = 110
+chorus_mix = 100
+
+# Lead: a glassy bell-like voice. Eight bars, two phrases; the second climbs.
+[track.1]
+repeat = 128
+play = [[128, 256], [384, 512]]
+notes = [
+  [0,   "B4",  6, 95],  [6,   "E5",  2, 80], [8,   "F#5", 8, 100],   # Em
+  [16,  "G5", 10, 100], [26,  "F#5", 2, 80], [28,  "E5",  4, 85],    # C
+  [32,  "E5",  6, 95],  [38,  "C5",  2, 80], [40,  "A4",  8, 90],    # Am
+  [48,  "B4",  8, 90],  [56,  "D#5", 4, 85], [60,  "F#5", 4, 90],    # B
+  [64,  "B5", 10, 105], [74,  "A5",  2, 80], [76,  "G5",  4, 90],    # Em
+  [80,  "E5",  6, 95],  [86,  "G5",  2, 80], [88,  "C6",  8, 105],   # C
+  [96,  "A5",  6, 100], [102, "G5",  2, 80], [104, "E5",  8, 95],    # Am
+  [112, "F#5", 8, 95],  [120, "D#5", 4, 85], [124, "B4",  4, 85],    # B
+]
+
+[track.1.sound]
+volume = 112
+a_level = 45
+ratio_a = 6
+a_decay = 50
+a_end = 15
+harmonics = 70
+amp_decay = 70
+amp_sustain = 50
+amp_release = 30
+delay_send = 105
+reverb_send = 85
+# LFO 1: light tremolo, about 5 Hz.
+lfo1_dest = 72
+lfo1_speed = 123
+lfo1_mult = 5
+lfo1_depth = 72
+# LFO 2: slow drift across the stereo field, one cycle in about 8 s.
+lfo2_dest = 71
+lfo2_speed = 111
+lfo2_mult = 0
+lfo2_depth = 80
+
+# Bass: a driven pulse on the eighths, jumping the octave in a 3-3-2 pattern.
+[track.2]
+repeat = 64
+play = [[64, 512], [576, 577]]
+notes = [
+  [0,  "E2", 1, 115], [2,  "E2", 1, 85], [4,  "E2", 1, 90], [6,  "E3", 1, 105],
+  [8,  "E2", 1, 90],  [10, "E2", 1, 85], [12, "E3", 1, 105], [14, "E2", 1, 90],
+  [16, "C2", 1, 115], [18, "C2", 1, 85], [20, "C2", 1, 90], [22, "C3", 1, 105],
+  [24, "C2", 1, 90],  [26, "C2", 1, 85], [28, "C3", 1, 105], [30, "C2", 1, 90],
+  [32, "A1", 1, 115], [34, "A1", 1, 85], [36, "A1", 1, 90], [38, "A2", 1, 105],
+  [40, "A1", 1, 90],  [42, "A1", 1, 85], [44, "A2", 1, 105], [46, "A1", 1, 90],
+  [48, "B1", 1, 115], [50, "B1", 1, 85], [52, "B1", 1, 90], [54, "B2", 1, 105],
+  [56, "B1", 1, 90],  [58, "B1", 1, 85], [60, "B2", 1, 105], [62, "D#2", 1, 95],
+]
+
+[track.2.sound]
+a_level = 75
+a_decay = 45
+a_end = 20
+feedback = 22
+drive = 50
+filter_freq = 60
+filter_depth = 78
+filter_decay = 40
+filter_sustain = 20
+filter_reso = 25
+amp_decay = 40
+amp_sustain = 60
+amp_release = 10
+# LFO 1: the filter opens and closes over about 8 bars (19 s), free-running.
+lfo1_dest = 55
+lfo1_speed = 84
+lfo1_mult = 0
+lfo1_depth = 75
+
+# Pad: three lines that hold their common notes (the Digitone has 8 voices).
+# Em: E B G | C: E C G | Am: E C A | Bsus4: E B F#, then the E falls to D#.
+[track.3]
+repeat = 64
+notes = [
+  [0,  "G4",  29, 80], [32, "A4",  13, 80], [48, "F#4", 13, 80],   # top
+  [0,  "B3",  13, 80], [16, "C4",  29, 80], [48, "B3",  13, 80],   # middle
+  [0,  "E3",  53, 80], [56, "D#3",  6, 80],                        # bottom
+]
+
+[track.3.sound]
+volume = 120
+mix = 40
+a_level = 35
+ratio_a = 2
+b_level = 30
+ratio_b = 1
+detune = 30
+filter_freq = 64
+filter_reso = 20
+amp_attack = 55
+amp_release = 45
+chorus_send = 100
+reverb_send = 90
+# LFO 1: filter sweep, one cycle in about 4 bars (9.4 s).
+lfo1_dest = 55
+lfo1_speed = 104
+lfo1_mult = 0
+lfo1_depth = 76
+# LFO 2: slow pan, one cycle in about 6 s.
+lfo2_dest = 71
+lfo2_speed = 127
+lfo2_mult = 0
+lfo2_depth = 88
+
+# Arpeggio: metallic plucks in a 3-3-2 rhythm; the delay fills the gaps.
+[track.4]
+repeat = 64
+play = [[0, 256], [320, 577]]
+notes = [
+  [0,  "E5",  1, 90], [3,  "B4", 1, 65], [6,  "G5", 1, 80], [8,  "F#5", 1, 85], [11, "B4", 1, 65], [14, "E5",  1, 75],
+  [16, "E5",  1, 90], [19, "C5", 1, 65], [22, "G5", 1, 80], [24, "E5",  1, 85], [27, "C5", 1, 65], [30, "B4",  1, 75],
+  [32, "E5",  1, 90], [35, "C5", 1, 65], [38, "A5", 1, 80], [40, "G5",  1, 85], [43, "C5", 1, 65], [46, "E5",  1, 75],
+  [48, "F#5", 1, 90], [51, "B4", 1, 65], [54, "E5", 1, 80], [56, "D#5", 1, 85], [59, "B4", 1, 65], [62, "F#5", 1, 75],
+]
+
+[track.4.sound]
+volume = 100
+a_level = 70
+ratio_a = 7
+a_decay = 25
+a_end = 0
+b_level = 30
+b_decay = 20
+b_end = 0
+filter_freq = 75
+filter_reso = 35
+amp_decay = 30
+amp_sustain = 0
+amp_release = 20
+delay_send = 120
+reverb_send = 55
+# LFO 1: auto-pan, about 0.6 s per cycle.
+lfo1_dest = 71
+lfo1_speed = 103
+lfo1_mult = 4
+lfo1_depth = 110
+# LFO 2: the filter drifts open and shut over about 16 bars (38 s).
+lfo2_dest = 55
+lfo2_speed = 74
+lfo2_mult = 0
+lfo2_depth = 80
