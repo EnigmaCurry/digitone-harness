@@ -3,9 +3,11 @@
  "hardware": true,
  "done": {
   "concept": "passed",
-  "palette": "passed"
+  "palette": "passed",
+  "section:1": "passed",
+  "section:2": "passed"
  },
  "template": "underscore",
  "underlay_db": -12,
- "awaiting": "compositions/starwitch-ch1/previews/audition.wav (after palette)"
+ "awaiting": "compositions/starwitch-ch1/the section recordings in previews/ (NAME.mix.wav is the section under the voice) (after section:2)"
 }

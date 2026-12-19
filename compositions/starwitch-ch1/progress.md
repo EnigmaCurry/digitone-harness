@@ -186,6 +186,171 @@ music's speech band and the narrator's (6 is needed).
   alone, the delay, `FAR` close and dry, `WALL` quiet and dry (`whisper`),
   `c.breathe`, the pad's three-note chords.
 
+## 2026-12-19: section 1, `credits`
+
+**What this stage did.** Wrote `sections/01_credits.py` (25 bars,
+0:00–0:25) and `continuity.md`. Three previews. The build has no PROBLEM
+lines; voices up to 4.
+
+By design: the drone G1 fades in over bars 1–6 (`volume` 22 → 64); a single
+pad note, G2, from bar 5; VERDICT once in the bass, slowed to a phrase per
+note (Db2 at bar 9, G1 at bar 13, the drone notes crossing by 2 steps so
+the floor moves without a gap); the pad gains its fifth (D3) on the arrival
+at bar 13; the pad's filter makes one arch over the section (40 → 50 at
+bar 13 → 47). Everything stops at bar 22 step 0 (0:21) with a short
+release. Tracks 1 and 4 are silent.
+
+**Measured (third take, the one in `previews/credits.wav`).**
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 0:00–0:21 | 2 | −34.4 (ladder −35) | −53.9 | 40.3 |
+| 0:21–0:25 | 1 | −49.4 (ladder below −45) | −66.1 | voice silent |
+
+Peak −24.5 dBFS. No clicks. The fade measures −54.6, −47.8, −44.4, −41.5,
+−37.6, −35.1 over bars 1–6, then −34 held; the Db bars are at the same
+level as the G bars (−34.0 against −34.0) with about 11 dB more in the mid
+band, which is the Db's raised `a_level` and its higher pitch. The stop:
+bar 21 −33.4, bar 22 −48.3, bar 23 −91.9, bars 24–25 digital silence. The
+analyzer lists "silent: bars 23, 24, 25" and "level changes by −15 dB at
+bar 22"; both are the cue.
+
+The first take, at drone velocity 76, measured −30.1 for the row: louder
+than the ladder's 3. The velocities are now 38 (drone) and 46/40 (pad).
+
+**Changed in the plan, and why.**
+
+- `arrangement.md`, `credits`: the pad is G2 alone until bar 13 and G2+D3
+  after, not G2+D3 from bar 5. Under the Db a held D3 would be a minor
+  ninth; G2 alone is the tritone, the Queen's interval, and the fifth then
+  arrives with the G.
+- `arrangement.md`, `credits`: **there is no reverb tail after 0:21.** The
+  plan said only the tail would be left. Measured twice (pad send 50, and
+  ramped to 112): nothing. The dark pad is two near-sines at 98 and 147 Hz
+  and the reverb returns almost none of it, presumably because of
+  `reverb_highpass` 24. The silence at 0:21–0:25 is real silence.
+
+**What I am unsure of.**
+
+- Whether the pad is heard at all. Its entry at bar 5 does not show in the
+  level (the fade-in covers it); the D3 at bar 13 raises the level by
+  about 1 dB and the peak by 2.5. By the numbers it is 5 to 6 dB under the
+  drone.
+- Whether a floor at −34 dBFS, which is −46 after the mix's −12, and almost
+  all below 150 Hz, is audible under the voice on small speakers. This is
+  the ladder's bottom, which the palette stage set by judgement.
+- Whether the Db → G fall reads as two notes or as a slow wobble: each
+  note has the drone's one-second attack.
+- The stop is abrupt by design (about 0.1 s). Nobody has heard whether it
+  sounds like a cut or like a fault.
+
+**What `kneeling` should know.**
+
+- `continuity.md` has the full state. In short: tracks 2, 3, 4 are exactly
+  in `DRONE`, `PAD`, `FAR`; **track 1 is already in `IMPACT`** (set in
+  `credits` bar 24), so the hit at 0:25 needs no state change before it;
+  track 3's drive is 0 and `kneeling` must set it for its first chord.
+- `credits` holds about −33 dBFS in its last nine bars. The row 0:25–0:31
+  (energy 3, ladder −32) must measure above the credits row's −34.4.
+- A reverb tail needs content above the reverb's high-pass. Do not count
+  on the clean pad or the drone to leave one.
+
+## 2026-12-19: section 2, `kneeling`
+
+**What this stage did.** Wrote `sections/02_kneeling.py` (33 bars,
+0:25–0:58), added its entry to `continuity.md` and an "as composed"
+paragraph to `arrangement.md`. Two previews. The build has no PROBLEM
+lines; voices up to 5.
+
+By design: at bar 1 (0:25) an impact, the drone G1 and G2+D3 with a little
+drive (track 3 part of the way from `PAD` to `WALL`), all on step 0, out
+of `credits`' silence. Over bars 2–6 the drive, FM depth and level go out
+of the held chord and it becomes the pad. From bar 7 (0:31) the heartbeat,
+once a measure; from bar 19 once a bar. The drone's `volume` dips every 3
+bars from bar 9, deeper as it goes, until bar 27. The pad adds Ab2 in bars
+15–26, loses its D3 in bars 19–26 and gets it back at bar 27. From bar 30
+nothing moves; the last heartbeat is bar 33.
+
+**Measured (second take, `previews/kneeling.wav`).**
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 0:25–0:31 | 3 | −30.1 (ladder −32) | −43.7 | 30.4 |
+| 0:31–0:58 | 5 | −26.3 (ladder −26) | −51.1 | 36.8 |
+
+Peak −15.8 dBFS. No clicks listed. The hit bar is −25.6 (peak −16.7) and
+bars 2–6 are −31.5 to −32.5. In bars 7–18 the bars with a heartbeat are
+about −26 and the bars between about −28.5; from bar 19 every bar is
+−25.3 to −26.2, the lower ones where a tremor dip falls. The second after
+the section ends, with nothing played, is −38.0 (the drone's release).
+The air band is empty throughout (−60, the recording's floor).
+
+The first take (impact velocity 72, chord 64, drone `volume` 76 to 82)
+measured −29.1 and −24.8: both hot. Velocities and the drone's `volume`
+were lowered for the second.
+
+The first row is 2 dB over the ladder and I left it: it is one hit and
+five quiet bars, and a hit lowered until the row averages −32 would be
+quieter than a single heartbeat bar. It is 4.5 dB over `credits`' row and
+3.8 under the next.
+
+**Changed in the plan, and why.** `arrangement.md`, `kneeling`: an "as
+composed" paragraph. The differences from the plan: the D3 leaves in bars
+19–26 (the plan kept the fifth under the Ab; with it gone the pad is only
+the semitone while the pulse is doubled, and its return at bar 27 is the
+section's one release); a stray heartbeat in bar 18; the pad stops half a
+bar before the cut. Nothing else in the plan changed.
+
+**What I am unsure of.**
+
+- **Bar 25, the bar before the hit, is not empty in the recording**: −42.4
+  with a peak of −17.4 in the first take, −59.1 with a peak of −23.5 in
+  the second. I believe this is the front of the impact falling a few
+  milliseconds before the analyzer's bar line (the amount differs between
+  takes, and the only things the score does there are parameter sets on
+  two silent tracks, which would be the same each time), not a sound
+  before the cue. I could not check it with `tools/win.py`: running it
+  was not permitted in this session. Someone who can should measure
+  `previews/kneeling.wav` in windows of an eighth of a bar across bar
+  25/26.
+- **Whether the pad is heard at all.** At `volume` 52 it is about 10 dB
+  under the drone by design, and neither the Ab entering (bar 15) nor the
+  D3 leaving (bar 19) shows in the level or the bands. The semitone is the
+  only harmonic event in 27 bars; if it is inaudible, raise track 3's
+  `PAD_VOLUME` (speech band is 37 dB clear, there is room).
+- **Whether the tremor is felt.** Measured it is about 1 dB per dip. It
+  may be too little to notice or, under a voice, exactly enough.
+- **The impact at velocity 60** is the first percussive sound of the
+  piece and is far from `flood`'s. Whether it is heavy enough to open the
+  chapter under the title, nobody knows.
+
+**For the listener: `previews/kneeling.mix.wav`** (the score under the
+voice, from 0:23).
+
+| Time | What | Listen for |
+|---|---|---|
+| 0:25 | One impact with a low chord, on "Episode 1" | Does it land on the word, or early or late? Is it a hit or a thump? Too loud under the title, or too polite? |
+| 0:26–0:31 | The chord ringing, its edge going out | Is anything heard here but a hum? |
+| 0:31 | Heartbeat, every two seconds | **Is it heard at all** on your speakers (it is a 49 Hz sine)? Does it read as a heart? |
+| 0:39–0:51 | A note a semitone above the pad's | Can you hear the harmony tighten, or only the drone? |
+| 0:43–0:58 | Heartbeat every second | Does the doubling register as dread tightening, or as a metronome? Does the drone's slow tremble help or is it invisible? |
+| 0:58 | The recording ends where `flood` will cut in | Does the last second feel like something about to be interrupted? |
+
+**What `flood` should know.**
+
+- `continuity.md` has the full state. Track 1 is in `HEART` and silent
+  from bar 33 step 5; track 3 is silent from about bar 33 step 6 and is
+  `PAD` with `volume` 52, `filter_freq` 47, `amp_release` 30. Set
+  `IMPACT` and `WALL` at local step −1 (setting a state one step before a
+  boundary was done here and measured as working). Track 2 holds the drone
+  to the boundary at `volume` 73.
+- Everything so far has been on a bar line and below 300 Hz, with the air
+  band empty. THRONE's fractional steps and the shriek have the whole
+  contrast to themselves.
+- The Ab has been heard only as a held pad note (Ab2). THRONE's Ab1 is
+  its first appearance as a move in the bass.
+- The impact here was velocity 60. `flood`'s can be full.
+
 ## Harness wishes
 
 - Outline cues inside a row have no time. The subtitle file the outline was

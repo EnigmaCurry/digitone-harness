@@ -67,8 +67,10 @@ warm chord (18), a motor and its echo (19), two metres at once (20), a fall
 
 ## 1. credits (25 bars, 0:00–0:25)
 
-**Tracks.** 2: `drone` on G1, fading in over bars 1–6. 3: `pad`, G2+D3,
-very dark, from bar 5. 4: silent. 1: silent. Voices: 3.
+**Tracks.** 2: `drone` on G1, fading in over bars 1–6. 3: `pad`, very
+dark: G2 alone from bar 5, D3 added at bar 13 (as composed: under the Db
+the lone G2 is the tritone, and the fifth arrives with the G). 4: silent.
+1: silent. Voices: 3.
 
 **Harmony and rhythm.** G, no pulse. The one event is VERDICT, slow and
 soft, in the bass: Db2 at bar 9, falling to G1 at bar 13 (the drone note
@@ -78,8 +80,9 @@ leaves room for: the listener cannot yet know what it is.
 
 **Cues.** 0:21 (bar 22, step 168): **everything stops dead.** Drone and pad
 end on that step with a short release. Bars 22–25 contain no notes: the
-music stops with the narrator, and only the reverb tail is left. By design
-this row (energy 1) measures near silence.
+music stops with the narrator. By design only the reverb tail was to be
+left; measured, there is none (the dark pad puts almost nothing into the
+reverb), so bars 23–25 are real silence and the row measures −49.4 dBFS.
 
 **Sound.** Reverb long and wide (process E starts at its widest but
 quiet). No drive anywhere.
@@ -107,6 +110,16 @@ tremor of level by automation (not LFO), and the pad adds Ab2 against the
 G2 in bars 15–26 (the flattened second, held, close, narrow: claustrophobia)
 and returns to G2+D3. The level 5 here is low-frequency mass: bass and
 heartbeat. The pad stays under 300 Hz.
+
+*As composed:* the chord at bar 1 is part of the way to `wall` (drive 45,
+`a_level` 60), held, and becomes the pad while it sounds (drive out by bar
+6). The pad's D3 is taken away in bars 19–26, so that with the doubled
+heartbeat only G2 and Ab2 are left, and comes back at bar 27 when the Ab
+is let go. One stray heartbeat (a lub alone) in bar 18, before the pulse
+doubles. The tremor is a dip in the drone's `volume` every 3 bars from bar
+9, deepening until bar 27. The pad stops half a bar before the cut (bar 33
+step 4) so that `flood` can set `wall` on a silent track; the drone and
+the heartbeat run to the boundary. Measured: rows −30.1 and −26.3 dBFS.
 
 **Motifs.** Process A begins: the bar line is first heard as a heartbeat.
 
