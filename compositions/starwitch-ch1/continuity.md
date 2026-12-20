@@ -783,3 +783,136 @@ key but G; VERDICT named (dry, alone, bass and guitar in octaves:
   −30.4 to −31.3 a bar (`tools/win.py`; −34.0 in bar 28, which has no
   pickup): the ladder's 3 to 4, on one pitch. It is heard, but it is one
   note: the guitar should be in from `verdict`'s first step.
+
+## State at the end of `verdict` (5:33, song bar 334)
+
+Written 2026-12-19. Measured values are from the second take of the
+section, `previews/verdict.wav`, and `tools/win.py` on it.
+
+**Harmony and tonal centre.** G to the end, and the next floor named from
+above. Bars 1–33: the G round on the muted guitar, a root a measure in
+octave 3 (G G Ab G | G G Db G, then G G Ab G | G G and Db for five bars,
+not falling). Bars 34–41: **VERDICT**, Db (Db2, Db3, Db4) for two bars,
+G (G1, G2, G3) for two, and the G ringing. Bars 42–53: G and Ab, a root a
+bar, then G. Bars 56–61: G2 held in the bass, G3 and Ab4 picked, and
+TEARS above them in a new key: **E5, D5, C#5**. The last picked note,
+Ab4 (bar 61 step 2 to step 7), sounded under the C#5 as G#4, its fifth.
+From bar 62 the only pitch is C#5. First E natural in the piece; no B,
+no F#. The G is never resolved to: it stops.
+
+**Last phrase of each track.**
+
+- 1 (the kit, soft): the groove's lub-dub, snare, dub in bars 42–49; a
+  heartbeat (kick G1, steps 0 and 3) at bars 50, 52 and **54** (velocities
+  62 and 42 at bar 54). Silent since bar 54 step 4.5.
+- 2: `LEFT` plucks on G2 in bars 50–55 (bar 55: steps 0 and 3, the
+  heart's rhythm); then `LINE`: G2 at bar 56 and bar 58 (14 steps,
+  velocity 90) and **G2 at bar 60 step 0, 6 steps, velocity 80**. Silent
+  from about bar 60 step 7.5.
+- 3 (`CLEAN`): G3 at bars 56, 58, 60 step 0 (5 steps; 90, 90, 80) and Ab4
+  at bars 57, 59, 61 step 2 (5 steps; 84, 84, 78). The last note ends at
+  **bar 61 step 7**. Silent from bar 62 (release 16, about a step).
+- 4 (`FAR`): E5 at bar 57 (14 steps, velocity 56), D5 at bar 59 (52),
+  **C#5 at bar 61 step 0, velocity 48, held 38 steps: to `hull` bar 1
+  step 6**.
+
+**Ringing into `hull`.** The C#5 on track 4, a held note for six steps of
+`hull`, then its release (70: about half a second, to roughly `hull` bar 2
+step 3) and its reverb (send 112, decay 112). Nothing else: tracks 1, 2
+and 3 have been silent for three bars and more. Measured: bar 62 −39.5,
+bar 63 −43.8, bar 64 −46.7 (speech band a dB under each); L−R −1.8, −1.2,
+−0.7. The preview stops the note at the boundary, so what rings past it
+is not measured.
+
+**Rhythmic cycles and their phase.**
+
+- The measure: restarted at bar 42 (5:10). Measures are bars 42–43 …
+  60–61, 62–63, and bar 64 is the first bar of the next: **`hull`'s bar 1
+  is the second bar of a measure on this grid.** Nothing has struck the
+  grid since bar 61 step 2, and nothing at all since the bass of bar 60
+  was on a bar line. `hull` starts its own.
+- CELL: the chug's accents in every measure of bars 1–32; the groove's
+  accents and bass in bars 42–49; the bass alone in bars 50–54. In bars
+  56–61 only CELL's first and third hits (steps 0 and 10 of the measure):
+  the figure at its barest, as in `dragged` bars 1–2.
+- TEARS: a note every 16 steps from bar 57, on the *second* bar of each
+  measure: the C#5 began at bar 61 step 0. A fourth note would fall on
+  `hull` bar 2.
+- The heart: every bar in bars 42–49, every second bar 50–54, then the
+  bass plays its rhythm once (bar 55) and it is gone.
+- The lean is finished (entries at local steps 50.5, 61.5, 74.5 and
+  113.5, 126.5, 143.5). THRONE was not played.
+
+**Automated parameters at the boundary.** One line ends exactly on the
+boundary (track 4 `volume`); nothing runs past it.
+
+| Track | Parameter | Value | Note |
+|---|---|---:|---|
+| 1 | `volume`, `drive` | 100, 20 | the soft kit, as `surge` left it; `a_level` 40 |
+| 1 | everything else | `KIT`, on the **kick's** four parameters | the last snare was at bar 49 step 0. `hull` has no track 1 |
+| 2 | every key | `LINE` | set at bar 55 step 6 (`volume` 60, `a_level` 80, drive 35, release 20, no sends). For the hum `hull` must set `DRONE` (every key) |
+| 3 | `volume` | 76 | `CLEAN` has 72 |
+| 3 | `reverb_send` | **84** | `CLEAN` has 30 |
+| 3 | everything else | `CLEAN` | set at bar 54 step 0; `delay_send` 0, `a_level` 50, filter 127 |
+| 4 | `volume` | **40** | 62 for TEARS, ramped 62 → 40 over bars 62–64, ending on the boundary. `FAR` has 46 |
+| 4 | `pan` | **50** | set at bar 60 step 7 (`FAR` has 64): at 64 the C#5 alone measured 5 dB heavier on the right, at 50 within 2 dB |
+| 4 | everything else | `FAR` | reverb send 112. **A note is sounding** until about `hull` bar 2 step 3: change nothing but level before then |
+| fx | `reverb_decay` | **112** | ramped 100 → 112 over bars 54–59 (`REVERB_VAST`) |
+| fx | everything else | `FX_START` | `reverb_highpass` 24, `delay_feedback` 36 |
+
+No bend anywhere. No delay send was used in this section.
+
+Track 3's path through the section: `MUTED` at `volume` 114, filter 87 →
+91 (bars 1–33); `NAMED` (in `08_verdict.py`: attack 14, full sustain,
+release 16, `a_level` 86, drive 90, filter 68, `volume` 86, dry) at bar
+33 step 6, cleaned over bars 38–40 to drive 30, `a_level` 78, filter 100,
+`volume` 58; `GROOVE` with filter 72 at bar 41 step 6, opening to 77 over
+bars 49–52; `CLEAN` at bar 54.
+
+**Effects.** `FX_START` with `reverb_decay` 112. In the reverb: the three
+tears and the last three measures of the clean guitar (send 84).
+
+**Levels measured.** Row 4:29–5:10: **−26.4 dBFS, speech band −29.1,
+15.0 dB under the voice** (ladder's 4: −27 and −30). Bars 1–33 −27.2 and
+−29.3; the stuck Db (bars 29–32) −27.2 and −28.4; bar 33's second half
+−34.8; VERDICT's Db −23.6 and −27.2, its G −22.8 and −27.2; the ringing G
+−22.6 and −28.9 (bars 38–39), −26.4 and −33.9 (bars 40–41). Row
+5:10–5:30: **−24.9, speech band −29.6, 16.0 under** (5 to 2). The groove
+−23.0 and −28.9; bars 50–53 −25.9 and −29.5; bar 54 −26.8 and −30.4; bar
+55 −28.1 and −31.4; bars 56–61 −27.4 and −30.4. Bars 62–64: −39.5,
+−43.8, −46.7. Section peak −8.2 dBFS (the groove, a kick with an
+accent). No clicks listed. The first bars are level with `surge`'s last
+(−27.2, then −26.8).
+
+**Heard so far, and held back.** New here: the muted guitar walking the
+round, with a pickup that steps ahead; the SWISH arriving and turning;
+the lean against a band that moves; VERDICT alone and named (guitar and
+bass in octaves, driven, dry, 5:02); the `kneeling` groove taken apart
+layer by layer; the heart's rhythm on a pitched bass; TEARS in a key
+that is not the Queen's; a single note with nothing under it; the reverb
+at decay 112 since `flood`. Still held back: everything listed at the end
+of `surge` except VERDICT named; the hum (`DRONE`); the figure's open
+shape and any true ninth; the figure at half speed; MASTS on track 4;
+C# as a bass note; any drum on the ship.
+
+**What `hull` is expected to do first.**
+
+- Its bar 1 step 0 (5:33): the hum enters **under the ringing C#5**
+  (C#1 with C#2, `DRONE`). Track 2 is in `LINE` and has been silent since
+  bar 60: set `DRONE` at local step −2 or earlier; with its one-second
+  attack the hum is not at level until bar 2.
+- **The voice starts speaking at 5:33 and `hull`'s row is energy 3.** The
+  hum is not in the speech band, and the C#5 is fading (about −47 by the
+  boundary): the figure, planned from bar 3, should start sooner (bar 1
+  or 2), or the first two seconds under the voice are a low note alone.
+- Track 3 is `CLEAN` at `volume` 76 with reverb send 84, silent, ready:
+  the first figure needs nothing set. The open figure is about 2 dB
+  hotter in the speech band than the squeezed one at the same `volume`
+  (`instruments.md`).
+- Track 4: leave it alone until about bar 2 step 3, except its level.
+  Its `volume` is 40 and its `pan` 50: for the MASTS notes set `FAR`'s 46
+  (or more) and decide the pan by measurement: the C#5 of bar 9 is the
+  same pitch that leaned right at pan 64.
+- The reverb's decay is already 112; `reverb_highpass` is still 24.
+- The G was not resolved. C#5 over the last G2 was a tritone: the hum's
+  C# under the same C#5 is the first octave on the new floor.

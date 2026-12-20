@@ -689,6 +689,46 @@ the next floor is announced from above. C: the figure's top note changes
 its meaning. D: the Queen's last drive until `monolith`. E: dry, then
 opening.
 
+**As composed** (2026-12-19; measured, second take: row 4:29–5:10 −26.4,
+speech band −29.1, 15.0 dB under the voice; row 5:10–5:30 −24.9, speech
+band −29.6, 16.0 under; peak −8.2). Differences from the plan above:
+
+- **The chug's pickup steps to the next root** (step 14 of the measure
+  before a change is already on the new note): the walking is heard as a
+  step taken, not only as a root changing. The guitar is `MUTED` at
+  `volume` 114, filter 87 → 91 by bar 29.
+- **The leans are at bars 7–12 and 15–20** (entries at bar 7 step 2.5 and
+  bar 15 step 1.5; spacings 11/13 and 13/17 steps), so that her Ab is
+  over the band's G both times. The bass plucks one note a measure where
+  she is not leaning (`surge`'s `LEFT`), including the Db3 of bar 13 and
+  the Ab2 of bar 21; from bar 23 it also plays CELL's third hit. The
+  first lean's last G swells in the voice's pause at 4:39.
+- The SWISH of 4:29 comes from the left and far to the centre and dry
+  (the reverse of 3:13). The two of 4:51 are 12 steps each, starting at
+  bar 23 step 0 and bar 24 step 7, left to right and back.
+- **The stuck Db loses its accents** (98, 95, 92 while the notes between
+  rise 72, 75, 78): Db4 measured 1.5 dB hotter in the speech band than
+  G3. Bar 33: three notes, then steps 5–7 empty on every track.
+- **VERDICT** is Db3+Db4 then G2+G3 on track 3 (`NAMED` in the section
+  file: `dragged`'s march sound, dry, `volume` 86) over Db2 and G1
+  (`VERDICT_BASS` at `volume` 56). Measured −23.6 and −22.8 with the
+  speech band at −27.2. The G is held to bar 41 step 3 while its drive
+  goes to 30 (not out: with drive 10 the ringing G got *louder* and left
+  the band) and the filter opens to 100.
+- **A heartbeat under the ringing G** (bars 38 and 40).
+- The groove of 5:10 is `kneeling`'s bars 23–30 (lub-dub, snare-dub).
+- **Bars 50–55: the bass is on G2 in `LEFT`**, not an octave down; in bar
+  55, with the kick gone, it plays the heart's rhythm (steps 0 and 3).
+- **The figure's measures are bars 56–57, 58–59, 60–61**: G3 on bars 56,
+  58, 60 and Ab4 on bars 57, 59, 61 at step 2. The last Ab4 (bar 61 step
+  2 to step 7) sounds *under* the C#5, as its fifth; the last picked note
+  is therefore in bar 61, not bar 60. The bass is `LINE`: G2 held in bars
+  56–57 and 58–59, six steps in bar 60.
+- The C#5 is held to `hull` bar 1 step 6; its `volume` falls 62 → 40 over
+  bars 62–64 and its `pan` is 50 (at 64 it measured 5 dB to the right).
+- The reverb opens by `reverb_decay` only, 100 → 112 over bars 54–59; the
+  clean guitar's send is 84.
+
 ## 9. hull (54 bars, 5:33–6:27)
 
 Energy 3. Space: cold, stately, vast. The figure opens and slows.

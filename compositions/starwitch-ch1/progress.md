@@ -1465,7 +1465,130 @@ played); track 3 is in `MUTED`, silent, ready; track 4 is `SWISH_STATE`;
 nothing rings over and nothing is moving. Bar 31 was the first bar of a
 measure, so `verdict` starts its own grid.
 
+## 2026-12-19: section 8, `verdict`
+
+"Measured" is from recordings of this stage; nobody has listened to it.
+`state.json` has no feedback from the listener, so nothing here answers
+any.
+
+**What this stage did.** Wrote `sections/08_verdict.py` and the `verdict`
+entry of `continuity.md`; added "As composed" to `verdict` in
+`arrangement.md`. Two previews of the section. The build has no PROBLEM
+lines.
+
+By design:
+
+- **Bars 1–33 (4:29):** SWISH arriving on the step (from the left and
+  far, to the centre and dry). The muted guitar of `whisper`, walking:
+  8ths on one string following the G round, a root a measure, the pickup
+  already on the next root. Soft kick and rim; the bass plucks a note a
+  measure. The Queen's lean on the growling bass twice (bars 7–12,
+  15–20), her Ab over the band's G; the first one's last note swells in
+  the pause at 4:39. Two short SWISHes at 4:51. The second round stops
+  on its Db for five bars; bar 33 is cut after step 4.
+- **Bars 34–41 (5:02):** VERDICT: Db two bars, G two bars, guitar and
+  bass in octaves, driven, dry, nothing else. The G rings, most of its
+  drive goes out, and a heartbeat comes back under it.
+- **Bars 42–61 (5:10):** the `kneeling` groove with a root a bar, taken
+  apart: snare and accents (bar 50), the guitar (54), the kick (55, where
+  the bass plays the heart's rhythm), then the clean guitar's G3 and Ab4
+  over a held G2, and TEARS in C# (E5 5:25, D5, C#5), the last Ab4
+  sounding under the C#5 as its fifth.
+- **Bars 62–64 (5:30):** the C#5 alone, fading, held six steps into
+  `hull`. The music does not stop with the recording's silence.
+
+**Measured** (second take).
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 4:29–5:10 | 4 | −26.4 (ladder −27) | −29.1 (ladder −30) | 15.0 |
+| 5:10–5:30 | 5 to 2 | −24.9 | −29.6 | 16.0 |
+
+Peak −8.2. No clicks listed; the one "problem" line is the 16 dB drop at
+5:30, which is the cue. By passage (`tools/win.py`; level and speech
+band): bars 1–33 −27.2 and −29.3; VERDICT −23.6 / −27.2 (Db) and −22.8 /
+−27.2 (G); the ringing G −22.6 / −28.9, then −26.4 / −33.9; the groove
+−23.0 / −28.9; bars 50–53 −25.9 / −29.5; bars 54 and 55 −26.8 / −30.4
+and −28.1 / −31.4; bars 56–61 −27.4 / −30.4; bars 62–64 −39.5, −43.8,
+−46.7. The SWISHes measure in the air band (bars 1–3 rising −38, −33,
+−30; bars 23–26 −33 to −39) and hardly at all in left-minus-right (at
+most 1.1 dB).
+
+What the takes showed:
+
+- Take 1: the row 4:29–5:10 was −24.9, too loud for a 4, because of
+  VERDICT (−21.6 and −20.7, the bass at `volume` 70). And **the ringing G
+  got louder as its drive went out** (−19.6, speech band falling to −32):
+  the drive had been holding the low G2 down. Now the drive stops at 30,
+  the level is taken down under it and the G2 is struck softer than the
+  G3.
+- Take 1: bar 55 with one bass pluck measured −32.4 / −35.6. It now has
+  two, on the heart's steps.
+- Take 1: **the C#5 alone was 5 dB heavier on the right** at `pan` 64
+  (E5 and D5 were within 1.3 dB of centre). With `pan` 50 it is within
+  1.8. I take this to be the reverb's own pattern at that pitch; it is
+  one measurement of each.
+- Db4 on the muted guitar is about 1.5 dB further into the speech band
+  than G3 at the same velocity.
+
+**Changed in the plan files, and why.** `arrangement.md`, `verdict`: the
+"As composed" list. What matters to others: the last picked note is in
+bar 61 (under the C#5), not bar 60; the C#5 rings six steps into `hull`
+at `pan` 50 and `volume` 40; `reverb_decay` is left at 112; track 2 is
+left in `LINE` and track 3 in `CLEAN` with reverb send 84.
+
+**What I am unsure of.**
+
+- **Whether VERDICT reads as the event of the section.** It is 3 to 4 dB
+  above the bars before it and no brighter in the speech band than the
+  stuck Db that precedes it (−27.2 against −27.3 in that bar's first
+  half); what sets it apart is by design only: sustained against muted,
+  drive, the low octaves, nothing else playing, and three steps of air
+  before it. It could not be louder without taking the row out of its
+  energy.
+- **Bars 40–41**: the cleaned G with a heartbeat measures −33.9 in the
+  speech band, two seconds near the far edge of "heard".
+- **The two short SWISHes** have a slow attack (the state's 88) on notes
+  of 8 steps. They measure in the air band, about 4 dB under the first
+  SWISH; whether they are heard as two passes, or their movement at all,
+  is not shown by anything measured.
+- **The lean under a walking guitar.** In `whisper` the growl measured
+  about 1 dB in the mid band at its nearest; here it is the same sound
+  at the same level and I did not isolate it. It may be felt more than
+  heard.
+- **Bar 33's gap** (three eighths of a second, −34.8) under speech, and
+  the half-bar gap before the groove at 5:10: both are needed for state
+  changes and both are meant, but a listener may hear a dropout.
+- **G3 and Ab4 under E5 and D5** in bars 56–60 were not judged as
+  harmony by anything but reading: G–Ab–E, G–Ab–D, then G#–C#.
+- The pan correction for one note is fitted to one take.
+
+**For the listener: `previews/verdict.mix.wav`** (it starts two seconds
+before 4:29).
+
+- **4:29**: is the dress heard arriving, and does the guitar read as
+  pacing (the notes moving) and not as `whisper` again?
+- 4:35–4:49: the growl under the guitar: heard, and heard as hers?
+- **5:02**: do the two notes land as a sentence passed? Is the pause
+  before them a breath or a dropout?
+- 5:06–5:10: the ringing note with the heartbeat: still music?
+- **5:10–5:25**: is the taking apart heard as a collapse, step by step?
+- **5:25–5:33**: the three high notes, and the last one alone in the
+  silence: is it there, centred, and not too loud for an empty room?
+
+**What `hull` should know.** `continuity.md` has the state. In short:
+the C#5 rings on track 4 until about `hull` bar 2 step 3 (change only
+its level before then; its `pan` is 50 and `volume` 40); track 2 is
+`LINE` and silent, to be set to the hum; track 3 is `CLEAN` at `volume`
+76 with reverb send 84, silent since bar 61; the reverb's decay is 112;
+nothing is moving. The voice starts at 5:33 and the hum is not in the
+speech band: bring the figure in before bar 3.
+
 ## Harness wishes
+
+- (`verdict`) `tools/win.py` treats a window ending on a whole bar as
+  including that bar (`302.5-303` is a bar and a half). A note for whoever
+  uses it: write `302.5-302.99`.
 
 - (`flood`) `--section NAME` stops recording at the section's end, so a
   note or a tail written to ring into the next section is not measured.
