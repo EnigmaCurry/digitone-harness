@@ -766,6 +766,28 @@ keeps only its first two notes, so that `sails` can begin it at speed.
 **Processes.** B: C#, a hum. C: the figure open. D: drive gone. E: the
 largest space.
 
+**As composed** (2026-12-19; measured, third take: row 5:33–6:27 −27.2,
+speech band −30.9, 17.4 dB under the voice; peak −14.4). The b7–4–1
+phrase (bars 23–26) is B3 F#4 C#5 with the pickup F#4, as planned: in
+the source, the open shape on B3. Differences from the plan above:
+
+- **The figure starts at bar 1**: C#4 (with C#3 under it) on the cue, the
+  pickup's G#4 at bar 2 step 4, and the thirteen phrases from bar 3 as
+  planned. The hum alone is not in the speech band.
+- **The far notes are at bars 9, 21, 37 and the stub at bar 49** (plan:
+  9, 22, 37, 48): all on step 16 of a phrase, its middle bar line. The
+  stub is A#5 (the fourth fifth of the stack, an octave down), 1.5 steps,
+  dry, release 8.
+- **The last phrase keeps its pickup** (G#4 at bar 54 step 4, velocity
+  82) as well as its first two notes: it leads into `sails`' first C#4.
+- Phrases 4 and 10 have no pickup; phrases 1, 5 and 9 have C#3 under
+  their first note.
+- The guitar is `CLEAN` with `amp_decay` 84 (back to 70 by bar 54),
+  `volume` 68 and reverb send 100; its `a_level` goes 50 → 64 (bars
+  11–38) and back (bars 45–53). The hum is `DRONE` at `volume` 46 to 56,
+  breathing once every 12 bars, **let go at bar 54 step 5** so that
+  `sails` can change the track's state.
+
 ## 10. sails (43 bars, 6:27–7:10)
 
 Energy 4. Wonder: the brightest colour in the chapter. The figure runs.

@@ -916,3 +916,130 @@ C# as a bass note; any drum on the ship.
 - The reverb's decay is already 112; `reverb_highpass` is still 24.
 - The G was not resolved. C#5 over the last G2 was a tritone: the hum's
   C# under the same C#5 is the first octave on the new floor.
+
+## State at the end of `hull` (6:27, song bar 388)
+
+Written 2026-12-19; rewritten the same day after the stage was run again
+(phrase 6 had been built as B3 E4 A4; it is now B3 F#4 C#5, checked in
+`song.toml`: 59, 66, 73, pickup 66). Measured values are from the third
+take of the section, `previews/hull.wav`: the preview's own tables and
+`./digitone.py analyze --group 1` on it (song bars: `hull` bar n is song
+bar 333 + n). `tools/win.py` could not be run in this session, so there
+are no speech-band figures per phrase for this take, only for the row.
+
+**Harmony and tonal centre.** C#, a pedal: the hum (C#1 with C#2) from
+bar 1 step 0 to bar 54 step 5, never moving. Above it the picked figure
+at half speed, a shape a phrase (4 bars), from bar 3: open, open, minor,
+open | open, b7–4–1, minor, open | open, open, minor, open | bare. Open is
+C#4 G#4 D#5 (the first true ninth of the piece), minor C#4 G#4 E5,
+b7–4–1 B3 F#4 C#5 with the pickup F#4 (bars 23–26: the only B and F# of
+the section; in the source it is the open shape on B3), bare C#4 G#4.
+Track 4: C#5, G#5, D#6 and an A#5. Pitches heard: C# D# E F# G# A# B. No
+E#, no D natural, no A natural, no G.
+
+**Last phrase of each track.**
+
+- 1: silent for the whole section (last hit `verdict` bar 54).
+- 2 (`DRONE`): one pair of notes, C#1 (velocity 64) and C#2 (60), held
+  from bar 1 step 0 and **let go at bar 54 step 5**. Release 64: about
+  half a second, so it is over about one step into `sails`.
+- 3 (`CLEAN`): phrase 13, bars 51–54: C#4 at bar 51 step 0 (10 steps,
+  velocity 96), G#4 at bar 52 step 4 (10 steps, 78), no top note, and
+  **the pickup G#4 at bar 54 step 4, 4 steps, velocity 82, ending on the
+  boundary**. Phrase 12 before it (bars 47–50) was the whole open figure.
+- 4: the stub, A#5 at bar 49 step 0 (1.5 steps, dry). Before it the masts:
+  C#5 bar 9, G#5 bar 21, D#6 bar 37, each 14 steps in `FAR`. Silent since
+  bar 49 step 2.
+
+**Ringing into `sails`.** The guitar's pickup G#4 ends exactly on the
+boundary (release 16, about a step) and its reverb (send 100, decay 112)
+rings on. The hum's release ends about a step in. Nothing held. Measured
+after the last bar: −47.7 dBFS (the preview stops there).
+
+**Rhythmic cycles and their phase.**
+
+- The phrase: 32 steps, started at bar 3. Bars 51–54 are phrase 13, so
+  **`sails` bar 1 step 0 is the start of a phrase and of a measure**: the
+  grid carries straight on.
+- CELL at half speed: hits at steps 0, 12, 20 of the phrase and the
+  pickup at 28. At full speed again in `sails`, the pickup of bar 54 step
+  4 is where the slow pickup falls; the fast figure's own pickup (step 14
+  of a measure, bar 54 step 6) was not played.
+- The shapes: a cycle of four phrases (open, x, minor, open), three times,
+  and a thirteenth. The second hit's velocity: a cycle of three (78, 88,
+  84).
+- The far notes: step 16 of phrases 2, 5, 9 and 12 (bars 9, 21, 37, 49).
+  Nothing is due at the boundary.
+- The hum's breath (`volume`, 12 bars a cycle) made four cycles, bars
+  1–48, and stopped at its low point.
+
+**Automated parameters at the boundary.** Nothing is moving; the last
+lines end at bar 53 (track 3 `a_level`) and bar 54 step 0 (track 3
+`amp_decay`).
+
+| Track | Parameter | Value | Note |
+|---|---|---:|---|
+| 1 | everything | as `verdict` left it | the soft kit (`KIT`, `volume` 100, drive 20) on the kick's parameters; untouched here |
+| 2 | `volume` | **46** | `DRONE` has 64; breathed 46 ↔ 56, at 46 since bar 49 |
+| 2 | `a_level` | **66** | `DRONE` has 56; ramped over bars 35–49 |
+| 2 | everything else | `DRONE` | attack 100 (a second), release 64. For a line, set `LINE` (every key) once the release is over: `sails` step 1 or later, or accept setting it at step −0.5 inside the release (not tried) |
+| 3 | `volume` | **68** | `CLEAN` has 72. At 80 the row was 3 dB too hot in the speech band |
+| 3 | `reverb_send` | **100** | `CLEAN` has 30 |
+| 3 | `amp_decay` | 70 | `CLEAN`'s; it was 84 for the slow figure until bar 51 |
+| 3 | `a_level` | 50 | `CLEAN`'s; 64 at bar 38 |
+| 3 | everything else | `CLEAN` | |
+| 4 | every key | `FAR` | set at bar 50 step 0: `volume` 46, `pan` 64, reverb send 112 |
+| fx | `reverb_decay` | 112 | unchanged |
+| fx | everything else | `FX_START` | |
+
+No bend. No delay send.
+
+**Effects.** `FX_START` with `reverb_decay` 112 (`REVERB_VAST`). The
+reverb holds the guitar (send 100) and the masts (112). The delay was not
+used.
+
+**Levels measured** (third take). Row 5:33–6:27: **−27.2 dBFS, speech
+band −30.9, 17.4 dB under the voice** (ladder's 3: −28 and −31). Peak
+−14.4. No problems listed. By phrase, the level of everything: −26.4,
+−26.7, −27.8, −27.2, −26.2, **−28.7 (phrase 6, the b7–4–1)**, −27.5,
+−26.8, −27.0, −27.3, −27.2, −27.5, −28.8 (the last, thinning: its bars
+53–54 are −30.5 and −30.3). Phrase 6 is the quietest whole phrase, 1 to
+2 dB under its neighbours: its root B3 is lower, it has no C#3, and it
+falls on a low point of the hum's breath (bar 25). No single bar is
+above −24.9 (bar 19) or below −30.5. Bars 1–2: −26.7 and −27.6, against
+`verdict`'s last bars at −40 to −47: the step up at 5:33 is the cue.
+From the second take, not measured again (the notes of phrase 6 apart,
+nothing changed): by phrase the speech band was −30.0 to −32.2, bars
+53–54 −33.9 and −33.7. The masts' pans (44, 84, 30) and the stub's (96)
+do not show in left-minus-right (under 1 dB): what is recorded of them
+is mostly reverb.
+
+**Heard so far, and held back.** New here: the hum; C# as a floor; the
+figure open (a true ninth) and at half speed; its minor and b7–4–1
+shapes; MASTS as three far notes rising by fifths; the stub; a section
+with nothing on track 1. Still held back: everything listed at the end
+of `verdict` except those; the figure at full speed in C#; the running
+arpeggio; the sail figure (the fourth C#5–F#5 as a melody: F# has only
+been heard as F#4, the middle note and the pickup of the b7–4–1 shape,
+bars 24, 25 and 26; F#5 has not been heard); the 1–4–b7 shape (C#4 F#4
+B4: not used here); A natural; the major third E#; the
+bass as a line on C#; any drum on the ship; the delay.
+
+**What `sails` is expected to do first.**
+
+- Its bar 1 step 0 (6:27): the arpeggio starts on the step, on C#4. The
+  pickup G#4 of bar 54 step 4 leads to it. Track 3 needs nothing set for
+  it to sound, but **its `volume` is 68 and reverb send 100**: the
+  running arpeggio has about four times the notes of the slow figure, so
+  measure before keeping either (the palette's arpeggio was −29.8 in the
+  speech band at `volume` 72 with send 30).
+- Track 2: the hum has stopped. For the soft line (C#2 on CELL's first
+  and third hits) set `LINE` with a level chosen by measurement; `LINE`
+  on C#2 is expected 2 to 3 dB weaker in the speech band than on G2
+  (`instruments.md`). If `sails` wants the hum under its first bars
+  instead, it has to strike it again (one-second attack).
+- Track 4 is `FAR` and silent, centred: ready for the sail figure at bar
+  5. The pitch C#5 leaned right at `pan` 64 in `verdict`.
+- Track 1 has been silent since 5:22 and is in the soft kit on the
+  kick's parameters; the plan's soft kick from bar 9 can use it as it is
+  or set `KNOCK` (every key) first.

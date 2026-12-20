@@ -1584,7 +1584,188 @@ its level before then; its `pan` is 50 and `volume` 40); track 2 is
 nothing is moving. The voice starts at 5:33 and the hum is not in the
 speech band: bring the figure in before bar 3.
 
+## 2026-12-19: section 9, `hull`
+
+"Measured" is from recordings of this stage; nobody has listened to it.
+`state.json` has no feedback from the listener, so nothing here answers
+any.
+
+**What this stage did.** Wrote `sections/09_hull.py` and the `hull` entry
+of `continuity.md`; added "As composed" to `hull` in `arrangement.md`.
+Two previews of the section. The build has no PROBLEM lines.
+
+By design:
+
+- **Bar 1 (5:33):** the hum (C#1 with C#2, `DRONE`, one-second attack)
+  and one picked C#4 with C#3 under it, on the step, under `verdict`'s
+  ringing C#5. The pickup's G#4 at bar 2 step 4.
+- **Bars 3–54:** the picked figure in its open shape at half speed (CELL
+  over a phrase of 4 bars: steps 0, 12, 20, pickup 28), thirteen phrases
+  with the plan's shapes (open, minor, once b7–4–1 from B3). No pickup in
+  phrases 4 and 10; C#3 under the first note of phrases 1, 5 and 9. The
+  last phrase has no top note and a pickup that leans into `sails`.
+- **MASTS** on track 4: C#5 (bar 9), G#5 (bar 21), D#6 (bar 37), each on
+  the middle bar line of a phrase, panned 44, 84, 30; **the stub** at bar
+  49 on the same step: A#5, short, dry, choked, to the right.
+- Slow changes: the hum's level breathes once every 12 bars; the pluck's
+  FM depth rises 50 → 64 to bar 38 and falls back; the ring (`amp_decay`
+  84) shortens to `CLEAN`'s through the last phrase. No track 1, no
+  delay, no drive.
+
+**Measured** (second take).
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 5:33–6:27 | 3 | −27.2 (ladder −28) | −31.0 (ladder −31) | 17.5 |
+
+Peak −14.7. No problems listed. By phrase the speech band lies between
+−30.0 and −32.2; single bars between −28.5 (a bar with a mast and a
+figure note) and −34.2; the last two bars −33.9 and −33.7. So every
+second of the section has something in the middle register, though some
+bars only as the ring and the reverb of the note before.
+
+What the takes showed:
+
+- Take 1 (guitar `volume` 80, hum `volume` 58 to 68, masts at 52): the
+  row −24.2 with its speech band at −28.2, 3 to 4 dB over the ladder.
+  The slow figure with reverb send 100 and `amp_decay` 84 is **not** 3 dB
+  weaker than the figure at full speed, as I had assumed from halving the
+  notes: the longer ring and the reverb make up most of it.
+- `CLEAN` with reverb send 100 does leave a tail (the palette's note said
+  almost none at send 30): the bar after a note is 1 to 3 dB under the
+  bar of the note in the speech band.
+- The hum's breath (`volume` 46 ↔ 56) is hard to find in the numbers:
+  below 300 Hz the phrases vary by 2.6 dB, but the C#4 (277 Hz) is in
+  that band too.
+- The pans on track 4 do not show in left-minus-right (under 1 dB in
+  every bar with a mast): at reverb send 112 what is recorded is mostly
+  the reverb, which is not panned.
+
+**Changed in the plan files, and why.** `arrangement.md`, `hull`: the "As
+composed" list. For others: the figure starts at bar 1; far notes at
+bars 9, 21, 37 and the stub at 49; the hum is let go at bar 54 step 5 so
+that `sails` can change track 2's state; the last phrase has a pickup.
+
+**What I am unsure of.**
+
+- **Whether a note every second and a half is heard as the figure
+  slowed, or as single notes.** It is the plan, the rhythm is exact, and
+  it measures like `floor` (−27.4, −30.6), but only a listener can say
+  whether this is "a band, quiet" or the kind of sparse the first
+  version was rejected for. If it is the second, the cheapest remedy is
+  a delay send on track 3: at `delay_time` 95 (12 steps) the echoes of
+  the hits at 0, 12, 20 and 28 fall on steps 12, 24, 0 and 8 of the
+  phrase, two of them in the gaps. I did not use it because the concept
+  keeps the delay for memory.
+- **The hum is not heard on small speakers** (C#2 is 69 Hz, and the
+  state's second and third harmonics are below 300 Hz). By design it is
+  the floor and not the music; on earbuds this section is one guitar and
+  a far note now and then.
+- **The stub.** A dry A#5 of 190 ms at about the level of a guitar note:
+  the bar measures no differently from a bar with a mast. Whether it
+  reads as "one broken off" or as a glitch is unheard. Its place under
+  the narrator's words "one broken stub" is not known: the outline gives
+  the row no inner times.
+- **The masts' places in the field** are by design only (see above).
+- The b7–4–1 phrase (bars 23–26) puts B3 under the hum's C#: a seventh
+  below the pedal's octave, not judged by anything but reading.
+
+**For the listener: `previews/hull.mix.wav`** (it starts two seconds
+before 5:33).
+
+- **5:33**: is the entry heard as a floor arriving under the high note,
+  and is there a guitar at once?
+- 5:35–6:27: is the slow figure heard as the opening's figure, opened
+  and slowed, with a rhythm; or as isolated notes? Is the room large?
+- 5:41, 5:53, 6:09: three high far notes, each higher. Heard? Too much
+  like a doorbell?
+- **6:21**: the short dry note. A broken thing, or a mistake?
+- 6:23–6:27: the figure without its top note. Does it leave room, or a
+  hole?
+
+**What `sails` should know.** `continuity.md` has the state. In short:
+its bar 1 is the start of a phrase on the grid that has run since bar 3
+of `hull`; the pickup G#4 ends on the boundary; track 3 is `CLEAN` at
+`volume` 68 with reverb send 100 (measure the arpeggio before keeping
+either); track 2 is `DRONE` (at `volume` 46, `a_level` 66) and silent
+from about step 1; track 4 is `FAR`, centred; the reverb's decay is 112.
+
+## 2026-12-19: section 9, `hull`, run again
+
+"Measured" is from this stage's recording; nobody has listened to it.
+
+**Why.** The reviewer found that phrase 6 (bars 23–26) was built as B3 E4
+A4 with the pickup E4, where every plan file and the section's own
+docstring say B3 F#4 C#5. The source had `("fourths", "B3")`; 1–4–b7 from
+B3 is not the b7–4–1 of C#. The plan's shape is the one kept.
+
+**What this stage did.**
+
+- `sections/09_hull.py`: phrase 6 is now `("open", "B3", True, False)`,
+  with a comment saying why. Nothing else in the section changed.
+- Checked in `song.toml`, track 3: `[2840, 59]`, `[2852, 66]`,
+  `[2860, 73]`, `[2868, 66]`: B3, F#4, C#5, pickup F#4.
+- Recorded the section again (third take). The build has no PROBLEM
+  lines.
+- `continuity.md`, "State at the end of `hull`": the statements the
+  reviewer named (B and F# in bars 23–26, no A natural, F# heard only as
+  the middle of the shape) are now true of what is built; I made the
+  last one exact (F#4 at bars 24, 25, 26; F#5 not yet heard) and added
+  the 1–4–b7 shape and A natural to "held back". Measured figures
+  replaced with this take's.
+- `arrangement.md`, `hull`, "As composed": this take's figures, and a
+  line that the b7–4–1 is as planned.
+- `motifs.md`: the row for `"fourths"` said "from B3: the b7–4–1 of
+  `hull`", which is what misled the first attempt. It now says that the
+  b7–4–1 is `"open"` on B3.
+
+**Measured** (third take).
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 5:33–6:27 | 3 | −27.2 (ladder −28) | −30.9 (ladder −31) | 17.4 |
+
+Peak −14.4; no problems listed; −47.7 after the last bar. The row moved
+by 0.1 dB from the second take. Phrase 6 itself measures −28.7 as a
+whole, the quietest full phrase (the others −26.2 to −27.8; the last,
+thinning, −28.8).
+
+**What I am unsure of.**
+
+- **Phrase 6 is 1 to 2 dB under its neighbours.** By design nothing
+  makes it quieter than the others except a lower root, no C#3 and the
+  hum's breath being at its low point in bar 25. I left it: it is the
+  one phrase where the harmony steps away, a small dip there is not
+  wrong, and it is well inside the row. I could not measure its speech
+  band alone (next point), so whether its bars stay within 22 dB of the
+  voice is inferred from the row and from the second take, where the
+  weakest whole phrase was −32.2 in the speech band (about 18 under).
+- **`tools/win.py` could not be run in this session** (the command was
+  refused), so the per-phrase speech-band figures in `continuity.md` are
+  the second take's and are marked so. The next stage that can run it
+  should run `tools/win.py previews/hull.wav 356-359.99`.
+- `./digitone.py analyze --group 1` shows the `air` column at −29.8 in
+  song bar 361 (`hull` bar 28) where its neighbours are −60; with
+  `--group 2`, and in the preview's own table by 4 bars, the same bar is
+  at −60. No click is listed in any of them. Nothing is written in that
+  bar but the figure's G#4 at step 4. I do not know what it is; I note
+  it and did not chase it.
+- Everything listed as unsure in the entry above still stands (whether
+  the slow figure reads as a figure, the hum on small speakers, the
+  stub, the masts' places in the field). To that entry's last point: the
+  B3 under the pedal's C# is now joined by a C#5 on top, so the phrase
+  is the hum's own pitch class with a fourth and a seventh below it.
+
+**What `sails` should know.** As the entry above. The F#4 the plan's sail
+figure builds on is now really there (bars 24–26); F#5, the 1–4–b7 shape
+and A natural are all still unheard.
+
 ## Harness wishes
+
+- (`hull`, run again) `SHAPES["fourths"]` is 1–4–b7 and the plan's
+  "b7–4–1" is three fifths: two names one letter-swap apart for different
+  chords. A build line listing each section's pitch classes would have
+  shown the A natural at once.
 
 - (`verdict`) `tools/win.py` treats a window ending on a whole bar as
   including that bar (`302.5-303` is a bar and a half). A note for whoever

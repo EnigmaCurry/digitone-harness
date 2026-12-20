@@ -42,7 +42,7 @@ every=1)` gives one measure. `SHAPES` names the three intervals:
 | `"squeezed"` | 1 5 b9 | `figure("G3")`: G3 D4 Ab4, pickup D4 | Scene 1 |
 | `"open"` | 1 5 9 (MASTS) | `figure("C#4", "open")`: C#4 G#4 D#5; in D, D4 A4 E5 | The ship |
 | `"minor"` | 1 5 b3 | C#4 G#4 E5 | `hull`, `list` |
-| `"fourths"` | 1 4 b7 | C#4 F#4 B4 (from B3: the b7–4–1 of `hull`) | `sails` |
+| `"fourths"` | 1 4 b7 | C#4 F#4 B4. (Not the b7–4–1 of `hull`: that is B3 F#4 C#5, stacked fifths, which is `"open"` on B3. `"fourths"` on B3 gives B3 E4 A4) | `sails` |
 | `"major"` | 1 5 3 | C#4 G#4 E#5; D4 A4 F#5 | `sails` bars 17–24, `brownies`, nowhere else |
 | `"bare"` | 1 5 | B3 F#4 | `book` |
 
