@@ -1824,3 +1824,116 @@ and A natural are all still unheard.
   automation, it is wrong in one direction or the other all the time; an
   estimate that followed the automated values would let the build be
   trusted.
+
+## 2026-12-19: section 10, `sails`
+
+"Measured" is from recordings of this stage; nobody has listened to it.
+`state.json` has no feedback from the listener, so nothing here answers
+any.
+
+**What this stage did.** Wrote `sections/10_sails.py` and the `sails`
+entry of `continuity.md`. Three previews of the section. The build has
+no PROBLEM lines (voices: up to 8 of 8 is the piece's figure, from
+`flood`; this section is 5 by hand with the real releases — see below).
+
+By design:
+
+- **Bar 1 (6:27), on the step:** the arpeggio starts on C#4, the
+  pickup G#4 of `hull` bar 54 leading into it. Track 3 is `CLEAN` as
+  `hull` left it (reverb send 100, `a_level` 50), volume raised 68
+  to 72 at step −2. Track 2's hum was let go at `hull` bar 54 step 5;
+  `LINE` is set at step 3 and the soft line (C#2 on CELL's first and
+  third hits) enters at bar 3. Track 1 is `KNOCK` from bar 9, once a
+  measure.
+- **Shapes by phrase:** open (1–8), 1–4–b7 / open (9–16), **1–5–3
+  (17–24, C#4 G#4 E#5)** — the piece's first major third, eight bars —
+  1–4–b7 (25–28), open / 1–5–b3 (29–36), open thinning (37–43).
+  Brightness is register and motion only: no filter is opened.
+- **Track 4:** the sail figure C#5–F#5 at bars 5, 14 and 25; the
+  last answered by G#5–D#6 at bar 27, exactly as the F#5 ends.
+- **The recession, from bar 30:** `a_level` 50 → 42 (bars 30–40),
+  track 2 `volume` 60 → 52, track 1 `volume` 112 → 100; the kick
+  stops at bar 37, the fills soften (bars 33–36), then thin to two
+  (37–38) and the plain figure (39–43, first two hits only at 43);
+  the hum returns at bar 40 (state set bar 39 step 6, after the last
+  line note's release; let go bar 43 step 0).
+
+**Measured** (third take).
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 6:27–7:10 | 4 | −27.8 (ladder −27) | −29.9 (ladder −30) | 15.2 |
+
+Against `hull` (energy 3: −27.2 and −30.9) it is 0.6 dB up and
+1.0 up in the speech band — one step, as planned, from what is
+played (the arpeggio's motion) rather than from level. Peak −14.0.
+No clicks listed. The preview's only "problem" is in `hull`'s
+preceding bars (386 silent, then the step up at 387); `sails` bar 1
+is −28.5.
+
+What the takes showed:
+
+- Take 1 (guitar `volume` 68, as `hull` left it, returning hum at
+  `DRONE`'s 64): row −28.4, speech −30.8 — under the ladder's 4
+  and under `hull`'s energy 3. Volume 68 → 72 and the returning hum
+  at 50: −27.8 and −29.9, and the hum's return no longer swells
+  above the bars before it (take 2: low band 5.7–9.0 in bars
+  427–430 against −10 to −14 before; the row itself is flat).
+- Take 3 changed only two timings (see below) and measured
+  identically: −27.8, −29.9, 15.2 under.
+
+**Changed in the composition, and why.** Two timing faults found on
+re-check, both inaudible in the third take:
+
+- The answer's pan change was set four steps before bar 27, under
+  the held F#5. There is no silent step between the two figures,
+  so the answer keeps the third sail's pan (48).
+- The hum's state was set at bar 39 step 0, before the last line
+  note (bar 38 step 10, length 3) had even ended. The last hit is
+  now one step long and the state is set at bar 39 step 6: after
+  its release, two steps before the hum is struck.
+
+**What I am unsure of.**
+
+- **Whether the arpeggio reads as the figure running** or as
+  decoration over it. By design CELL's hits keep the figure's notes
+  and accents and the fills sit at 62; by measurement the row is
+  where the ladder says, but the distinction is a listener's.
+- **The major third for eight bars.** It is the only E# before
+  `brownies` and the brightest colour in the chapter; whether it
+  reads as sunlight or as a wrong note against the C# pedal is
+  unheard.
+- **The sail figure's pans** (48, 72, 48) do not show in
+  left-minus-right, as `hull`'s masts did not: at reverb send 112
+  what is recorded is mostly the reverb. The figures are there by
+  pitch and timing.
+- **The kick at velocities 92–96** is the first drum on the ship
+  and is meant to be only weight; whether it is heard as a knock
+  on small speakers, or not at all, is for a listener.
+- **Bars 427–430** (the hum back): the low band rises about 15 dB
+  over bars 421–426 while the row stays flat. It is the pedal
+  returning; whether it reads as a settling or as a swell back is
+  unheard.
+- The build's voice estimate says 8 of 8 (the starting releases);
+  counted with the real ones (CLEAN release 16, LINE 20, KNOCK 14,
+  FAR 70) the busiest moment is 5: arpeggio 2 + bass 1 + the two
+  sail notes on a sail measure's step 6. The estimate cannot see
+  that, as in every section since `flood`.
+
+**For the listener: `previews/sails.mix.wav`** (it starts two
+seconds before 6:27).
+
+- **6:27**: does the picking suddenly run, on the step, and is it
+  the same figure as before?
+- 6:31, 6:40, 6:51: three rising notes, C#5 to F#5. Heard? And
+  **6:53**: the answer a fifth higher?
+- 6:43–6:51: the major third for eight bars. Sunlight, or wrong?
+- 6:36–7:10: does everything recede from 6:57, and is the kick
+  (from 6:35) ever heard as a drum?
+
+**What `list` should know.** `continuity.md` has the state. In
+short: `list` bar 1 is the second bar of a measure (43 bars); the
+figure and the hum continue, track 3's G#4 and the hum's release
+ring into its first half-bar; track 1 is `KNOCK` at `volume` 100,
+silent since bar 35; track 4 is `FAR` at `pan` 48. The reverb's
+decay is still 112.

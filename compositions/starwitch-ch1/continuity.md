@@ -1043,3 +1043,111 @@ bass as a line on C#; any drum on the ship; the delay.
 - Track 1 has been silent since 5:22 and is in the soft kit on the
   kick's parameters; the plan's soft kick from bar 9 can use it as it is
   or set `KNOCK` (every key) first.
+
+## State at the end of `sails` (7:10, song bar 431)
+
+Written 2026-12-19. Measured values are from the third take of the
+section, `previews/sails.wav` (song bars: `sails` bar n is song bar
+387 + n). The only "problem" the preview lists is in `hull`'s bars
+386–387 (a silent bar 386 in this recording, then the step up at
+387); `sails` bar 1 is −28.5, no hole at the cue.
+
+**Harmony and tonal centre.** C#, a pedal. Track 3 runs the 8th-note
+arpeggio through the shape of the measure, a shape a phrase: open
+(bars 1–8, C#4 G#4 D#5), 1–4–b7 (9–12, C#4 F#4 B4), open (13–16),
+1–5–3 (17–24, C#4 G#4 E#5 — the piece's first major third, eight
+bars), 1–4–b7 (25–28), open (29–32), 1–5–b3 (33–36, C#4 G#4 E5),
+open thinning (37–43). Track 4: the sail figure C#5–F#5 at bars 5,
+14 and 25, the last answered by G#5–D#6 at bar 27. Track 2: C#2 on
+CELL's first and third hits (bars 3–38), then the hum (C#1 with
+C#2) from bar 40. Pitches heard: C# D# E E# F# G# B (plus D2 as
+the kick's body). No A natural, no G natural, no D natural as a
+pitch; no pitch above D#6.
+
+**Last phrase of each track.**
+
+- 1 (`KNOCK`): the soft knock on the measure's first bar line, bars
+  9, 11, …, 35 (D2, length 1.5, velocities 96/92/94, 6 quieter from
+  bar 29). **Last hit bar 35; silent since.** `volume` ramped
+  112 → 100 over bars 29–36.
+- 2 (`DRONE`, `volume` 50, `a_level` 56): the hum, C#1 (velocity 64)
+  and C#2 (60), struck bar 40, held 24 steps — **let go at bar 43
+  step 0**, its release (64, about 4 steps) running into `list`'s
+  first half-bar. The line before it was `LINE` (set at `sails`
+  step 3, after the old hum's release); its last note is bar 38
+  step 10, length 1, so the hum state could be set at bar 39
+  step 6.
+- 3 (`CLEAN`): bars 41–42 the plain open figure; **bar 43: the
+  first two hits only** (C#4 step 0, G#4 step 6, both length 5,
+  velocities about 88 and 77, no pickup, no top note). The second
+  hit is still held 3 steps into `list` (release about a step more).
+  `volume` 72 (raised from `hull`'s 68 at step −2), reverb send
+  100, `a_level` ramped 50 → 42 over bars 30–40, `amp_decay` 70,
+  everything else `CLEAN`.
+- 4 (`FAR`): silent since the answer's D#6 ended at bar 29 step 0.
+  `volume` 46, reverb send 112, **`pan` 48** (the third sail's pan;
+  the answer kept it — there is no silent step between the two
+  figures in which to move it).
+
+**Ringing into `list`.** The guitar's G#4 (to `list` step ~4) and
+the hum's release (to `list` step ~4). Nothing held past that.
+Nothing is moving: every ramp ended by bar 40.
+
+**Rhythmic cycles and their phase.**
+
+- The measure grid: `sails` bar 1 step 0 was a measure start, but
+  the section is **43 bars (odd) — `list` bar 1 step 0 is the
+  second bar of a measure** (step 8 of the measure). `list`'s
+  figure on CELL continues from there, as `hull`'s did.
+- The arpeggio's velocity runs a cycle of three (1.0, 0.95, 0.98)
+  by measure; the bass line's second hit is a shade softer every
+  fourth measure. The shapes change by phrase, as above.
+- The sail figure falls at bars 5, 14 and 25 (not a regular cycle:
+  nine bars, then eleven). Nothing is due at the boundary.
+
+**Automated parameters at the boundary.** Nothing moving.
+
+| Track | Parameter | Value | Note |
+|---|---|---:|---|
+| 1 | everything | `KNOCK` | `volume` 100 (ramped from 112); silent since bar 35 |
+| 2 | `volume` | **50** | `DRONE` has 64; the return is a settling, not a swell |
+| 2 | everything else | `DRONE` | attack 100 (a second), release 64; struck bar 40, let go bar 43 step 0 |
+| 3 | `volume` | 72 | `CLEAN`'s; `hull` left 68 |
+| 3 | `reverb_send` | 100 | `CLEAN` has 30 |
+| 3 | `a_level` | 42 | ramped down over bars 30–40 |
+| 3 | everything else | `CLEAN` | `amp_decay` 70, release 16 |
+| 4 | every key | `FAR` | `volume` 46, `pan` 48, reverb send 112 |
+| fx | `reverb_decay` | 112 | unchanged |
+| fx | everything else | `FX_START` | `delay_feedback` 36 |
+
+No bend. No delay send used.
+
+**Levels measured** (third take). Row 6:27–7:10: **−27.8 dBFS,
+speech band −29.9, 15.2 dB under the voice** (ladder's 4: −27 and
+−30; `hull`'s 3 was −27.2 and −30.9). Peak −14.0 (section table;
+−13.2 for the preview file). No clicks listed. By bar: −25.9 to
+−31.0; the recession shows in bars 421–426 (−28.2 to −31.0), and
+the returning hum lifts the low band in bars 427–430 (9.0 against
+−10 to −14 before) without lifting the row above its neighbours.
+
+**Heard so far, and held back.** New here: the figure at full speed
+as a continuous arpeggio; the 1–4–b7 shape (C#4 F#4 B4); the major
+third E#5; the sail figure C#5–F#5 as a melody and its answer
+G#5–D#6; the bass as a soft line on C#; the first drum on the ship.
+Still held back: A natural, the 1–5–b3 shape in `list`'s bars
+28–55 (heard here bars 33–36), the delay, the limp.
+
+**What `list` is expected to do first.**
+
+- Its bar 1 step 0 (7:10) is the second bar of a measure: the
+  plain open figure continues. Track 3 needs nothing set for it to
+  sound, but its `volume` is 72 and reverb send 100 and the G#4 of
+  `sails` bar 43 rings into its first half-bar; the hum's release
+  does too (both over by about `list` step 4).
+- The hum is back and held; `list` keeps it (energy 3) and ends it
+  at bar 60. Track 2 needs nothing set until then.
+- Track 1 is `KNOCK` at `volume` 100, silent since `sails` bar 35;
+  the plan's puffs (soft `tick`) come from bar 2, the soft kick
+  from bar 28.
+- Track 4 is `FAR` at `pan` 48 and silent; first note (a MASTS
+  G#5) is at bar 50.
