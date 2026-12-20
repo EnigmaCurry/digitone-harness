@@ -1937,3 +1937,96 @@ figure and the hum continue, track 3's G#4 and the hum's release
 ring into its first half-bar; track 1 is `KNOCK` at `volume` 100,
 silent since bar 35; track 4 is `FAR` at `pan` 48. The reverb's
 decay is still 112.
+
+## 2026-12-19: section 11, `list`
+
+"Measured" is from recordings of this stage; nobody has listened to it.
+`state.json` has no feedback from the listener, so nothing here answers
+any.
+
+**What this stage did.** Wrote `sections/11_list.py` and the `list`
+entry of `continuity.md`. One preview of the section. The build has
+no PROBLEM lines (voices: up to 8 of 8 is the piece's figure, from
+`flood`; this section is 5 by hand with the real releases).
+
+By design:
+
+- **Bars 1–27 (7:10, energy 3):** the open figure every measure at
+  full speed over the returning hum, continuing `sails`'s measure
+  grid (bar 1 is the second bar of a measure: third hit and pickup
+  only). Three limps of four bars — bars 2–5, 10–13, 18–21: the
+  third hit drops out, the remaining notes sag a quarter-tone
+  (bend −0.12) and drift to one side (`pan` 64 → 42, 88, 42),
+  restored over the first bar of the correction measure, where two
+  thruster puffs (soft `tick`, C5, velocities 52/44) fall on both
+  bar lines. The hum does not bend. The plan's limp starts are
+  bars 2, 11 and 19; 11 and 19 are second bars of their measures,
+  so the limps here start at bars 10 and 18 and stay on the grid.
+- **Bars 28–55 (7:37):** whole figure, a soft kick (`KNOCK`, D2,
+  volume 102) on every measure, nothing else changing for 28 bars
+  except 1–5–b3 in bars 32–35 and 48–51 (one phrase in every
+  four) and one MASTS G#5 at bar 50.
+- **Bars 56–61:** reverb decay 112 → 48 and the guitar/signal sends
+  100/112 → 30; the hum is let go at bar 60 step 0; the last
+  measure thins to its first two hits, ring 4.
+
+**Measured** (first take, `previews/list.wav`).
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 7:10–7:37 | 3 | −27.1 (ladder −28) | −30.0 (ladder −31) | 16.4 |
+| 7:37–8:05 | 3 | −26.7 (ladder −28) | −29.4 (ladder −31) | 15.7 |
+
+Against `sails` (energy 4: −27.8 and −29.9) it is level, not a step
+down — the same cluster as `floor` and `hull` (−27.2 to −27.3),
+and the speech band is 1.0–1.6 dB over the ladder's 3 but inside
+the window and 15–16 dB under the voice. Peak −12.6 dBFS. No
+clicks, no problems listed. By four bars, −26.5 to −27.6
+throughout; the air band reads −28 to −22 in the puff bars (the
+tick's hiss) and −60.3 with the kick in; left-minus-right reaches
+±2 dB in the limp bars and stays within ±0.6 in the steady part,
+so the pan drifts show.
+
+**What I am unsure of.**
+
+- **Whether the puffs are heard as thruster corrections** or as
+  two quiet ticks: `tick` at volume 58 was never recorded alone at
+  this level, and by measurement it lives only above 5 kHz. The
+  figure carries the row either way.
+- **Whether the sag and drift are heard as a list** or only as a
+  missing note: the bend is a quarter-tone over a bar and the pan
+  moves 22 steps; the measurements show the pan in left-minus-
+  right but nothing shows the bend.
+- **The limp starts at 10 and 18, not the plan's 11 and 19.** The
+  one bar earlier is the price of keeping the limps on measures;
+  a listener may notice the second limp arriving a second early.
+- **The level against `sails`.** Energy falls one step and the
+  level does not; what changes is what is played (puffs, then a
+  plain kick, no arpeggio fills, no sail figures). If the step
+  should be heard as quieter, the guitar's `volume` (72) is the
+  place, not the hum.
+- One take only. Two takes of one score have differed by up to
+  1.7 dB in the speech band before; both rows have 5 dB of room
+  on the far side of the window.
+
+**For the listener: `previews/list.mix.wav`** (it starts two
+seconds before 7:10).
+
+- 7:10–7:37: does the figure go lame three times (a note missing,
+  the notes sagging and wandering to one side) and get corrected
+  late with two puffs? Is the hum heard as the floor it lists
+  against?
+- **7:37**: does the kick entering on every measure read as the
+  ship steadying — the first plainly regular thing on board?
+- 7:41–7:44 and 7:57–8:00: the minor shape twice. 7:59: one
+  high note, G#5, the last look from outside. 8:05–8:11: does
+  the room shrink as the ship moves inside?
+
+**What `winches` should know.** `continuity.md` has the state. In
+short: track 1 is `KNOCK` at `volume` 102, silent in bar 61 (to
+become `tick`); track 2 is `DRONE` at `volume` 46, let go at bar
+60 step 0 (to become `line`); track 3 is `CLEAN` with reverb send
+30 but still `amp_decay` 70 (to be set dry and short); track 4 is
+`FAR` at `pan` 80, reverb send 30. The reverb decay is 48, held;
+nothing is moving. `winches` bar 1 is the first bar of a measure
+on this grid, if the grid is kept.

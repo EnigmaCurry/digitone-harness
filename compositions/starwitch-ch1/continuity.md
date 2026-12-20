@@ -1151,3 +1151,115 @@ Still held back: A natural, the 1–5–b3 shape in `list`'s bars
   from bar 28.
 - Track 4 is `FAR` at `pan` 48 and silent; first note (a MASTS
   G#5) is at bar 50.
+
+## State at the end of `list` (8:11, song bar 492)
+
+Written 2026-12-19. Measured values are from the first take of the
+section, `previews/list.wav` (song bars: `list` bar n is song bar
+430 + n). The build has no PROBLEM lines and the preview lists no
+problems.
+
+**Harmony and tonal centre.** C#, a pedal, as in `sails`. The open
+figure (C#4 G#4 D#5) every measure at full speed, except the limps
+(bars 2–5, 10–13, 18–21: first two hits only) and the 1–5–b3 shape
+(C#4 G#4 E5) in bars 32–35 and 48–51, one phrase in every four of the
+steady part. Bar 1 carries only the third hit and the pickup of
+`sails`'s last measure. Track 4: one MASTS G#5 at bar 50. Track 2:
+the hum, C#1 with C#2. Track 1: C5 puffs, then D2 kicks. Pitches
+heard: C# D# E G# (plus C5 and D2 on track 1). No A natural, no F#,
+no E#; no pitch above G#5.
+
+**Last phrase of each track.**
+
+- 1 (`KNOCK`): the soft knock on the measure's first bar line, bars
+  28, 30, …, 60 (D2, length 1.5, velocities 94/90/92). **Last hit
+  bar 60 step 0; bar 61 silent.** State set at bar 25, `volume` 102
+  set at bar 26 (a shade under `KNOCK`'s 112). Before that the
+  puffs: `TICK` at volume 58, C5 length 1.5, velocities 52 and 44,
+  on both bar lines of bars 6–7, 14–15 and 22–23.
+- 2 (`DRONE`): the hum, C#1 (velocity 64) and C#2 (60), struck at
+  step 0 — `sails` let the old hum go on this step, so it is struck
+  again here. Held **to bar 60 step 0**, its release running into
+  bars 60–61. `volume` ramped 50 → 46 over bars 1–56.
+- 3 (`CLEAN`): the figure, `volume` 72, `a_level` 42, `amp_decay`
+  70, reverb send ramped 100 → 30 over bars 56–61 (value 30 held
+  from bar 61 step 0). **Bars 60–61: first two hits only** (C#4
+  step 0, G#4 step 6, both ring 4, velocities about 87 and 76, no
+  pickup). No bend, `pan` 64 (restored after the last limp).
+- 4 (`FAR`): silent since the G#5 (bar 50, length 14, velocity 54).
+  `volume` 46, **`pan` 80** (set four steps before bar 50), reverb
+  send ramped 112 → 30 over bars 56–61.
+
+**Ringing into `winches`.** The hum's release (bars 60–61), the
+last figure notes (ring 4 plus release into bar 61), and the last
+kick's release. Nothing is moving: every ramp ended by bar 61
+step 0. No bend. No delay send used.
+
+**Rhythmic cycles and their phase.**
+
+- The measure grid: `sails` was 43 bars (odd), so `list` bar 1
+  step 0 is the second bar of a measure; **measures start on even
+  bars** (2–3, 4–5, …, 60–61). Bar 61 is the second bar of the
+  last measure, so `winches` bar 1 is the *first* bar of a
+  measure on this grid — unless `winches` starts its own, as
+  `sails` did after `hull`. The kick is on every measure's first bar line, bars
+  28–60; the figure is on every measure throughout.
+- The limps are measure-aligned: bars 2–5, 10–13 and 18–21 (third
+  hit out; bend to −0.12 and `pan` 64 → 42, 88, 42 over the limp's
+  first bar; both restored over the correction measure's first
+  bar, bars 6, 14, 22). The plan's starts 2, 11 and 19 are the
+  bars carrying the first dropped third hit; 11 and 19 are second
+  bars of their measures, so the limps here start one bar earlier
+  and stay on the grid.
+- Velocity cycle of three by measure (1.0, 0.95, 0.98); the
+  pickup is dropped in measures m5, m10, m12, m17, m22 and m27
+  (m0 = bars 2–3).
+
+**Automated parameters at the boundary.** Nothing moving.
+
+| Track | Parameter | Value | Note |
+|---|---|---:|---|
+| 1 | everything | `KNOCK` | `volume` 102; last hit bar 60 step 0 |
+| 2 | `volume` | **46** | `DRONE` has 64; ramped 50 → 46 bars 1–56 |
+| 2 | everything else | `DRONE` | attack 100 (a second), release 64; let go bar 60 step 0 |
+| 3 | `volume` | 72 | `CLEAN`'s |
+| 3 | `reverb_send` | 30 | ramped 100 → 30, bars 56–61 |
+| 3 | `a_level` | 42 | `amp_decay` 70, release 16, `pan` 64, no bend |
+| 4 | every key | `FAR` | `volume` 46, `pan` 80, reverb send 30 |
+| fx | `reverb_decay` | 48 | ramped 112 → 48, bars 56–61 (`REVERB_ROOM`) |
+| fx | everything else | `FX_START` | `delay_feedback` 36 |
+
+**Levels measured** (first take). Row 7:10–7:37: **−27.1 dBFS,
+speech band −30.0, 16.4 dB under the voice** (ladder's 3: −28 and
+−31). Row 7:37–8:05: **−26.7, speech band −29.4, 15.7 under**
+(ladder's 3: −28 and −31). Peak −12.6 dBFS. No clicks listed. By
+four bars from 433 to 485: −26.5 to −27.6; the last chunk (489)
+−29.5, which includes the first bar of `winches`. The air band is
+−28 to −22 in the puff bars (the tick's hiss) and −60.3 once the
+kick is in; left-minus-right reaches ±2 dB in the limp bars (the
+pan drifts) and stays within ±0.6 in the steady part.
+
+**Heard so far, and held back.** New here: the limp (a missing
+third hit, a quarter-tone sag, a pan drift, corrected late with
+two puffs); the first plainly regular part of the ship (whole
+figure, kick on the measure, 28 bars); the E natural of 1–5–b3 in
+the steady part; the room shrinking inside. Still held back: A
+natural, F# (the sail figure), the delay, and the major third
+(sails' E# only).
+
+**What `winches` is expected to do first.**
+
+- Its bar 1 is the first bar of a measure on `list`'s grid (bar 61
+  was the second bar of the last measure) if the grid is kept; the
+  plan starts its own work pattern there.
+- Track 1 is `KNOCK` at `volume` 102, silent in bar 61; the plan
+  changes it to `tick` (CELL clicks, no reverb send).
+- Track 2 is `DRONE` at `volume` 46, let go at bar 60 step 0; the
+  plan changes it to `line`, walking two notes a measure.
+- Track 3 is `CLEAN` with reverb send already at 30, but still
+  `amp_decay` 70 (ring 5 in the figure): the plan's dry 8ths
+  with no ring need the attack/decay set while it is silent.
+- Track 4 is `FAR` at `pan` 80, reverb send 30, silent since bar
+  50; the plan brings it back at bar 47 of `winches`.
+- The reverb is small (`reverb_decay` 48, held); no ramp is
+  running into the section.

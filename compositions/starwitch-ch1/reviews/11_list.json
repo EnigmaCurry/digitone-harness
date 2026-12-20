@@ -1,0 +1,12 @@
+{
+  "verdict": "pass",
+  "issues": [],
+  "notes": [
+    "Limp starts are anticipated by one bar relative to the arrangement's bars 11 and 19 (limps run bars 10-13 and 18-21, as bars 2-5), but the measures stay on the sails grid and the first dropped third hit still falls exactly at bar 11 step 2 and bar 19 step 2; the reason is stated in the section header, continuity.md and progress.md. A listener may notice the second limp arriving a second early.",
+    "Pickup-drop bookkeeping is slightly off: NO_PICKUP includes m5 (bars 12-13), but the limp branch always plays the pickup, so m5's pickup is present; the effective drops are m10, m12, m17, m22 and m27. Continuity.md lists m5 as dropped. No cue, end state or handover is affected.",
+    "The puffs are confirmed by measurement (air band -22 to -28 dB in the puff bars against -60.3 with the kick in from bar 28), but whether soft TICK on C5 at volume 58 reads as thruster air rather than a quiet tick is unheard and untested at that level.",
+    "The pan drift is confirmed in the measurements (left-minus-right reaches about +/-2 dB in the limp chunks and stays within about 0.6 dB in the steady part); the quarter-tone bend sag has no direct measurement, so whether it is heard as a list, rather than only as a missing note, is a listening check.",
+    "Both rows are within ladder tolerance for energy 3 (music -27.1 and -26.7 against -28; speech band -30.0 and -29.4 against -31; 16.4 and 15.7 dB under the voice), but neither is a step down from sails (energy 4, -27.8 and -29.9). The energy drop is carried by what is played - no arpeggio fills, puffs then a plain kick - as the composer notes; if a listener wants a quieter step, track 3 volume is the place.",
+    "The last four-bar chunk (song bar 489, -29.4 dBFS) includes the hum ending at bar 60, the reverb shrink and the winches lead-in, so it is the planned moving-inside, not a thin or silent fault. No problems, clicks, or peaks above -12.6 dBFS were reported."
+  ]
+}
