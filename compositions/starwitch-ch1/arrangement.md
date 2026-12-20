@@ -436,6 +436,38 @@ row. `filter_freq` on the chug set by measurement for the ladder's −30.
 muted on a single note. D: drive close and quiet, on the bass. E: the
 driest the Queen ever is.
 
+**As composed** (2026-12-19; measured: row 2:33–3:13 −27.0, speech band
+−29.1, 15.0 dB under the voice; peak −10.5). Differences from the plan
+above:
+
+- **The bass does not sound in bar 1.** The first second is the chug,
+  the kick and `floor`'s last tear dying; the Queen's first note is the
+  lean, at bar 2 step 2.5.
+- The three statements are at bars 2–7, 13–18 and 31–36 (entries at bar
+  2 step 2.5, bar 13 step 1.5, bar 31 step 3.5), their spacings 11/13,
+  13/17 and 17/11 steps. **The "quiet G2 between them" is the lean's own
+  last G**, which swells, sinks and is held until 2.5 steps before the
+  next statement; it is not struck again.
+- The swell is `volume` and FM depth together (`a_level` 58 at rest, 82
+  to 94 at each note's peak; drive 55, fixed). With depth peaks of 72 to
+  82 the lean measured only below 150 Hz; with these the second
+  statement adds about 1 dB between 150 Hz and 2 kHz and 10 dB above.
+  The second statement is the nearest, the third the furthest.
+- The state is `VERDICT_BASS` with `volume` 30 to 66, `drive` 55,
+  `amp_release` 24 (`GROWL` in the section file).
+- The rim is the snare at velocity 54 to 60 (`kneeling`'s was 62 to 70).
+- In bars 9–12 the notes between the chug's accents are softer (60 for
+  74), as well as kick and rim being out. Measures 10 and 18 leave out
+  the note on step 12.
+- The chug's `filter_freq` is 85 at bar 1, 91 by bar 21 and 87 by bar 40
+  (`MUTED` has 90).
+- **The chug runs to bar 40 step 4, not step 0**, and there is a rim on
+  bar 40 step 0. The bass lets go at bar 40 step 4. Track 3 is not set
+  to `clean` here and track 4 not to `swish`: both are silent and
+  `dragged` sets them at its step −2.
+- TEARS overlaps the third statement: the G5 (bars 32–33) sounds over
+  the bass's Ab2 for a bar. Chosen: the squeeze, three octaves wide.
+
 ## 6. dragged (45 bars, 3:13–3:58)
 
 **Bars 1–10 (3:13–3:23, energy 2).** "The dress swishes away; silence,

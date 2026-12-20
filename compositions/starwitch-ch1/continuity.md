@@ -429,3 +429,126 @@ but the wall; any key but G; the Db since `flood`.
 - Level: this section is −27.3 with its speech band at −30.5; the
   ladder's 4 is −27 and −30. The step up is in what is played, not in
   level.
+
+## State at the end of `whisper` (3:13, song bar 194)
+
+Written 2026-12-19. Measured values are from the second take of the
+section, `previews/whisper.wav` (the first differed in the bass's swells,
+the rim's velocity and bar 40; its row measured the same to 0.1 dB).
+
+**Harmony and tonal centre.** G, frozen. The guitar played one pitch, G3,
+for forty bars. The only other pitches: the bass's lean G2 Ab2 G2 (three
+times, out of time), and TEARS (Bb5, Ab5, G5) at 3:00. No Db, no fifth on
+the guitar, no D at all in the section. The last pitched sounds are G3
+(the chug) and G2 (the bass), both stopped half a bar before the boundary.
+
+**Last phrase of each track.**
+
+- 1 (the kit, soft): kick (G1, 1 step) on the first bar line of each
+  measure and the rim (the snare, G3, 1 step) on the second, measures 1–4
+  and 7–20 (none in bars 9–12). Kick velocities go round 84, 78, 82 (4
+  more in bars 13–20); rim 58, 54, 60. The last: **kick at bar 39 step 0
+  (82), rim at bar 40 step 0 (54)**, ending at step 1.
+- 2 (`GROWL`): the third lean: G2 at bar 31 step 3.5, Ab2 at bar 33 step
+  4.5, G2 at bar 34 step 7.5, swelling, sinking to its hold by bar 36 step
+  4.5, fading from bar 38 and **let go at bar 40 step 4**. Its release
+  (24) is about 1.5 steps: silent by about bar 40 step 6.
+- 3 (`MUTED`): 8ths on G3 with CELL's accents (steps 0, 6, 10, 14 of the
+  measure; 104, the second accent going round 104, 94, 99; the notes
+  between at 74), every measure. Measure 20: bar 39 whole, then **bar 40
+  steps 0, 2 and 4 (velocities 74, 98, 74, 0.7 steps each) and a cut**.
+  Silent from about bar 40 step 5.
+- 4 (`FAR`): TEARS, 14 steps each: Bb5 at bar 28 (velocity 56), Ab5 at
+  bar 30 (52), G5 at bar 32 (48), ending at bar 33 step 6. Silent since
+  (its release, 70, is over by about bar 34 step 3).
+
+**Ringing into `dragged`.** Nothing. Measured: the second after the
+section is digital silence (the preview stops the notes there, and every
+send but track 4's is 0; the tears' reverb is long gone). The last bar
+measured −30.5 as a whole, −32.3 in the speech band: three chugs, a rim
+and the bass letting go, then three steps of nothing.
+
+**Rhythmic cycles and their phase.**
+
+- The measure: 16 steps from bar 1 step 0 (song bar 154). Forty bars are
+  twenty whole measures, so **`dragged`'s bar 1 is the first bar of a
+  measure on this grid**: for once the next section's grid is this one
+  continued, and a figure with hits on steps 0 and 10 of the measure
+  lands where the chug's accents were.
+- CELL on the guitar in every measure. Measures 10 and 18 (bars 19–20,
+  35–36) left out the note on step 12. The last measure stops after step
+  12 (bar 40 step 4): its pickup, step 14, is not played.
+- The second accent's velocity: a cycle of three measures (104, 94, 99);
+  measure 20 had 94, so 99 would be next.
+- The kick's velocity: a cycle of three over the measures that have a
+  kick; the last was its third value (82).
+- The lean: not a cycle. Its entries were at local steps 10.5, 21.5,
+  34.5 | 97.5, 110.5, 127.5 | 243.5, 260.5, 271.5: spacings of 11 and 13
+  (then a swell of 17), 13 and 17 (11), 17 and 11 (13). Never on a whole
+  step. It is finished.
+
+**Automated parameters at the boundary.** Nothing is moving: the last
+ramps (track 3 `filter_freq`, track 2 `volume`) end at bar 40 step 0 and
+step 4.
+
+| Track | Parameter | Value | Note |
+|---|---|---:|---|
+| 1 | `a_level`, `volume`, `drive` | 70, 100, 20 | as `floor` left them: the kit played soft |
+| 1 | the four kick/snare parameters | the **snare's** (`mix` 70, `b_level` 127, `feedback` 127, `lfo1_depth` 68) | the last hit was a rim. A state for `clank` must set all of them (every track 1 state has those keys) |
+| 2 | `volume` | **14** | 30 at rest, 36 in the holds, up to 66 in the swells; faded 36 → 14 over bars 38–40 |
+| 2 | `a_level` | 58 | swelled to 82–94 on each note of the lean; `VERDICT_BASS` has 62 |
+| 2 | `drive`, `amp_release` | 55, 24 | `VERDICT_BASS` has 45 and 50 |
+| 2 | everything else | `VERDICT_BASS` | attack 8, full sustain, no sends. Silent from about bar 40 step 6 |
+| 3 | `filter_freq` | **87** | 85 at bar 1, 91 by bar 21, held, 87 by bar 40 |
+| 3 | everything else | `MUTED` | `volume` 120, drive 0, `a_level` 75, decay 40, release 8, `reverb_send` 0, `delay_send` 0 |
+| 4 | `volume` | 62 | `FAR` has 46 |
+| 4 | everything else | `FAR` | reverb send 112, pan 64 |
+| fx | everything | `FX_START` | untouched in this section |
+
+No bend anywhere. No delay send has been used since `flood` bar 29.
+
+**Effects.** `FX_START`. Only the tears went to the reverb.
+
+**Levels measured.** Row 2:33–3:13: **−27.0 dBFS, speech band −29.1,
+15.0 dB under the voice** (ladder's 4: −27 and −30). Four bars at a time
+the speech band is −29.5 (bars 1–4), −29.6, −30.1 (bars 9–12, no kick or
+rim), −28.7 (bars 13–16, the second lean), −29.1, −29.2 (bars 21–27),
+−27.8 (bars 28–33, under the tears), −29.4 (bars 34–39), −32.3 in bar
+40. Section peak −10.5 dBFS (a kick with a tear, bars 31–33). One click
+listed, at bar 34 step 0.2: the rim's onset (the first take listed seven,
+all on rims). The first bar is continuous with `floor`: bars −30.7 (its
+bar 38), −28.7, then −27.6, −27.6.
+
+**Heard so far, and held back.** New here: the muted guitar without
+drive, and an 8th-note pulse on track 3; the rim; kick and rim as a
+half-time pattern (kick on one bar line, rim on the next) without the
+heart's dub; the bass as a growl (FM depth to 94 at a whisper's level),
+out of time, alone against the band; four bars with no drum at all while
+the guitar goes on; TEARS a second time, unchanged. Still held back:
+SWISH and every noise but the rim's; the delay on anything but the wall;
+a driven guitar *in time* for more than `flood`'s four bars; the march
+(`clank`, plain quarters); the kick on every bar line; any key but G;
+the Db since `flood`; the fifth on the guitar since `floor`.
+
+**What `dragged` is expected to do first.**
+
+- Its bar 1 step 0 (3:13): SWISH on track 4 and the clean guitar alone.
+  Bass, kick and rim are already gone: nothing of this section sounds
+  after bar 40 step 6.
+- Track 3 is silent from about local step −3: set `CLEAN` (every key:
+  `a_decay` and `a_end` too, `filter_freq` 127, `volume`, `amp_release`
+  16, and the `reverb_send` the plan wants raised) at local step −2 for a
+  note at step 0. `MUTED`'s `volume` is 120: a clean note played before
+  the state is in place would be loud.
+- Track 4 has been silent since bar 34: set `SWISH_STATE` at local step
+  −2 (`common.swish` moves only pan, volume and reverb send; `mix`,
+  `a_level`, the envelope and `filter_base` are the state's). Its
+  `volume` is 62.
+- Track 2 is at `volume` 14 and silent: its next state (`BASS_OPEN` at
+  `dragged` bar 11) must set `volume`, `a_level`, `drive`, the envelope
+  and `amp_release`.
+- Track 1 is on the snare's parameters: `c.state(sec, 1, c.CLANK, …)`
+  sets them all.
+- The grid continues (see above). Level: this section is −27.0 with its
+  speech band at −29.1; the ladder's 2 for the row 3:13–3:23 is −29 and
+  −31.5, and the guitar alone must reach that.

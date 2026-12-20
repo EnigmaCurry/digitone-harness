@@ -1146,6 +1146,116 @@ about bar 2 step 3; the guitar's `reverb_send` is 0 and its `a_level`
 this section's last measure, so its first kick follows the last heart by
 one bar.
 
+## 2026-12-19: section 5, `whisper`
+
+"Measured" is from recordings of this stage; nobody has listened to it.
+`state.json` has no feedback from the listener, so nothing here answers
+any.
+
+**What this stage did.** Wrote `sections/05_whisper.py` and the `whisper`
+entry of `continuity.md`; added "As composed" to `whisper` in
+`arrangement.md`. Two previews of the section. The build has no PROBLEM
+lines (voices: up to 8 of 8 is the piece's figure, from `flood`; this
+section is 6 by hand).
+
+By design:
+
+- **In time:** the muted guitar without drive, 8ths on G3 with CELL's
+  accents, forty bars on one pitch; a soft kick on each measure's first
+  bar line and the rim on its second. **Bars 9–12:** kick and rim out,
+  the notes between the accents softer.
+- **Not in time:** the Queen's lean, G2 Ab2 G2, on the bass as a growl
+  with no reverb, three times (from bar 2 step 2.5, bar 13 step 1.5, bar
+  31 step 3.5), every entry on a half step, spacings of 11, 13 and 17
+  steps in a different order each time, each note swelling in level and
+  FM depth. The last G of each statement sinks and is held, quiet, until
+  just before the next.
+- **Bar 28 (3:00): TEARS**, Bb5, Ab5, G5, as at 2:28. The third lean
+  crosses it.
+- **Slow:** the chug's filter 85 → 91 by bar 21 (the question), → 87 by
+  bar 40. The lean is nearest the second time.
+- **Bar 40:** three chugs, a rim, the bass let go at step 4, a cut.
+
+**Measured** (second take).
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 2:33–3:13 | 4 | −27.0 (ladder −27) | −29.1 (ladder −30) | 15.0 |
+
+Against `floor` (energy 3): −27.3 and −30.5; the step is what is played
+(8ths, the rim, the growl), plus 1.4 dB in the band. Four bars at a time
+the speech band runs −30.1 (the held breath) to −27.8 (under the tears).
+Peak −10.5. The boundary with `floor` is continuous (−28.7, then −27.6).
+
+What the two takes showed:
+
+- Take 1 had the lean's FM depth peaking at 72 to 82. It measured only
+  in the low band (+2 to +3 dB under each swell) and not at all above
+  150 Hz: a low note in the background, which is the failure the
+  listener named. Take 2 has peaks of 82 to 94: the second statement
+  adds about 1 dB to the mid band (bars 13–17) and lifts the high band
+  from −35 to −21; the first adds less (0.5 dB, high band −32).
+- The preview lists a "click" on rim onsets (seven in take 1 at
+  velocities 60 to 66, one in take 2 at 54 to 60). The rim's air band is
+  the same as `kneeling`'s snare (−7 relative). I take them as onsets,
+  not faults.
+- In take 1 the kick bars from bar 33 showed air at −35 instead of −60.
+  Measured in quarter bars with `tools/win.py`, it is the next bar's rim
+  starting in the last 40 ms of the kick's bar (the recording's bar
+  lines drift a little late over 40 s), not noise on the kick.
+
+**Changed in the plan files, and why.** `arrangement.md`, `whisper`: the
+"As composed" list. The ones that matter to others: the chug runs to bar
+40 step 4 (a bar of one chug and a rim under the voice would have been a
+hole); neither `clean` nor `swish` is set here; the bass's quiet G
+between statements is the lean's last note held, not a separate note.
+
+**What I am unsure of.**
+
+- **Whether the growl is heard as the Queen at her ear**, or still as
+  bass weight under a guitar. By measurement the second statement is in
+  the mid band; the first and third are marginal. If the listener does
+  not hear it, raise the `a_level` peaks in `LEANS` (94 is the top
+  tried) or `drive` (55), not `volume`: more volume is more 98 Hz.
+- **FM depth at 94 on the bass** was never recorded alone.
+  `instruments.md` warns that at 82 with drive 55 the fundamental was 14
+  dB under the third harmonic. That is wanted here (a growl), but its
+  timbre is unheard.
+- **The held G2 between statements** (`volume` 36, 5 and 13 seconds
+  long) is a low sine-like note. The chug carries those bars; the note
+  is weight. It may be better gone for part of the long hold (bars
+  18–31).
+- **Forty bars of one pitch.** That is the plan (frozen), the variations
+  are small, and the same idea returns in `grit`. Whether bars 21–27
+  (chug, kick, rim, a held bass, nothing else for seven seconds) hold a
+  listener is unheard.
+- **The rim** at velocity 54 to 60 is a short burst of noise up to the
+  air band on every second bar. Whether it reads as a rim or as a small
+  snare, and whether it is too present under a whisper, is for a
+  listener.
+- TEARS over the bass's Ab2 (bar 33): a minor ninth three octaves wide
+  for about a bar. Chosen, unheard.
+- Bar 40 is thin after step 5 (−32.3 in the speech band for the bar).
+
+**For the listener: `previews/whisper.mix.wav`** (it starts two seconds
+before 2:33).
+
+- **2:33**: does the picked guitar turn into a muted, ticking one on the
+  step, and is it music or a metronome?
+- 2:35, **2:46**, 3:04: a low growling note leans up a semitone and
+  back, not in time with the guitar. Heard at all? Is the second one
+  (2:46–2:51) closer than the others?
+- 2:41–2:45: the drums stop for four seconds. Noticed?
+- **3:00**: the three falling notes again.
+
+**What `dragged` should know.** `continuity.md` has the state. In short:
+everything of this section is silent by bar 40 step 6 and the room is
+dry; track 3 is `MUTED` (`volume` 120, filter 87) and silent from local
+step −3; track 4 is `FAR` at `volume` 62, silent since bar 34; track 2 is
+the growl at `volume` 14; track 1 is the soft kit on the **snare's**
+parameters; the effects are `FX_START`. Forty bars are twenty measures,
+so `dragged`'s bar 1 continues this section's measure grid.
+
 ## Harness wishes
 
 - (`flood`) `--section NAME` stops recording at the section's end, so a
