@@ -1256,6 +1256,109 @@ the growl at `volume` 14; track 1 is the soft kit on the **snare's**
 parameters; the effects are `FX_START`. Forty bars are twenty measures,
 so `dragged`'s bar 1 continues this section's measure grid.
 
+## 2026-12-19: section 6, `dragged`
+
+"Measured" is from recordings of this stage; nobody has listened to it.
+`state.json` has no feedback from the listener, so nothing here answers
+any.
+
+**What this stage did.** Wrote `sections/06_dragged.py` and the `dragged`
+entry of `continuity.md`; added "As composed" to `dragged` in
+`arrangement.md`. Four previews of the section (the second was a repeat
+of the first: an edit had not been applied). The build has no PROBLEM
+lines.
+
+By design:
+
+- **Bars 1–10 (3:13, energy 2):** SWISH on the step, centre to left and
+  into the reverb; one clean guitar in a wet room, the squeezed figure
+  growing a note a measure (2, 3, 4, 4, then 3 and cut). No bass, no
+  drum.
+- **Bars 11–26 (3:23, energy 6):** the march, entering whole on the
+  step: a clank on every bar line (a second foot on step 4 from bar 15),
+  sustained driven fifths struck every bar, G F Eb D a phrase each, the
+  last bar of each phrase struck twice; the bass an octave down, in
+  quarters from bar 15. The filter opens 66 → 70 by bar 24.
+- **Bars 27–42:** the descent again, going away: level, filter and
+  reverb send by automation along one line, and fewer strikes (every
+  bar, every two bars, one chord for four).
+- **Bars 43–45:** G2+D3+G3 over G1, far, let go at bar 45 step 4; the
+  last clank at bar 43.
+
+**Measured** (fourth take).
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 3:13–3:23 | 2 | −28.2 (ladder −29) | −32.1 (ladder −31.5) | 17.6 |
+| 3:23–3:58 | 6 | −22.1 (ladder −22.5) | −27.7 (ladder −28) | 14.2 |
+
+Against `whisper` (energy 4: −27.0 and −29.1) the first row is 1.2 dB
+down and the second 4.9 up. Peak −9.4. The first bar follows `whisper`'s
+last (−30.6) at −25.9, with the SWISH in the high and air bands.
+
+What the takes showed:
+
+- Take 1, guitar at `volume` 84: the first row was −26.0 with its speech
+  band at −29.9, louder than `whisper`. At 74: −28.2 and −32.0.
+- Take 1, march filter 62 → 66 → 56, far `volume` 64, bass 80: the
+  second row was −23.2 with its speech band at −30.3, and bars 42–45
+  were 10 dB under the march in the mid band. With the filter 66 → 70 →
+  61, far `volume` 70, bass 74 and the octave on the last chord: −22.4
+  and −28.0, the last bars within 3 dB of the march's mid band until
+  bar 45.
+- The preview's "problems" line lists 33 clicks. All are at steps 0.0x
+  and 4.0x of bars 11–43: the clanks' onsets.
+- Bar 42 (the fourth bar of the one held D chord) dips in the mid band
+  (8.7 against 13 to 14 around it) while its low band rises. I do not
+  know why; it is one bar.
+
+**Changed in the plan files, and why.** `arrangement.md`, `dragged`: the
+"As composed" list. What matters to others: the bass does **not** hold G
+across the boundary (it is let go at bar 45 step 4 so `surge` can set
+its muted state); the march ends at −26, not the ladder's 3; track 1 is
+left as the full-weight `KIT`, track 4 as `SWISH_STATE`.
+
+**What I am unsure of.**
+
+- **The row 3:13–3:23 is at the quiet edge**: speech band −32.1, and two
+  takes of one score have differed by 1.7 dB there (`instruments.md`).
+  If it reads as too thin, raise `GUITAR_VOLUME` (74) by 3 or 4.
+- **Whether the clank reads as armoured feet** or as a tick with a
+  thud: the palette's listener notes never came back on it, and here it
+  sounds 55 times.
+- **Whether sustained driven fifths under 35 seconds of speech sit on
+  the words.** They measure 14 dB under the voice, which is inside the
+  window, but they are continuous, which the chugs before them were not.
+- **`MARCH` is a new state, unheard**: drive 90 with FM depth 86 and an
+  attack of 14, on fifths as low as D2+A2.
+- The recession is one straight line for 16 bars; whether it reads as
+  walking away or as a fade is for a listener.
+- The last half bar is empty but for reverb (bar 45: −32.4), as the end
+  of `whisper` was. Two sections in a row end with a short breath.
+
+**For the listener: `previews/dragged.mix.wav`** (it starts two seconds
+before 3:13).
+
+- **3:13**: a hiss moving away to the left, and one guitar left alone.
+  Is the guitar heard, and is it music?
+- **3:23**: do the feet and the heavy chords come in on the word, and do
+  the clanks read as feet?
+- 3:23–3:39: are the chords in the way of the words?
+- 3:39–3:58: does the march walk away?
+
+**What `surge` should know.** `continuity.md` has the state. In short:
+tracks 2 and 3 are silent from about local step −2.5 and both must be
+set whole (track 3 has reverb send 104, `volume` 70, filter 61; track 2
+`volume` 48); track 1 is the full kit on the kick's parameters; this
+section's bar 45 was the first bar of a measure, so `surge` starts its
+own grid; the march was not on CELL, so `surge`'s riff is the first
+driven CELL since `flood` bars 30–33.
+
+**Harness wish.** Early in this stage `/dev/snd/midiC4D0` refused access
+for about three minutes (every sound device changed at once; it came
+back by itself). `compose.py preview` could wait and retry once before
+giving up.
+
 ## Harness wishes
 
 - (`flood`) `--section NAME` stops recording at the section's end, so a

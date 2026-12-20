@@ -516,6 +516,40 @@ will have.
 **Processes.** A: armoured feet. B: G, sinking and returning. D: the
 Queen's drive, marching. E: distance made by reverb and level together.
 
+**As composed** (2026-12-19; measured: row 3:13–3:23 −28.2, speech band
+−32.1, 17.6 dB under the voice; row 3:23–3:58 −22.1, speech band −27.7,
+14.2 under; peak −9.4). Differences from the plan above:
+
+- **The lone guitar grows a note a measure**: bars 1–2 G3 and Ab4, bars
+  3–4 the same with the pickup D4, bars 5–8 the whole figure twice
+  (played softer, 0.88), bars 9–10 root, fifth and the Ab4 cut short.
+  Its last note is CELL's third hit (bar 10 step 2, ending at step 5),
+  not a note on bar 10 step 0. `volume` 74, reverb send 84.
+- The SWISH is at `volume` 88 → 52 (the helper's default is 96 → 60).
+  Track 4 is put back to `SWISH_STATE`'s own values at bar 8 and left
+  there for `verdict`.
+- The march's state is `MARCH` in the section file: attack 14, full
+  sustain, release 16, FM depth 86, drive 90, `volume` 92, reverb send
+  20, **`filter_freq` 66, opening to 70 by bar 24** (at 62 to 66 the
+  row's speech band measured −30.3).
+- **The last bar of each phrase of the first descent is struck twice**
+  (steps 0 and 4). The bass walks in quarters in bars 15–30 and plays
+  once a bar otherwise. The second foot is in bars 15–34.
+- **Receding is also fewer strikes**: bars 27–34 a chord every bar, bars
+  35–38 one every two bars, bars 39–42 one chord for four bars. By
+  automation over bars 27–42: guitar `volume` 92 → 70, filter 70 → 61,
+  reverb send 20 → 104; bass `volume` 74 → 48; clank `volume` 112 → 66
+  and reverb send 10 → 90. The march ends at about −26 (bar 42), not the
+  ladder's 3 (−28): closing further took the last bars out of the band
+  (take 1: 10 dB under the march in the mid band).
+- The last chord is **G2+D3+G3** (the octave keeps it in the band), held
+  from bar 43 to bar 45 step 4, as is the bass's G1. **The bass does not
+  hold G across the boundary**: `surge` needs track 2 silent to set its
+  muted state. What crosses is the chord's reverb.
+- Track 1 is set to `KIT` (full weight, the kick's parameters) at bar 44
+  step 4. Track 3 is left in `MARCH`, silent; `surge` sets its own state
+  at its step −2.
+
 ## 7. surge (31 bars, 3:58–4:29)
 
 Energy 7. Iris, defiant: the band plays for her, in time, and opens.

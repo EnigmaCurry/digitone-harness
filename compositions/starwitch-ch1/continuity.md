@@ -552,3 +552,116 @@ the Db since `flood`; the fifth on the guitar since `floor`.
 - The grid continues (see above). Level: this section is −27.0 with its
   speech band at −29.1; the ladder's 2 for the row 3:13–3:23 is −29 and
   −31.5, and the guitar alone must reach that.
+
+## State at the end of `dragged` (3:58, song bar 239)
+
+Written 2026-12-19. Measured values are from the fourth take of the
+section, `previews/dragged.wav` (the third differed only in the last
+chord's length, by a step; its rows measured within 0.3 dB).
+
+**Harmony and tonal centre.** G, and back on it. Bars 1–10: the squeezed
+figure, G3 D4 Ab4, alone (no bass, so no root under it but its own G3).
+Bars 11–42: a descent in driven fifths, a root a phrase, twice: **G F Eb
+D** (guitar G2+D3, F2+C3, Eb2+Bb2, D2+A2; bass G1, F1, Eb1, D1). Bars
+43–45: G (G2+D3+G3 over G1). New pitches in the piece: F, Eb, C, A, and D
+as a root. No Ab after bar 10, no Db at all. The second descent ended on
+D, the fifth of G, and the G after it is far and without a third: it is a
+return, not a cadence anyone played loudly.
+
+**Last phrase of each track.**
+
+- 1 (`CLANK`, D3, 1 step): a footfall on every bar line from bar 11 to
+  **bar 43** (velocities round 108, 96, 102), and a second on step 4, 30
+  softer, in bars 15–34. The last is bar 43 step 0 (velocity 108 at
+  `volume` 66, reverb send 90). Silent since.
+- 2 (`BASS_OPEN`): Eb1 twice for two bars (bars 35–38), D1 for four bars
+  (bars 39–42, 31 steps), then **G1 from bar 43 step 0 to bar 45 step 4**
+  (velocity 90). Release 14: silent by about bar 45 step 5.5.
+- 3 (`MARCH`): Eb2+Bb2 twice for two bars, D2+A2 for four bars, then
+  **G2+D3+G3 from bar 43 step 0 to bar 45 step 4** (velocity 92). Release
+  16: silent by about bar 45 step 5.5, except in the reverb.
+- 4 (`SWISH_STATE`): one SWISH, bar 1 step 0, 20 steps, centre to left.
+  Silent since about bar 5.
+
+**Ringing into `surge`.** No note. The last chord's reverb (send 104,
+decay 100): measured, the last bar is −32.4 as a whole and the second
+after the section −56.3. `surge`'s dry riff starts over a tail that is
+there and very quiet.
+
+**Rhythmic cycles and their phase.**
+
+- The measure: continued from `whisper` (16 steps from bar 1 step 0, song
+  bar 194). Bar 45 is the first bar of the twenty-third measure, so
+  **`surge`'s bar 1 is the second bar of a measure on this grid**, and
+  nothing has struck the grid since the clank of bar 43. `surge` starts
+  its own (the cue wins).
+- CELL was heard only in bars 1–10 (five measures of the figure). **The
+  march was not CELL**: plain bar lines and, with the second foot,
+  quarters. `surge`'s riff on CELL is the band taking the grid back.
+- The march's phrase: 4 bars from bar 11; eight phrases to bar 42; the G
+  of bars 43–45 is a ninth, cut at three bars.
+- The chord's velocity went round the phrase's four bars (104, 92, 98,
+  94); the clank's round three (108, 96, 102). Both have stopped.
+- Harmonic rhythm: a root every four bars from bar 11.
+
+**Automated parameters at the boundary.** Nothing is moving: every ramp
+of the recession ends at bar 43 step 0.
+
+| Track | Parameter | Value | Note |
+|---|---|---:|---|
+| 1 | every key of a track 1 state | `KIT` (`volume` 116, `drive` 60, `a_level` 40, `reverb_send` 0), on the **kick's** four parameters | set at bar 44 step 4. `floor`'s `a_level` 70 and the soft kit's `volume` 100 and `drive` 20 are gone: set them again for a soft kick |
+| 2 | `volume` | **48** | `BASS` here was `BASS_OPEN` at 74; ramped 74 → 48 over bars 27–42 |
+| 2 | everything else | `BASS_OPEN` | decay 96, sustain 80, release 14, `a_level` 58, drive 40, no sends |
+| 3 | `filter_freq` | **61** | 66 at bar 11, 70 by bar 24, 61 by bar 43 |
+| 3 | `volume` | **70** | 92 until bar 27 |
+| 3 | `reverb_send` | **104** | 20 until bar 27. `surge`'s dry riff must set it |
+| 3 | everything else | `MARCH` (in `06_dragged.py`) | attack 14, full sustain, release 16, `a_level` 86, drive 90, `a_decay`/`a_end` 100, `delay_send` 0 |
+| 4 | every key | `SWISH_STATE` | put back at bar 8 after the SWISH (pan 64, `volume` 96, reverb send 30) |
+| fx | everything | `FX_START` | untouched in this section |
+
+No bend anywhere. No delay send has been used since `flood` bar 29.
+
+**Effects.** `FX_START`. In the reverb: the last chord and, faintly, the
+last clank.
+
+**Levels measured.** Row 3:13–3:23: **−28.2 dBFS, speech band −32.1,
+17.6 dB under the voice** (ladder's 2: −29 and −31.5). Bar by bar −25.9
+(with the SWISH), −27.5, −27.1, then −27.2 to −28.7, and −30.2 in bar
+10. Row 3:23–3:58: **−22.1, speech band −27.7, 14.2 under** (ladder's 6:
+−22.5 and −28). The first descent is −21.5 to −22.2 in its G phrase and
+−20.0 to −21.5 after; the second falls from −20.6 (bar 27) to −26.0 (bar
+42); bars 43–45 are −25.9, −27.2, −32.4. Section peak −9.4 dBFS (bar 19,
+a clank on a chord). The preview lists 33 "clicks": every one is a
+clank's onset (bars 11–43, steps 0 and 4), as `instruments.md` says of
+clanks. Across the boundary with `whisper`: its bars −27.9, −30.6, then
+−25.9, −27.5 here.
+
+**Heard so far, and held back.** New here: SWISH; the clean guitar with
+no bass under it, in a wet room; `CLANK`; a drum on every bar line, and
+on every quarter; sustained driven fifths *in time* for 32 bars (but not
+on CELL, and not Amelia's); a progression of four roots, G F Eb D (the
+contour 4–b3–b2–1 of `alone`, a fifth lower); the bass in octave 1 as a
+line; distance made by level, filter, reverb and fewer strikes together.
+Still held back: the driven guitar on CELL with chugs between its hits
+(`RIFF`), and the mute coming off; kick and snare in full time; hats,
+double kick; the delay on anything but the wall; any lead; any key but
+G; the Db since `flood`; TEARS in any key but G.
+
+**What `surge` is expected to do first.**
+
+- Its bar 1 step 0 (3:58): the riff, muted 16ths on G2 with accents in
+  fifths on CELL, bass on CELL, no kit for four bars.
+- Track 3 is silent from about local step −2.5 and is in `MARCH` at
+  `volume` 70 with **reverb send 104 and the filter at 61**: set `CHUG`
+  or `GROOVE` (every key) at local step −2. That is half a step after
+  the release ends; if a take shows the first chug wrong, shorten the
+  last chord here (`sec.note(3, bar(43), …, 20, …)` in `06_dragged.py`).
+- Track 2 is silent from about local step −2.5, `BASS_OPEN` at `volume`
+  48: set `BASS_MUTED` (every key) at local step −1.75.
+- Track 1 is already the kit at full weight on the kick's parameters;
+  `common.drums` switches for the snare. Nothing to set before bar 5.
+- Track 4 is `SWISH_STATE`, silent, ready for `verdict` bar 1.
+- Level: the march's first descent measured −21 with its speech band
+  near −27; the ladder's 7 is −20 and −26.5. `surge` begins muted (the
+  ladder's 5 to 6) straight after three far bars at −26 to −32, so its
+  first bar is a step up from what precedes it without anything further.
