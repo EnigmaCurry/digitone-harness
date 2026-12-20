@@ -595,6 +595,36 @@ silences it.
 pitches, open for eight bars. D: the open drive, briefly not the
 Queen's.
 
+**As composed** (2026-12-19; measured: row 3:58–4:29 −20.4, speech band
+−27.3, 14.1 dB under the voice; peak −6.3). Differences from the plan
+above:
+
+- **Track 3 reaches the whole `RIFF` state** (filter 70), not a state
+  short of it, and starts as `GROOVE` at filter 70: with 67 opening to 69
+  the row's speech band measured −28.7, under the march's. The mute comes
+  off along two lines, 45 % by bar 9 and all of it by bar 13. The open
+  hits are 2.9 steps long.
+- The half-time kit's velocities rise through bars 5–12 (kick 94 → 102,
+  snare 90 → 100). Bar 4 and bar 28 have no pickup; bar 17's first hit
+  has the octave on top.
+- **The cut is at bar 21 step −0.5**: Db3+Ab3 (3.4 steps, bent down a
+  tone through its second half) then G2+D3, in `WALL` (filter 66,
+  `volume` 94, reverb send 100, **delay send 30**); bass Db2 into G1 in
+  `BASS_OPEN`; one kick, dry. The riff's last hit is CELL's third of bars
+  19–20 (bar 20 step 2); its pickup is not played, and bar 20 steps 5 to
+  7.5 are empty on tracks 2 and 3 (the snare of step 4 is in them).
+- The G is held to bar 24 step 4 (filter 66 → 56, `volume` 94 → 72 from
+  bar 21 step 4), not to bar 24's end.
+- **The bass comes back at bar 23, not bar 25**: on CELL on G2 under the
+  dying chord, so that no bar is a tail alone. Its state is `LEFT` (in
+  the section file: `BASS_MUTED` with `a_level` 84, decay 44, drive 35,
+  `volume` 110). The soft kick is from bar 25 as planned, and **one rim
+  at bar 30** announces `verdict`'s.
+- Bar 31 is half a measure (hits at steps 0 and 6); `verdict` starts its
+  own grid.
+- Track 3 is left in `MUTED` (set at bar 27), track 1 as the soft kit
+  (`volume` 100, `drive` 20).
+
 ## 8. verdict (64 bars, 4:29–5:33)
 
 **Tracks.** 4: `swish` twice, then `far`. 3: `chug`, then driven for

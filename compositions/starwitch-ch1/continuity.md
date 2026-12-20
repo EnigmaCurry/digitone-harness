@@ -665,3 +665,121 @@ G; the Db since `flood`; TEARS in any key but G.
   near −27; the ladder's 7 is −20 and −26.5. `surge` begins muted (the
   ladder's 5 to 6) straight after three far bars at −26 to −32, so its
   first bar is a step up from what precedes it without anything further.
+
+## State at the end of `surge` (4:29, song bar 270)
+
+Written 2026-12-19. Measured values are from the second take of the
+section, `previews/surge.wav`, and from `previews/into-surge.wav` (the
+boundary with `dragged`).
+
+**Harmony and tonal centre.** G throughout. Bars 1–12: G alone (muted
+16ths on G2, accents G2+D3; bass G1). Bars 13–20: **G, Ab, G** on CELL's
+three hits (G2+D3, Ab2+Eb3, G2+D3; bass G1 Ab1 G1): THRONE's lean, in
+time, four times. Bar 21 (half a step early): **Db falling to G**
+(Db3+Ab3 sliding down a tone, then G2+D3; bass Db2 into G1): VERDICT's two
+notes, as THRONE plays them, the first Db since `flood`. Bars 23–31: G
+only (bass G2). No third anywhere; no F, Eb or D as roots (the march's
+descent is not referred to).
+
+**Last phrase of each track.**
+
+- 1 (kit, soft from bar 22 step 4): a kick (`G1`, velocity 72) at bars
+  25, 27, 29 and **31**, step 0; one **rim** (the snare at velocity 58)
+  at bar 30 step 0. The last hit is the kick of bar 31 step 0.
+- 2 (`LEFT`, in `07_surge.py`: the muted bass with more FM depth, G2):
+  CELL from bar 23, measures at bars 23, 25, 27, 29 (velocity scales 0.8,
+  1.0, 0.96, 1.0; no pickup in bar 28), then **bar 31: G2 at step 0
+  (velocity 94) and step 6 (83), 1.5 steps each**. The last note ends at
+  bar 31 step 7.5; its decay is short (44).
+- 3: the cut's G2+D3, held from bar 21 step 3 to **bar 24 step 4**, its
+  level and filter falling. Silent since about bar 24 step 7.
+- 4: silent for the whole section.
+
+**Ringing into `verdict`.** Nothing. The second after the section
+measured −106 dBFS. The cut's reverb and echoes are in bars 21–26 and
+gone by the end.
+
+**Rhythmic cycles and their phase.**
+
+- The measure: 16 steps from this section's bar 1. Bar 31 is the first
+  bar of the sixteenth measure, so **`verdict`'s bar 1 is the second bar
+  of a measure on this grid**. `verdict` starts its own at its bar 1 (the
+  cue at 4:29 wins): the listener hears CELL's hits at steps 0 and 6 of
+  bar 31 and then a new step 0 one bar later, where step 8 would have
+  been. That is the same hiccup `kneeling` made into `flood`.
+- CELL: every measure of the section until the cut (guitar accents and
+  bass, 10 measures less the last pickup), then on the bass alone from
+  bar 23 (4.5 measures).
+- The kit: none in bars 1–4; half-time in bars 5–12 (kick on the measure,
+  snare on its second bar line); full time in bars 13–20 (kick on every
+  bar line, snare on step 4); one kick with the cut; a soft kick on each
+  measure from bar 25.
+- THRONE was not running as a cycle: its last two notes were played once,
+  at bar 21 step −0.5.
+- The delay had the cut on it (send 30, feedback 36): echoes every 12
+  steps from bar 21 step −0.5, out of time with the measure, faded.
+
+**Automated parameters at the boundary.** Nothing is moving.
+
+| Track | Parameter | Value | Note |
+|---|---|---:|---|
+| 1 | `volume`, `drive` | **100, 20** | `kneeling`'s soft kit, set at bar 22 step 4 |
+| 1 | everything else | `KIT`, on the **kick's** four parameters | `common.drums` put them back for the kick of bar 31 |
+| 2 | every key | `LEFT` = `BASS_MUTED` with `a_level` 84, `amp_decay` 44, `drive` 35, `volume` **110** | set at bar 22 step 6. Sounding until half a step before the boundary: `verdict` can play on in it, or must wait for a gap to change it |
+| 2 | bend | 0 | bent a tone down under the Db of bar 21, let go at bar 21 step 3 |
+| 3 | every key | `MUTED` (`volume` 120, filter 90, no drive), `delay_send` 0 | set at bar 27 step 0, in silence |
+| 3 | bend | 0 | as track 2 |
+| 4 | every key | `SWISH_STATE` | as `dragged` left it at its bar 8 |
+| fx | everything | `FX_START` | untouched (`delay_feedback` 36, `reverb_decay` 100) |
+
+Track 3's path through the section, for whoever uses these sounds again:
+`GROOVE` (filter 70) at step −2; 45 % of the way to `RIFF` by bar 9; all
+of `RIFF` by bar 13; `WALL` with release 36, filter 66, `volume` 94,
+reverb send 100, delay send 30 at bar 20 step 5.75; filter 66 → 56 and
+`volume` 94 → 72 over bar 21 step 4 to bar 24 step 4.
+
+**Effects.** `FX_START`. Nothing left in the reverb or the delay.
+
+**Levels measured.** Row 3:58–4:29: **−20.4 dBFS, speech band −27.3,
+14.1 dB under the voice** (ladder's 7: −20 and −26.5). Bar by bar: bars
+1–4 −22.9 to −24.5; bars 5–8 −22.0 to −21.4; bars 9–12 −20.5 to −19.1;
+bars 13–20 −17.2 to −18.7 (bar 17, with the octave, −16.5 and the
+section's peak, **−6.3**); bar 21 −16.6, bar 22 −18.5, bar 23 −22.3, bar
+24 −28.3; bars 25–31 −26.8 to −28.1 (bar 28, with no pickup, −30.8).
+Across the boundary with `dragged` (`into-surge`): its bars −27.2 and
+−31.4, then −23.0 here. The preview lists 12 "clicks": snare and kick
+onsets (bars 6–12 step 0, bars 13–20 step 4).
+
+**Heard so far, and held back.** New here: the driven guitar on CELL
+with chugs between its hits, and the mute coming off (`GROOVE` to `RIFF`
+over eight bars); the whole `RIFF` sound, open for eight bars (the
+concept allows nine before 18:03); kick and snare in full time for eight
+bars; G–Ab–G as a riff in time; THRONE's Db↘G used as a single blow; the
+delay on that blow; the bass alone on CELL in octave 2. Still held back:
+MOUSE in any form with its tritone head (the riff here has two pitches, a
+semitone apart); hats, double kick; any lead; any key but G; TEARS in any
+key but G; VERDICT named (dry, alone, bass and guitar in octaves:
+`verdict` bar 34).
+
+**What `verdict` is expected to do first.**
+
+- Its bar 1 step 0 (4:29): SWISH on track 4, from far and to one side to
+  close and centred. Track 4 is in `SWISH_STATE` with `pan` 64, `volume`
+  96, reverb send 30: the helper's curves set where it starts.
+- Track 3 is in `MUTED`, silent since bar 24: it can play its muted 8ths
+  from step 0 with nothing to set. If `verdict` wants `whisper`'s level
+  for them, set `volume` at its step −2 or earlier.
+- Track 2 plays until local step −0.5 in `LEFT` on G2. `verdict`'s bass
+  on CELL's first hit can go on in that state (it measured, with the soft
+  kick, −27 a bar, the ladder's 4). To change the state, do it after a
+  note has died (decay 44, release 10: about a step and a half).
+- Track 1 is the soft kit on the kick's parameters: a kick on the measure
+  and the rim on step 8 need nothing set (`common.drums(..., kick="G1")`,
+  kick 72 and rim 58 are what was played here).
+- Level: this section's last seven bars are at −27 to −28, so `verdict`'s
+  energy 4 (−27, speech band −30) begins level with them; what changes
+  on the cue is the SWISH and the guitar coming back, not the loudness.
+  The speech band of those seven bars is the bass alone and measured
+  −30.4 to −31.3 a bar (`tools/win.py`; −34.0 in bar 28, which has no
+  pickup): the ladder's 3 to 4, on one pitch. It is heard, but it is one
+  note: the guitar should be in from `verdict`'s first step.

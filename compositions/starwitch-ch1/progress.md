@@ -1359,6 +1359,112 @@ for about three minutes (every sound device changed at once; it came
 back by itself). `compose.py preview` could wait and retry once before
 giving up.
 
+## 2026-12-19: section 7, `surge`
+
+"Measured" is from recordings of this stage; nobody has listened to it.
+`state.json` has no feedback from the listener, so nothing here answers
+any.
+
+**What this stage did.** Wrote `sections/07_surge.py` and the `surge`
+entry of `continuity.md`; added "As composed" to `surge` in
+`arrangement.md`. Two previews of the section and one of the boundary
+with `dragged`. The build has no PROBLEM lines.
+
+By design:
+
+- **Bars 1–4 (3:58):** on the step, the riff's rhythm back in the band's
+  hands: muted 16ths on G2 with accents in fifths on CELL, bass on CELL,
+  no drums.
+- **Bars 5–12:** a kit in half-time (kick on the measure, snare on its
+  second bar line), and the mute coming off guitar and bass by
+  automation (`GROOVE` to `RIFF`, `BASS_MUTED` to `BASS_OPEN`). The
+  notes do not change, also not at the pause of 4:06.
+- **Bars 13–20:** open, full time: fifths held on CELL's three hits, G
+  Ab G (THRONE's lean, in time), chugs between, the bass doubling.
+- **Bar 21 step −0.5 (4:18, placed):** the cut: Db sliding into G on the
+  wall and the bass, wet, with one kick, half a step before the downbeat
+  the riff was reaching. Riff and kit do not come back.
+- **Bars 23–31:** the bass alone on CELL on G2, entering under the dying
+  chord; a soft kick on each measure from bar 25; one rim at bar 30.
+
+**Measured** (second take).
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 3:58–4:29 | 7 | −20.4 (ladder −20) | −27.3 (ladder −26.5) | 14.1 |
+
+Against `dragged`'s march (energy 6: −22.4 and −28.0) it is 2.0 dB up
+and 0.7 up in the speech band. Peak −6.3 (bar 17). Per bar
+(`tools/win.py`), level and speech band: bars 1–4 −23 and −29.5; bars
+6–12 −22.9 rising to −19.1 with the speech band at −25.1 to −26.4; bars
+13–20 −17.2 to −18.7 and −25.5 to −26.5; the cut −16.6 and −26.5; bars
+25–31 −27 to −28 and −30.4 to −31.3. Across the boundary: `dragged`'s
+last bars −27.2 and −31.4, then −23.0.
+
+What the takes showed:
+
+- Take 1 (filter 67 → 69, hits 2.5 steps, the mute 30 % off by bar 9,
+  the bass after the cut at `volume` 92, the chord dying to filter 50 and
+  `volume` 62): row −21.1, speech band −28.7, which is *under* the
+  march's; bar 24 −32.0; bars 25–31 −30 to −31; peak −5.1 in bar 17
+  (the octave on a hit at velocity 108).
+- **The speech band does not rise when the riff opens.** From bar 6 to
+  bar 20 it stays within 1.4 dB (−25.1 to −26.5) while the level rises
+  5 dB: what the opening adds is below 300 Hz (bass and kick) and the
+  snare. By design that is the concept's point (energy is what is played,
+  not the level behind the voice), but it means the mute coming off is
+  measured mostly as weight, and I cannot say it is heard as opening.
+- The preview's 12 "clicks" are kick and snare onsets.
+
+**Changed in the plan files, and why.** `arrangement.md`, `surge`: the
+"As composed" list. What matters to others: track 3 uses the whole `RIFF`
+state (not "short of its full filter": the speech band needed it); the
+bass returns at bar 23 under the chord, not at bar 25; the cut has the
+delay on it; one rim at bar 30.
+
+**What I am unsure of.**
+
+- **Whether eight bars of the full `RIFF` sound here spends what `mouse`
+  is saving.** By the concept it may (nine bars are allowed, in G, two
+  pitches, no hats, no lead), but it is the same sound at nearly the same
+  level (−17.5 against the ladder's −17).
+- **The row's speech band is 0.8 dB under the ladder's 7** and its level
+  0.4 under. Inside the tolerances; if a listener finds the passage tame,
+  the room is in the muted bars 1–4 (−29.5 in the speech band), not in
+  the open ones.
+- **The slide at the cut is not verified.** Nothing in the measurements
+  shows whether the Db was bent; it is the same bend `flood` uses.
+- **The delay on the cut** (send 30): its echoes fall every bar and a
+  half across the bass's return in bars 23–26. By design they are the
+  Queen's residue; they may instead blur the bass's first measure.
+- **Bars 25–31 are one pitch on one track** with a kick: seven seconds.
+  They measure as heard (16 to 17 dB under the voice), and the concept
+  refuses a bar with no pitched note in the middle register, which G2
+  with its harmonics only just is. `verdict` should bring the guitar in
+  on its first step.
+- Bar 28 (no pickup) measured 3 dB under its neighbours, more than a
+  missing pickup should cost; one bar.
+- The kit's snare under speech at velocities 90 to 104 for sixteen bars:
+  the first snare since `flood` at this weight.
+
+**For the listener: `previews/surge.mix.wav`** (it starts two seconds
+before 3:58), and `previews/into-surge.mix.wav` for the join.
+
+- **3:58**: does the riff start on the word, and is it heard as the
+  band's rhythm coming back after the march?
+- 4:02–4:10: does the guitar open up, or only get heavier?
+- **4:10–4:18**: the open riff under speech: are the words covered?
+- **4:18**: does the Queen's chord cut the riff off, and is its being
+  early heard as a blow or as a mistake?
+- 4:20–4:29: is the bass alone still music?
+
+**What `verdict` should know.** `continuity.md` has the state. In short:
+track 2 is playing G2 on CELL in `LEFT` until half a step before the
+boundary and can go on; track 1 is the soft kit (kick 72, rim 58 were
+played); track 3 is in `MUTED`, silent, ready; track 4 is `SWISH_STATE`;
+nothing rings over and nothing is moving. Bar 31 was the first bar of a
+measure, so `verdict` starts its own grid.
+
 ## Harness wishes
 
 - (`flood`) `--section NAME` stops recording at the section's end, so a
