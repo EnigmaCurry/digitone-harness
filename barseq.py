@@ -538,7 +538,14 @@ def cmd_new(args):
     d = sdir(args.name)
     if os.path.exists(os.path.join(d, "seq.json")):
         sys.exit(f"sequences/{args.name} already exists")
-    head, comments = header_from(args.sounds) if args.sounds else ({"track": {}}, {})
+    try:
+        head, comments = header_from(args.sounds) if args.sounds else ({"track": {}}, {})
+    except FileNotFoundError:
+        songs = ", ".join(sorted(f for f in os.listdir(os.path.join(ROOT, "songs")) if f.endswith(".toml")))
+        sys.exit(f"--sounds: no such file {args.sounds} (songs/ has {songs}). Leave --sounds out to "
+                 f"keep the sounds loaded on the Digitone.")
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        sys.exit(f"--sounds {args.sounds}: {e}")
     if args.roles:
         roles = parse_roles(args.roles)
     elif head["track"]:
