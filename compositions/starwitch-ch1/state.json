@@ -5,13 +5,13 @@
   "concept": "passed",
   "palette": "passed",
   "section:1": "passed",
-  "section:2": "passed"
+  "section:2": "passed",
+  "section:3": "passed"
  },
  "template": "underscore",
  "underlay_db": -12,
  "feedback": {},
  "unheard": [
   "palette"
- ],
- "awaiting": "compositions/starwitch-ch1/the section recordings in previews/ (NAME.mix.wav is the section under the voice) (after section:2)"
+ ]
 }

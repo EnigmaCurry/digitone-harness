@@ -204,3 +204,118 @@ the cut, at full level, out of a quarter second of silence. Before it:
 - The effects are dry and at `FX_START`; `flood` opens them itself.
 - The groove ended at −23; the ladder's 8 is −17. The step is there
   without anything further.
+
+## State at the end of `flood` (1:54, song bar 115)
+
+Written 2026-12-19. Measured values are from the fifth take,
+`previews/flood.wav`.
+
+**Harmony and tonal centre.** G, and for the first time arrived at: the
+section ends on G held, not on the Ab. Everything pitched was THRONE (G,
+Ab, G, Db sliding down a tone and falling to G) on the bass in octave 1
+and the wall in fifths an octave above (G2+D3, Ab2+Eb3, Db3+Ab3), except
+bars 30–33: CELL on G (G2+D3, with G3 on the first hit of each measure;
+bass G1). The shriek climbed C8 to F#8 in whole tones (three notes, each
+bent up a tone), wave one only. No third, no Bb.
+
+**Last phrase of each track.**
+
+- 1 (kit, full weight): wave two had the kick alone on even bars from bar
+  34 (G1, velocity 104; from bar 44: 96, 88, 80, 72, 64), the last at
+  **bar 52 step 0**. Silent since.
+- 2 (the bass, `VERDICT_BASS` with release 24): the sixth cycle of wave
+  two from bar 50 step 4.5 (G1, Ab1, G1, Db2 sliding, G1 at bar 53 step
+  4), then **G1 struck at bar 54 step 7.5 and held across the boundary to
+  `floor` bar 4 step 0** (velocity 84).
+- 3 (the wall): the lean of the sixth cycle (G2+D3 at bar 50 step 4.5,
+  Ab2+Eb3, G2+D3 ending bar 53 step 0), then G2+D3 from bar 53 step 4 to
+  **bar 56 step 4** (velocity 92). Its release (36, about 0.3 s) is over
+  by bar 56 step 6.5.
+- 4: the shriek's last note (E8) ended at bar 26 step 0. Silent since.
+
+**Ringing into `floor`.** The bass's G1, 24 steps into `floor` (to its
+bar 4 step 0), at `volume` 54. The wall's last chord in the reverb (send
+40, decay 100 by then). A preview of this section stops at the boundary,
+so neither is measured past it; the last bar measured −30.9 as a whole and
+−37.6 in the speech band (the wall stops half way through it), the four
+bars before it −30.0 to −33.0 in the speech band.
+
+**Rhythmic cycles and their phase.**
+
+- The measure: restarted at bar 30 (1:27, the cue). Measures are bars
+  30–31, 32–33, … 56–57, the kick on the even bar. **`floor`'s bar 1 is the
+  second bar of a measure on this grid**, where a snare would be; nothing
+  has struck the grid since bar 52. `floor` sets its own grid: its figure
+  enters at its bar 5, which would be flood bar 61, again the second bar
+  of a measure here. So `floor`'s grid is this one turned over by a bar,
+  as `flood`'s was `kneeling`'s, after four bars in which nothing is
+  struck.
+- THRONE: 27 steps. Wave two's cycles started at local steps 261.5 + 27n
+  (n = 0 to 5). A seventh would have started at 423.5, which is where the
+  held G1 is struck; an eighth at `floor` step 2.5. It is not running: the
+  riff ended on its own last note, lengthened.
+- The harmonic rhythm is THRONE's (9, 5, 6, 3.5, 3.5 steps) and stops on G.
+
+**Automated parameters at the boundary.** Nothing is moving: every ramp of
+this section ends at or before its last step.
+
+| Track | Parameter | Value | Note |
+|---|---|---:|---|
+| 1 | every key of a track 1 state | `KIT` (`volume` 116, `drive` 60) | the kick's four parameters are in (the last snare was at bar 28). Silent since bar 52 |
+| 2 | `volume` | **54** | 90 at the cut, 84 from bar 20, ramped 84 → 54 over bars 51–56 (ends on the boundary) |
+| 2 | `amp_release` | **24** | `VERDICT_BASS` has 50 |
+| 2 | `reverb_send` | 0 | 0 → 35 by bar 20, 0 for bars 30–33, 30 from bar 33.7, ramped to 0 over bars 46–55 |
+| 2 | everything else | `VERDICT_BASS` | attack 8, full sustain, `a_level` 62, drive 45. **A note is sounding**: do not change the state before `floor` bar 4 step 0 plus its release (about 1.5 steps) |
+| 2 | bend | 0 | THRONE's slide is let go at bar 53 step 4 |
+| 3 | `filter_freq` | **62** | 66 for wave one and to bar 36 (WALL has 60), ramped to 62 over bars 36–55 |
+| 3 | `volume` | **78** | WALL's 88; 83 while the room was flooded (bars 20–29); ramped 88 → 78 over bars 51–55 |
+| 3 | `reverb_send` | **40** | 50 → 112 by bar 20, 0 for bars 30–33, 84 from bar 33.7, ramped to 40 over bars 46–55 |
+| 3 | `delay_send` | 0 | 0 → 60 over bars 5–20, 0 from bar 29 step 6 |
+| 3 | `amp_release` | 36 | WALL has 60 |
+| 3 | everything else | `WALL` | drive 110, `a_level` 92, attack 22, full sustain. The track is silent from about bar 56 step 6.5 |
+| 3 | bend | 0 | |
+| 4 | every key | `FAR` | set at bar 36. Bend 0 (let go at bar 26 step 4.5) |
+| fx | `reverb_decay` | 100 | 112 from the cut, ramped back over bars 51–56 (ends on the boundary) |
+| fx | `delay_feedback` | 36 | 36 → 48 by bar 20, ramped back over bars 30–33 |
+| fx | everything else | `FX_START` | `reverb_highpass` 24 throughout |
+
+**Effects.** Exactly `FX_START` again. The only thing in the reverb is the
+wall's last chord; nothing has been sent to the delay since bar 29.
+
+**Levels measured.** Row 0:58–1:27: −17.9 dBFS, speech band −26.1,
+**12.1 dB under the voice**. Row 1:27–1:54: −19.9, speech band −28.8,
+**14.3 under**. Four bars at a time, wave one is −17.2 to −17.8 as a
+whole; wave two −18.8 to −20.5, then −22.5 (bars 51–54) and −25.6 (55–56).
+Peak −4.2 dBFS in this take, −4.1 to −5.1 over five takes: it falls
+wherever a kick, the bass and the wall start together in the flooded room
+(bars 19–28), a different bar each take.
+
+**Heard so far, and held back.** Heard now: THRONE as a line, complete,
+eight times and then six; its slide; the full wall (drive 110, FM depth
+92, the highest until 18:03); the kit at full weight in half-time, and a
+kick off the bar line; the snare at full velocity; the shriek; the room
+flooded (reverb send 112, delay send 60, feedback 48); CELL as a driven
+riff rhythm in open fifths, four bars, cut off. Still held back: the kick
+on every bar line (full time), hats, double kick; the open driven guitar
+*in time* for more than those four bars, and with chugs between its hits
+(`RIFF`); any pitch but G on CELL when driven; TEARS and every `FAR`
+note; SWISH; the Bb; any lead; any major third; anything in a key but G.
+
+**What `floor` is expected to do first.**
+
+- Its bars 1–4: the wall's tail and the bass's G1. **The G1 is weight, not
+  music** (octave 1, `volume` 54): with the wall gone the last bar of this
+  section already measured −37.6 in the speech band. Track 3 is free from
+  about `floor` step −1.5; set `CLEAN` (every key: `a_decay`, `a_end`
+  too, and `filter_freq` 127, `volume`, `reverb_send`, `amp_release`, and
+  `delay_send` 0) at step 0 or so and consider one picked note or the
+  figure's first hit before bar 5, so that four bars under the voice are
+  not a low note alone.
+- Track 2 becomes `LINE` after its bar 4 step 1.5 and at least 1.5 steps
+  before the G2 of bar 5: there are 6.5 steps for it. To have longer, the
+  held note's length is one number in `03_flood.py` (`END + 24`).
+- Track 1 is the kit at full weight: for the heartbeat set `volume` 100
+  and `drive` 20 again (`KIT_SOFT` in `02_kneeling.py`), any time.
+- Track 4 is already `FAR`.
+- This section ends at about −26 as a whole and falling; the ladder's 3 is
+  −28 with the speech band at −31.

@@ -931,7 +931,133 @@ before the section, at 0:23).
 - The groove is −23.3 with its speech band at −29.3; the ladder's 8 is
   −17 and −25.
 
+## 2026-12-19: section 3, `flood`
+
+"Measured" is from recordings of this stage; nobody has listened to it.
+The listener's notes on `credits` and `kneeling` had not come back when
+this was written (`state.json` has no feedback), so nothing here answers
+them.
+
+**What this stage did.** Wrote `sections/03_flood.py` and the `flood`
+entry of `continuity.md`; added "As composed" to `flood` in
+`arrangement.md`. Five previews. The build has no PROBLEM lines; voices
+8 of 8 (see below).
+
+By design:
+
+- **Bar 1 (0:58), on the step:** kick, bass G1 and the wall G2+D3 at full
+  level out of `kneeling`'s quarter second of silence. The G that
+  `kneeling`'s Ab wanted arrives as the Queen's.
+- **Wave one, bars 1–29.** THRONE on bass and wall, eight cycles of 27
+  steps, over the kit in half-time (kick on odd bars, snare on even). A
+  kick with every Db, wherever it falls. The shriek from bar 2: C8, D8,
+  E8, each bent up a tone, ending at bar 26. Reverb and delay sends and
+  the delay's feedback rise to bar 20. The ninth cycle starts on the bar
+  line of bar 28 and is cut off on its Ab at 1:27.
+- **Bars 30–33 (1:27): defiance.** CELL on G twice, the wall in fifths
+  with its drive, dry, bass and kick on every hit. The second measure
+  loses its pickup to
+- **bar 33 step 5.5:** THRONE again, half a step off the 16ths, six
+  cycles. No shriek, no snare; the kick on even bars. The wall's filter
+  closes a little, the sends fall, the fifth cycle has no wall on its Db,
+  the sixth ends on a G that the bass holds into `floor`.
+
+**Measured (fifth take, `previews/flood.wav`).**
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 0:58–1:27 | 8 | −17.9 (ladder −17) | −26.1 (ladder −25) | 12.1 |
+| 1:27–1:54 | 7 | −19.9 (ladder −20) | −28.8 (ladder −26.5) | 14.3 |
+
+Against `kneeling`'s groove (energy 5, −23.3): 5.4 dB above it. The cut:
+the last quarter second of `kneeling` −38.8 (its last notes' ends), the
+first bar of `flood` −17.3. Defiance (bars 30–33): −18.9, speech band
+−27.9, air band −60 (dry, no snare, no shriek). The end: the speech band
+in the last five bars −33.0, −31.8, −30.0, −31.7, −37.6. The three
+"clicks" the analyzer lists are snares (bars 2, 18, 28). In a 150 ms
+window the snare of bar 28 has −28.8 in the air band and the kick of bar
+30 −54.3: both kinds are in place.
+
+How it got there, take by take:
+
+1. Wall filter 60 (`WALL`), closing to 52: rows −17.6 / −28.7 and −19.6 /
+   **−32.4**. Level right, both rows too dark.
+2. Filter 66 closing to 60, bass 96 → 90: −17.3 / −25.4 and −19.5 /
+   −29.1. Peak −4.6.
+3. Kicks 112/118 → 106/110, filter closing to 62: peak −5.1; −17.3 /
+   −25.4, −19.5 / −28.8.
+4. Wall's last chord lengthened, snare of bar 28 softer: peak −4.1.
+5. Wall and bass down a little as the sends rise (bars 14–20), wall kept
+   up and bass taken down at the end: the table above; peak −4.2.
+
+**What I am unsure of.**
+
+- **The peak.** The plan's target is −6. Five takes gave −4.1 to −5.1,
+  in a different bar each time (19 to 28), wherever a kick, the bass and
+  the wall start together while the room is flooded. Three reductions
+  moved the rows by half a dB and the peak hardly at all, so it is the
+  coincidence and not the level. It is inside the −9 to −4 the stage
+  asks for and under −3. If the whole-piece recording needs more room,
+  the kit's `volume` (116) is the place: not tried.
+- **Wave two's speech band, −28.8** against the ladder's −26.5: 0.3
+  outside the concept's 2 dB tolerance, 14.3 under the voice. The row
+  includes four bars that fall to `floor`'s level. I left it: the wall's
+  filter would have to stay at 66 to the end, and the closing is the one
+  thing wave two does.
+- **Eight voices.** Counted by hand with the real releases (the build's
+  estimate does not know them): 8 at eighteen moments (each change of
+  chord that meets a drum, for about a quarter of a second), never 9.
+  No voice is cut by that count; the estimate of release time is rough.
+  If the shriek is heard to drop out, shorten `WALL_RELEASE` (36).
+- **Fourteen cycles of one riff in 56 seconds**, unvaried in pitch. The
+  variation is where it lies on the kit, what the kit loses to it, and
+  the slow changes. Whether that reads as relentless or as a loop is for
+  a listener.
+- **Whether 27 against 16 is heard as "across the bar"** or only as
+  disorder. The kit is the only thing that says where the bar is, and it
+  is dry and centred for that reason.
+- **The slide.** THRONE's Db is bent down a tone and the bend let go as
+  the G starts; with the wall's release still sounding there is a short
+  upward blip in the Db's tail under the new note. As in the approved
+  audition; not visible in any measurement.
+- **Defiance** changes the wall's attack, release and sends two steps
+  before the cue, under the held Ab, and back 1.5 steps before THRONE's
+  return. Measured, the hits are dry and the return is wet; whether the
+  Ab's last quarter second sounds different is unheard.
+- The bass's G1 and the wall's tail past the boundary are not measured:
+  a section preview stops at the boundary.
+
+**For the listener: `previews/flood.mix.wav`** (it starts two seconds
+before the section, at 0:56).
+
+- **0:58**: does the wall arrive as a cut, on the word? Is it too much
+  over the narrator, or not enough for "a minute of screaming"?
+- 0:58–1:27: a drum kit playing slowly and evenly, and a low riff that
+  does not line up with it. Is the riff heard as one thing coming round,
+  and the kit as keeping time under it? The high held note from 0:59:
+  a shriek, or a whistle that annoys?
+- **1:27**: four seconds where everything is suddenly in time and dry.
+  Is that heard as an answer? At 1:30.7 it is interrupted.
+- 1:31–1:54: the same riff, duller, emptier, fading. Numb, or just
+  quieter?
+
+**What `floor` should know.** `continuity.md` has the state. In short:
+the bass's G1 rings to `floor` bar 4 step 0 and is weight only; the
+wall's tail is the only thing in the middle register and it is dying, so
+give bars 1–4 something picked. Track 3 is `WALL` with filter 62,
+`volume` 78, reverb send 40, release 36, silent from bar 56 step 6.5;
+track 1 is the full kit; track 4 is `FAR`; the effects are `FX_START`.
+Nothing is moving.
+
 ## Harness wishes
+
+- (`flood`) `--section NAME` stops recording at the section's end, so a
+  note or a tail written to ring into the next section is not measured.
+  A `--tail N` (bars past the end, with the next section's notes left
+  out) would show what is handed over.
+- (`flood`) The voice estimate again: with the wall's and the shriek's
+  real releases this section is at 8 at eighteen places, and the build
+  can only say "up to 8" from the starting releases.
 
 - (`kneeling`, second version) A parameter change needs time before the
   note it is for, and how much varied (0.375 steps failed for the kit's

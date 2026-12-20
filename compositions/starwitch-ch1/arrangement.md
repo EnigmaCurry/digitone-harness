@@ -291,6 +291,45 @@ last chord ends by bar 55.
 **Processes.** A: the kit, hers, hammered across. C: CELL driven, four
 bars. D: drive at the Queen's maximum. E: the widest, wettest point.
 
+**As composed** (2026-12-19; measured: row 0:58–1:27 −17.9, speech band
+−26.1, 12.1 dB under the voice; row 1:27–1:54 −19.9, speech band −28.8,
+14.3 under; peak −4.2, and −4.1 to −5.1 over five takes). Differences
+from the plan above:
+
+- **THRONE goes round fourteen times, not six.** A cycle is 27 steps, 3.4
+  seconds. Wave one is eight cycles, which is 27 bars exactly: the ninth
+  start is the first to fall on a bar line again (bar 28, with the snare),
+  and it is cut off on its Ab at bar 30. Wave two is six cycles from bar
+  33 step 5.5.
+- Wave one's cycles start on whole steps (never on a bar line); wave
+  two's on half steps, so that there every entry is between the 16ths.
+- **A Db kick within two steps of a snare replaces the snare** (bars 10
+  and 24), and the kick of bar 27 comes a step late, with the Db: one
+  track cannot switch from snare to kick in two steps (`common.drums`),
+  and a ninth voice would cut the shriek.
+- The shriek's notes start at bar 2, bar 9 step 7 and bar 18 step 2 and
+  end at bar 26; each is bent up a whole tone.
+- The wall's `filter_freq` is **66** in wave one and closes to **62**, not
+  60 to 50: at 60 the first wave's speech band measured −28.7 and, closing
+  to 52, the second's −32.4.
+- The wall's and the bass's releases are 36 and 24 (from 60 and 50), for
+  the voice count. The kicks are at velocity 106 and 110 and wall and bass
+  go down a little (88 → 83, 90 → 84) as the sends come up, for the peak.
+- Defiance: G2+D3 with G3 on top on the first hit of each measure; kick
+  and bass on every hit; no snare. The wall keeps `WALL` and changes only
+  attack, release and sends, set while the Ab before it is still held.
+  The second measure's third hit is short and its pickup is THRONE's
+  return.
+- Wave two's grid restarts at bar 30, so its kick is on even bars; three
+  more Db kicks (to bar 42); kicks softer from bar 44, the last at bar 52.
+  The fifth cycle has no wall on its Db; the sixth ends on G held.
+- **The wall's last chord ends at bar 56 step 4, not by bar 55**, and its
+  level stays up while the bass's goes down: ending earlier and lower,
+  the last two bars were a bass note alone (−35 and −41 in the speech
+  band). The bass's G1 rings to `floor` bar 4 step 0.
+- Track 3's reverb send is left at 40, not 0, so that the last chord has a
+  tail; `floor` sets its own. The effects are back at `FX_START`.
+
 ## 4. floor (39 bars, 1:54–2:33)
 
 Energy 3. Amelia stares at the granite floor. The band is what she has
