@@ -6,7 +6,8 @@
   "palette": "passed",
   "section:1": "passed",
   "section:2": "passed",
-  "section:3": "passed"
+  "section:3": "passed",
+  "section:4": "passed"
  },
  "template": "underscore",
  "underlay_db": -12,

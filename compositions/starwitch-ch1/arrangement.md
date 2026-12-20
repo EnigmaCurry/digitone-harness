@@ -363,6 +363,36 @@ bar 1. The G5 rings across.
 **Processes.** A: the heartbeat. B: G, not walking. C: the theme's tail is
 stated. E: the first dry room.
 
+**As composed** (2026-12-19; measured: row 1:54–2:32 −27.3, speech band
+−30.5, 16.4 dB under the voice; peak −13.0). Differences from the plan
+above:
+
+- **The heartbeat starts at bar 1 step 0, not bar 5.** It is what marks
+  1:54: the wall has stopped and the first thing in the room is her
+  heart. It is `kneeling`'s (the kit played soft, G1) with `a_level` 70,
+  and it runs on every measure to bar 39.
+- **The figure is picked from bar 1, not bar 5**: bars 1–2 without its
+  root (D4 at step 6, Ab4, pickup D4; the G is still the Queen's held
+  G1), bars 3–4 whole. `flood`'s notes asked for this: four bars of a low
+  note alone is what the listener called "not music". The bass line
+  enters at bar 5 as planned (`LINE` set at bar 4 step 4).
+- **Under TEARS the figure keeps its second note**: root, fifth and
+  pickup (the `bare` shape of `book`), not the first hit and pickup
+  alone. The squeezed note's place is empty, and the second tear, Ab5,
+  is that note an octave up.
+- The four cycles differ by one small thing each: from the second the
+  bass plucks its third G again on step 10; measure 8 only touches the
+  Ab4; measures 14 and 17 have no pickup; the heart's dub is softer from
+  bar 23.
+- The guitar is not dry from the start: its reverb send is 60 at bar 1
+  (the wall's tail is still in the hall) and falls to 0 by bar 13; the
+  pluck dulls (`a_level` 50 → 42, bars 13–34). TEARS is at `volume` 62,
+  not `FAR`'s 46.
+- Bar 39: guitar (G3) and bass (G2) are plucked on step 0 and let go by
+  step 4; this section does not set `chug` on track 3. `whisper` sets its
+  own states at its step −2. The heart continues; the bass's G does not
+  ring across; the G5 does, six steps.
+
 ## 5. whisper (40 bars, 2:33–3:13)
 
 Energy 4. The Queen at Amelia's ear. Two things at once, one in time and

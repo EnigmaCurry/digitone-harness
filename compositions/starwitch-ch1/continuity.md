@@ -225,7 +225,7 @@ bent up a tone), wave one only. No third, no Bb.
   **bar 52 step 0**. Silent since.
 - 2 (the bass, `VERDICT_BASS` with release 24): the sixth cycle of wave
   two from bar 50 step 4.5 (G1, Ab1, G1, Db2 sliding, G1 at bar 53 step
-  4), then **G1 struck at bar 54 step 7.5 and held across the boundary to
+  4), then **G1 struck at bar 53 step 7.5 and held across the boundary to
   `floor` bar 4 step 0** (velocity 84).
 - 3 (the wall): the lean of the sixth cycle (G2+D3 at bar 50 step 4.5,
   Ab2+Eb3, G2+D3 ending bar 53 step 0), then G2+D3 from bar 53 step 4 to
@@ -319,3 +319,113 @@ note; SWISH; the Bb; any lead; any major third; anything in a key but G.
 - Track 4 is already `FAR`.
 - This section ends at about −26 as a whole and falling; the ladder's 3 is
   −28 with the speech band at −31.
+
+## State at the end of `floor` (2:33, song bar 154)
+
+Written 2026-12-19. Measured values are from the one take of the section,
+`previews/floor.wav`, and from `previews/into-floor.wav` (the boundary
+with `flood`).
+
+**Harmony and tonal centre.** G, not moving. The bass played G2 for three
+measures and Ab2 for one, four times (bars 5–36), then G2 (bars 37–38) and
+G2 again, plucked (bar 39). The round's second half, with the Db, was not
+played. The guitar: G3 D4 Ab4 (pickup D4) over G; Ab3 Eb4 Ab4 (pickup Eb4)
+over Ab. Under TEARS the top note is left out: Ab3 Eb4 over the Ab of bars
+35–36 (with the Bb5 above, that is once a stack of fifths), G3 D4 in bars
+37–38. TEARS: **Bb5, Ab5, G5**: the piece's first Bb and first minor
+third. The last pitched sounds are G2, G3 and the G5.
+
+**Last phrase of each track.**
+
+- 1 (the heart): lub-dub (G1, steps 0 and 3, 1.5 steps each) on the first
+  bar line of every measure from bar 1 step 0 to bar 39. Lub velocities
+  go round 72, 66, 70; the dub is 18 under its lub to bar 22 and 24 under
+  from bar 23. The last: bar 39 step 0 (66) and step 3 (42), ending at
+  step 4.5.
+- 2 (`LINE`): G2 at bar 37 (14.5 steps, velocity 90); **G2 at bar 39 step
+  0, 4 steps, velocity 86**. Silent from about bar 39 step 5.5.
+- 3 (`CLEAN`): bars 37–38 the figure without its top note (G3 at step 0,
+  D4 at step 6, pickup D4 at step 14); **bar 39 step 0: one G3, 3 steps,
+  velocity 90**. Silent from about bar 39 step 4.5.
+- 4 (`FAR`): TEARS, 14 steps each: Bb5 at bar 35 (velocity 56), Ab5 at
+  bar 37 (52), **G5 at bar 39 step 0 (48)**.
+
+**Ringing into `whisper`.** The G5 on track 4, held to `whisper` bar 1
+step 6, then its release (70, about half a second) and its reverb (send
+112). Nothing else: tracks 1, 2 and 3 are silent for the last 2.5 to 3.5
+steps of the section and the guitar's room is dry. Measured: the last
+half bar −37.2 as a whole, −37.6 in the speech band; the second after the
+section (nothing played there) −45.0.
+
+**Rhythmic cycles and their phase.**
+
+- The measure: 16 steps from bar 1 step 0 (song bar 115). Bar 39 is the
+  first bar of the twentieth measure, so **`whisper`'s bar 1 is the second
+  bar of a measure on this grid**, the bar line CELL leaves to track 1.
+  `whisper` starts its own grid there (the cue wins), so its kick on bar 1
+  comes one bar after the heart of bar 39, where the listener has had it
+  every two bars for 39 seconds: the heart comes early once. By design.
+- The harmonic cycle: four measures (G G G Ab) from bar 5. A fifth cycle
+  began at bar 37 and got through one and a half of its G measures. The
+  lean (Ab2) was last heard at bars 35–36.
+- The heart's velocities: a cycle of three measures; bar 39 had its
+  second value (66), so 70 would be next.
+- CELL on the guitar in every measure, bars 1–38; pickups left out in
+  measures 14 (bars 27–28) and 17 (bars 33–34).
+
+**Automated parameters at the boundary.** Nothing is moving: the last
+ramp (track 3 `a_level`) ended at bar 35.
+
+| Track | Parameter | Value | Note |
+|---|---|---:|---|
+| 1 | `a_level` | **70** | `KIT` has 40: more knock at the front of the heart |
+| 1 | `volume`, `drive` | 100, 20 | the kit played soft, as in `kneeling` |
+| 1 | everything else | `KIT`, on the **kick's** four parameters | set at local step −2. No snare since `flood` bar 28: for a rim on step 8, `common.drums` switches it |
+| 2 | every key | `LINE` | set at bar 4 step 4 (`volume` 60, release 20) |
+| 3 | `volume` | 76 | `CLEAN` has 72 |
+| 3 | `reverb_send` | **0** | 60 at bar 1, ramped to 0 over bars 2–12 |
+| 3 | `a_level` | **42** | `CLEAN`'s 50 until bar 13, ramped to 42 over bars 13–34 |
+| 3 | everything else | `CLEAN` | set at bar 1 step 1 |
+| 4 | `volume` | **62** | `FAR` has 46; set at bar 30 for TEARS. **A note is sounding** until about `whisper` bar 2 step 3: do not change the state before then |
+| 4 | everything else | `FAR` | reverb send 112 |
+| fx | everything | `FX_START` | untouched in this section |
+
+No bend anywhere. No delay send has been used since `flood` bar 29.
+
+**Effects.** `FX_START`. In the reverb: the three tears only.
+
+**Levels measured.** Row 1:54–2:32: **−27.3 dBFS, speech band −30.5,
+16.4 dB under the voice** (ladder's 3: −28 and −31). Four bars at a time
+the speech band is −31.3 (bars 1–4), −30.7, −29.9, then −30.2 for bars
+17–32, −30.0 and −30.9 under the first two tears, −32.3 in bar 39. The
+thinnest bars: bar 1 (−36.8: the heart and two picked notes) and bar 16
+(−32.7: the touched note). Section peak −13.0 dBFS (bar 37: heart, bass,
+guitar and the Ab5 together). No clicks listed. Across the boundary with
+`flood` (`into-floor`): its last bars −24.4, −28.0, then this section's
+−28.7, −26.4, −25.4, −27.5, with the G1 held under the first three.
+
+**Heard so far, and held back.** New here: TEARS and track 4's `FAR`
+sound; the Bb; the heart as the only drum for a whole section; the figure
+without its top note (the `bare` shape); a room with no reverb on the
+guitar. Still held back: everything listed at the end of `flood`, and
+also: the muted guitar without drive (`MUTED`) and any 8th-note pulse on
+track 3; the rim; the bass as a quiet growl; SWISH; the delay on anything
+but the wall; any key but G; the Db since `flood`.
+
+**What `whisper` is expected to do first.**
+
+- Track 3 is silent from bar 39 step 4.5 (local step −3.5 of `whisper`):
+  set `MUTED` (every key; `reverb_send` is already 0, `a_level` is 42 and
+  `volume` 76) at local step −2, the first chug at step 0. Its pitch, G3,
+  is the note the guitar ended on here.
+- Track 2 is silent from bar 39 step 5.5 (local −2.5): the growl's state
+  at −1.75 or later allows a quiet G2 from step 0; the plan's first lean
+  starts at bar 2.
+- Track 1 needs nothing for a soft kick on bar 1; keep or drop the
+  `a_level` 70. `common.drums` switches to the rim 1.5 steps before it.
+- Track 4: the G5 is ringing; leave the track alone until bar 2 step 3.
+  For TEARS at 3:00 "exactly as before" the state is already right
+  (`volume` 62). It must be silent from bar 36 for SWISH.
+- Level: this section is −27.3 with its speech band at −30.5; the
+  ladder's 4 is −27 and −30. The step up is in what is played, not in
+  level.

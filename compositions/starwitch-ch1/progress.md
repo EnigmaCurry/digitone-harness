@@ -1049,6 +1049,103 @@ give bars 1–4 something picked. Track 3 is `WALL` with filter 62,
 track 1 is the full kit; track 4 is `FAR`; the effects are `FX_START`.
 Nothing is moving.
 
+## 2026-12-19: section 4, `floor`
+
+"Measured" is from recordings of this stage; nobody has listened to it.
+`state.json` has no feedback from the listener, so nothing here answers
+any.
+
+**What this stage did.** Wrote `sections/04_floor.py` and the `floor`
+entry of `continuity.md`; added "As composed" to `floor` in
+`arrangement.md`; corrected one line in `continuity.md`'s `flood` entry
+that the reviewer had found (the held G1 is struck at bar 53 step 7.5,
+not bar 54). Two previews: the section, and its boundary with `flood`.
+The build has no PROBLEM lines.
+
+By design:
+
+- **Bar 1 (1:54), on the step:** the heart (lub-dub, track 1), with the
+  Queen's held G1 and the wall's tail. At step 6 the guitar, clean: D4,
+  Ab4, pickup D4, the squeezed figure without its root. Bars 3–4: the
+  figure whole.
+- **Bars 5–36:** the bass as a line, G G G Ab, four times; the figure on
+  CELL with its pickup every measure; the heart every measure. One small
+  difference per cycle (a re-plucked bass note, a hit only touched, a
+  pickup left out, a softer dub). The guitar's room closes over bars
+  2–12 and its pluck dulls over bars 13–34. Nothing swells.
+- **Bar 35 (2:28): TEARS**, Bb5, Ab5 (bar 37), G5 (bar 39), far and wet.
+  The figure gives up its top note under them.
+- **Bar 39:** one G3, one G2, the heart, and the G5 left ringing into
+  `whisper`.
+
+**Measured.**
+
+| Row | Energy | Music | Speech band | Under voice |
+|---|---:|---:|---:|---:|
+| 1:54–2:32 | 3 | −27.3 (ladder −28) | −30.5 (ladder −31) | 16.4 |
+
+It was in place on the first take, so nothing was revised. Against its
+neighbours: `flood`'s second wave −19.9 (7.4 dB above); `credits` −27.3
+with −30.3 in the band (the same distance behind the voice, as the
+ladder says of energies 2 and 3: what differs is the heart, the pickups
+and no thin ending). Four bars at a time the speech band stays between
+−29.9 and −31.3; under the tears −30.0 and −30.9. Peak −13.0. No clicks.
+The boundary (`previews/into-floor.wav`): `flood`'s last two bars −24.4
+and −28.0, then −28.7, −26.4, −25.4, −27.5: no hole and no jump, and the
+analyzer finds no problem there.
+
+**Changed in the plan files, and why.** `arrangement.md`, `floor`: the
+"As composed" list. The three that matter: heart and figure from bar 1,
+not bar 5; the figure keeps two notes under TEARS; this section leaves
+track 3 in `CLEAN` and silent, for `whisper` to set.
+
+**What I am unsure of.**
+
+- **Bar 1 is thin in the band** (−36.8 in the speech band, 22.7 under
+  the voice for that one second; bar 2 is −29.6). It is the heart, the
+  held G1 and two picked notes from step 6. I left it as the second in
+  which the wall is gone. If 1:54 reads as a hole, put the root G3 on
+  step 2.5 or 3 of bar 1 (the state is set at step 1; 1.5 steps of lead).
+- **The heart.** The kit's soft kick with `a_level` 70 was never
+  recorded alone; it is 2 to 3 dB of the low band in the odd bars, and
+  the bars do not show what it adds between 300 Hz and 1 kHz. Whether it
+  is heard as a knock on small speakers is for a listener.
+- **TEARS at `volume` 62.** The high band rises 16 dB in its bars and
+  the speech band does not fall when the figure thins, so it is there;
+  whether three sine-like notes far in the reverb read as grief or as a
+  doorbell is unheard. `whisper` repeats them at 3:00 at the same
+  setting.
+- **Thirty-two bars of one figure** with very small differences. That is
+  the plan ("stuck"), and the voice speaks throughout; a listener may
+  still find cycles 2 and 3 (bars 13–28) too alike.
+- **The Bb5 over Ab3+Eb4** at bar 35 is for one measure the open stack
+  of fifths that the concept keeps for the ship. Unplanned; kept.
+- The G5's tail into `whisper` is measured only as far as the recording
+  ran: −45 in the second after the section.
+- One take only of the section. Two takes of the same score have
+  differed by up to 1.7 dB in the speech band before; this row has 5 dB
+  of room on the far side.
+
+**For the listener: `previews/floor.mix.wav`** (and
+`previews/into-floor.mix.wav` for the ten seconds before it).
+
+- **1:54**: when the wall stops, is what is left heard at once as the
+  guitar from the opening, or is there a hole first?
+- 1:58–2:28: guitar, a bass that leans up a semitone every eight
+  seconds and comes back, a heartbeat every two seconds. Is the
+  heartbeat heard at all? Is this music behind the voice, or wallpaper?
+- **2:28**: three high notes, one every two seconds, falling. Heard?
+  Too loud for the words?
+
+**What `whisper` should know.** `continuity.md` has the state. In short:
+tracks 2 and 3 are silent from local steps −2.5 and −3.5 so that states
+can be set at −2; track 1 is the soft kit on the kick's parameters with
+`a_level` 70; track 4 is `FAR` at `volume` 62 with a G5 ringing until
+about bar 2 step 3; the guitar's `reverb_send` is 0 and its `a_level`
+42; the effects are `FX_START`. `whisper`'s bar 1 is the second bar of
+this section's last measure, so its first kick follows the last heart by
+one bar.
+
 ## Harness wishes
 
 - (`flood`) `--section NAME` stops recording at the section's end, so a
