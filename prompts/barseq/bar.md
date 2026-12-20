@@ -37,10 +37,19 @@ Reply with one JSON object and nothing else, no code fence, in this form:
   Step is 0 to $last_step, fractions allowed (2.5 is between steps 2 and 3).
   Pitch is a name (C4 = middle C, sharps as F#3, flats as Bb2) or a list of
   names for a chord. Length may run past the end of the bar to tie into the
-  next. Velocity is 1 to 127. Leave a track out, or give it [], for silence.
+  next. Velocity is 1 to 127 and sets loudness: velocity 20 is about 14 dB
+  quieter than 127. Use 90 to 127 for most notes and go lower only for
+  ghost notes and accents against them. Leave a track out, or give it [],
+  for silence.
 - `automation` is optional: per track, a parameter and [step, value] points,
   values 0 to 127, steps 0 to $bar_steps, joined by straight lines and held after
   the last point. Useful names: $automation_names.
+  Leave it out unless the bar needs movement: without it each track keeps its
+  sound as it is. Automation sets absolute values, not offsets.
+  `filter_freq` is a lowpass with 127 fully open: below about 60 a sound goes
+  dull and much quieter, and below 30 it is close to silent, even a bass. Sweep
+  between about 60 and 127. `volume` 127 is full; lower is quieter.
+  Do not use automation to make the mix darker or quieter overall.
 - Keep what the earlier bars set up (key, groove, motifs) unless this bar is
   told to change it. A bar that follows on from the last one is better than
   one that starts over.

@@ -48,8 +48,8 @@ TIMEOUT = 10 * 60       # seconds for one answer
 HISTORY = 8             # earlier bars shown to the LLM in full
 BACKENDS = ("claude", "opencode", "http")
 DEFAULT_ROLES = {"1": "lead", "2": "bass", "3": "chords or pad", "4": "percussion"}
-AUTOMATION_NAMES = ("filter_freq", "filter_reso", "volume", "pan", "drive", "a_level", "b_level",
-                    "harmonics", "feedback", "mix", "amp_release", "delay_send", "reverb_send")
+AUTOMATION_NAMES = ("filter_freq", "filter_reso", "pan", "drive", "harmonics", "feedback", "mix",
+                    "delay_send", "reverb_send", "volume")
 STEP_NAMES = {1: "quarter", 2: "8th", 3: "8th-triplet", 4: "16th", 6: "16th-triplet", 8: "32nd"}
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
