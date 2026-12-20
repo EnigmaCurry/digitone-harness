@@ -264,9 +264,35 @@ def cmd_params(args):
             print(f"  {name:20s} CC {num}")
 
 
+ROOT = os.path.dirname(os.path.abspath(__file__))
+
+
+def kit_file(ref):
+    """A kit's kit.toml, from its name (kits/NAME/) or a path."""
+    if os.path.isfile(ref):
+        return ref
+    path = os.path.join(ROOT, "kits", ref, "kit.toml")
+    if os.path.isfile(path):
+        return path
+    d = os.path.join(ROOT, "kits")
+    names = sorted(k for k in os.listdir(d) if os.path.isfile(os.path.join(d, k, "kit.toml"))) if os.path.isdir(d) else []
+    raise song.SongError(f"no kit {ref!r} (kits: {', '.join(names) or 'none'})")
+
+
+def load_song(args):
+    """The song, with the sounds of --kit if one is given."""
+    data = song.load(args.song)
+    if getattr(args, "kit", None):
+        data, notes = song.with_kit(data, song.load(kit_file(args.kit)))
+        print(f"sounds and effects from kit {args.kit}", file=sys.stderr)
+        for line in notes:
+            print(f"  {line}", file=sys.stderr)
+    return data
+
+
 def cmd_play(args):
     try:
-        data = song.load(args.song)
+        data = load_song(args)
         setup, events, duration = song.build(data)
         song.clock_bpm(data)
         song.pattern_message(data)
@@ -387,7 +413,7 @@ def cmd_stems(args):
     """Record each track on its own, in one continuous recording cut into
     slots, so that the stems line up with each other sample for sample."""
     try:
-        data = song.load(args.song)
+        data = load_song(args)
         setup, events, duration = song.build(data)
         song.clock_bpm(data)
         song.pattern_message(data)
@@ -464,7 +490,7 @@ def cmd_stems(args):
 
 def cmd_export(args):
     try:
-        data = song.load(args.song)
+        data = load_song(args)
         blob = song.midi_file(data, args.notes_only, args.fx, os.path.splitext(os.path.basename(args.song))[0])
     except (song.SongError, OSError) as e:
         sys.exit(f"{args.song}: {e}")
@@ -617,6 +643,8 @@ def main():
     s.add_argument("--lead-in", type=int, default=0, metavar="BARS",
                    help="with --bars or --section: start this many bars earlier")
     s.add_argument("--no-listen", **no_listen)
+    s.add_argument("--kit", metavar="KIT",
+                   help="play the notes with a kit's sounds and effects (kits/KIT/, or a kit.toml)")
     s.set_defaults(fn=cmd_play)
 
     s = sub.add_parser("analyze")
@@ -636,6 +664,8 @@ def main():
                    help="play a click before each pass and cut each stem by it, so that stems from "
                         "different runs line up with each other (every track needs a `sound` table)")
     s.add_argument("--no-listen", **no_listen)
+    s.add_argument("--kit", metavar="KIT",
+                   help="play the notes with a kit's sounds and effects (kits/KIT/, or a kit.toml)")
     s.set_defaults(fn=cmd_stems)
 
     s = sub.add_parser("export")
@@ -644,6 +674,8 @@ def main():
     s.add_argument("--notes-only", action="store_true",
                    help="leave out the sounds, pitch bend and automation")
     s.add_argument("--fx", action="store_true", help="add a track for the effects channel")
+    s.add_argument("--kit", metavar="KIT",
+                   help="play the notes with a kit's sounds and effects (kits/KIT/, or a kit.toml)")
     s.set_defaults(fn=cmd_export)
 
     s = sub.add_parser("pattern")

@@ -313,5 +313,27 @@ class MidiFileTest(unittest.TestCase):
         self.assertTrue(all(m[0] == 0xB8 for _, m in self.events(with_fx[3])))
 
 
+class KitTest(unittest.TestCase):
+    def test_with_kit(self):
+        data = {"bpm": 90, "fx": {"reverb_mix": 10, "automation": {"delay_feedback": [[0, 20], [16, 40]]}},
+                "track": {"1": {"transpose": 12, "notes": [[0, "C4", 1]], "sound": {"volume": 50},
+                                "automation": {"filter_freq": [[0, 40], [16, 80]], "pan": [[0, 0]]}},
+                          "2": {"notes": [[0, "C2", 1]], "sound": {"a_level": 9}}}}
+        kit = {"fx": {"reverb_mix": 99, "delay_time": 23},
+               "track": {"1": {"role": "lead", "sound": {"volume": 120}, "notes": [[0, "G5", 1]]}}}
+        out, notes = song.with_kit(data, kit)
+        self.assertEqual(out["track"]["1"]["sound"], {"volume": 120})
+        self.assertNotIn("transpose", out["track"]["1"])             # the kit's transpose (none) replaces the song's
+        self.assertEqual(out["track"]["1"]["notes"], [[0, "C4", 1]])  # the song's notes, not the kit's demo
+        self.assertEqual(out["track"]["2"]["sound"], {"a_level": 9})  # no kit sound: the song's stays
+        self.assertEqual(out["fx"]["reverb_mix"], 99)
+        self.assertEqual(out["fx"]["automation"], data["fx"]["automation"])
+        self.assertEqual(data["track"]["1"]["sound"], {"volume": 50})  # the song itself is not changed
+        self.assertEqual(len(notes), 2)
+        self.assertIn("filter_freq", notes[0])
+        self.assertNotIn("pan", notes[0])
+        song.build(out)
+
+
 if __name__ == "__main__":
     unittest.main()

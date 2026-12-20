@@ -240,6 +240,36 @@ def load(path):
             raise SongError(f"{path}: {e}")
 
 
+def with_kit(song, kit):
+    """The song with a kit's sounds: each of its tracks that the kit has takes
+    the kit's `sound` and `transpose`, and the effect settings become the
+    kit's. The notes, tempo, clock and all automation stay the song's.
+    Returns (new song, notes): notes are lines on what may not fit."""
+    import copy
+    out, notes = copy.deepcopy(song), []
+    if "fx" in kit:
+        fx = {k: v for k, v in kit["fx"].items() if k not in ("automation", "channel")}
+        for k in ("channel", "automation"):
+            if k in song.get("fx", {}):
+                fx[k] = copy.deepcopy(song["fx"][k])
+        out["fx"] = fx
+    ktracks = kit.get("track", {})
+    for key, tr in out.get("track", {}).items():
+        k = ktracks.get(key)
+        if not k or "sound" not in k:
+            notes.append(f"track {key}: the kit has no sound for it, so it keeps the song's")
+            continue
+        tr["sound"] = dict(k["sound"])
+        if k.get("transpose"):
+            tr["transpose"] = k["transpose"]
+        else:
+            tr.pop("transpose", None)
+        auto = sorted(p for p in tr.get("automation", {}) if p not in ("pan", "bend") and not p.endswith("_send"))
+        if auto:
+            notes.append(f"track {key}: the song automates {', '.join(auto)}, with values set for its own sound")
+    return out, notes
+
+
 def build(song):
     """Return (setup, events, duration_seconds).
 

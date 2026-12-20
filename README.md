@@ -29,6 +29,7 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 ./digitone.py play SONG.toml --check      check it and print warnings and length only
 ./digitone.py play SONG.toml --bars 33:48 --lead-in 2    play part of a song
 ./digitone.py play SONG.toml --section NAME              ... or a named section
+./digitone.py play SONG.toml --kit KIT                   with another kit's sounds (see kit.py)
 ./digitone.py analyze out.wav        measure a recording bar by bar
 ./digitone.py stems SONG.toml DIR    record each track on its own
 ./extrapolate.py make SONG.toml      new parts written to each track alone: 4 stems become 16
@@ -181,6 +182,12 @@ kit and the designs turned down.
   voices together are sent back with the problem.
 - `kits/NAME/kit.toml` is rewritten at every change. It is also a song:
   `./digitone.py play kits/NAME/kit.toml` plays the demos together.
+- `./digitone.py play SONG.toml --kit KIT` plays a song's notes with a kit's
+  sounds and effects instead of its own (`stems` and `export` take `--kit`
+  too). Each track the kit has takes the kit's sound and transpose; the
+  notes, tempo, clock and automation stay the song's. It lists the tracks
+  whose automation (a filter sweep, say) was set for the song's own sounds,
+  since those values may not suit the kit's.
 - `./kit.py from-song songs/cold-case.toml cc` makes a kit, already approved,
   from a song's sounds and effects; the roles are the comments above its
   `[track.N]` tables. `./kit.py list` lists the kits. `kits/` comes with
