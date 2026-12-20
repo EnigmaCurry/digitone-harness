@@ -289,6 +289,17 @@ class MidiFileTest(unittest.TestCase):
             i += n
         return out
 
+    def test_notes_only_with_bend(self):
+        data = {"bpm": 120, "steps": 8, "track": {"1": {
+            "notes": [[0, "C3", 4, 100]], "sound": {"volume": 100}, "automation": {"bend": [[0, 0], [4, 1]],
+                                                                                   "filter_freq": [[0, 0], [4, 127]]}}}}
+        _, one = self.chunks(song.midi_file(data, notes_only=True, bend=True))
+        kinds = {m[0] & 0xF0 for _, m in self.events(one)}
+        self.assertEqual(kinds, {0x80, 0x90, 0xE0})                 # notes and bend; no sound or NRPN
+        self.assertIn(b"\xe0\x7f\x7f", [m for _, m in self.events(one)])   # full bend up
+        _, plain = self.chunks(song.midi_file(data, notes_only=True))
+        self.assertEqual({m[0] & 0xF0 for _, m in self.events(plain)}, {0x80, 0x90})
+
     def test_notes_only_is_one_track_per_channel(self):
         blob = song.midi_file(self.SONG, notes_only=True)
         self.assertEqual(int.from_bytes(blob[12:14], "big"), 480)

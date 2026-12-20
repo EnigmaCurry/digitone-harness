@@ -491,14 +491,18 @@ def cmd_stems(args):
 def cmd_export(args):
     try:
         data = load_song(args)
-        blob = song.midi_file(data, args.notes_only, args.fx, os.path.splitext(os.path.basename(args.song))[0])
+        if args.bend and not args.notes_only:
+            sys.exit("--bend goes with --notes-only (without it pitch bend is already in the file)")
+        blob = song.midi_file(data, args.notes_only, args.fx, os.path.splitext(os.path.basename(args.song))[0],
+                              bend=args.bend)
     except (song.SongError, OSError) as e:
         sys.exit(f"{args.song}: {e}")
     with open(args.out, "wb") as f:
         f.write(blob)
     n = int.from_bytes(blob[10:12], "big") - 1
     print(f"{args.out}: {n} tracks, {len(blob) / 1024:.0f} kB, {data.get('bpm', 120):g} bpm"
-          + (", notes only" if args.notes_only else ", with sounds, pitch bend and automation"))
+          + (", notes and pitch bend" if args.bend else ", notes only" if args.notes_only
+             else ", with sounds, pitch bend and automation"))
 
 
 PATTERN_WAIT = 1.0  # seconds for the Digitone to change pattern before it is sent a sound
@@ -672,7 +676,9 @@ def main():
     s.add_argument("song")
     s.add_argument("out", help="MIDI file to write, for example out.mid")
     s.add_argument("--notes-only", action="store_true",
-                   help="leave out the sounds, pitch bend and automation")
+                   help="only the notes and their velocities: no sounds, pitch bend or automation")
+    s.add_argument("--bend", action="store_true",
+                   help="with --notes-only: keep the pitch bend (and vibrato) too")
     s.add_argument("--fx", action="store_true", help="add a track for the effects channel")
     s.add_argument("--kit", metavar="KIT",
                    help="play the notes with a kit's sounds and effects (kits/KIT/, or a kit.toml)")

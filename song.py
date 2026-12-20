@@ -445,13 +445,14 @@ def _varlen(n):
     return bytes(reversed(out))
 
 
-def midi_file(song, notes_only=False, fx=False, title=""):
+def midi_file(song, notes_only=False, fx=False, title="", bend=False):
     """The song as a Standard MIDI File (format 1): a tempo track, then one
     track per Digitone track, each on its own channel.
 
     By default a track holds what `play` sends on its channel: the sound (at
     the start), the notes, pitch bend and automation, so that playing the
-    file into a Digitone gives the song. notes_only leaves just the notes.
+    file into a Digitone gives the song. notes_only leaves just the notes
+    (with their velocities); with bend, their pitch bend (and vibrato) too.
     fx adds one more track with the effects channel's settings and automation."""
     setup, events, duration = build(song)
     bpm = song.get("bpm", 120)
@@ -463,11 +464,12 @@ def midi_file(song, notes_only=False, fx=False, title=""):
     if fx and "fx" in song and not notes_only:
         wanted[fx_ch] = "FX"
     per = {ch: [] for ch in wanted}                      # channel -> [(tick, message)]
+    keep = (0x80, 0x90, 0xE0) if bend else (0x80, 0x90)
     timed = [(0, m) for raw in setup for m in _messages(raw)]
     timed += [(tick(t), m) for t, _, raw in events for m in _messages(raw)]
     for at, m in timed:                                  # already in playing order
         ch = m[0] & 0x0F
-        if ch in per and (not notes_only or m[0] & 0xF0 in (0x80, 0x90)):
+        if ch in per and (not notes_only or m[0] & 0xF0 in keep):
             per[ch].append((at, m))
 
     def chunk(name, items):

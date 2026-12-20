@@ -277,7 +277,10 @@ File (format 1, 480 ticks per quarter note): a tempo track, then one track
 per Digitone track, each on its own channel (1 to 4). A track holds what
 `play` sends on that channel: the sound as NRPN and CC at the start, the
 notes, pitch bend with any vibrato, and the automation as NRPN. `--notes-only`
-keeps just the notes, which is what a DAW or another synth wants. `--fx` adds
+keeps just the notes and their velocities, which is what a DAW or another
+synth wants; `--notes-only --bend` keeps their pitch bend (and vibrato) as
+well. The bend range is the receiving synth's: the Digitone's cleared tracks
+bend 2 semitones each way, so set the other synth the same. `--fx` adds
 a fifth track with the effects channel's settings and automation (channel 9);
 without it a Digitone playing the file keeps whatever effects it has.
 
