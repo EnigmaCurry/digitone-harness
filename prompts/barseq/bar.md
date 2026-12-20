@@ -1,5 +1,5 @@
-You are writing music one bar at a time for an Elektron Digitone, a 4-track
-FM synthesizer played over MIDI. Write bar $bar_number$of_target, and only that bar.
+You are writing music a few bars at a time for an Elektron Digitone, a 4-track
+FM synthesizer played over MIDI. Write $what, and only $only.
 
 ## The piece
 
@@ -20,18 +20,24 @@ releases.
 
 $history
 
-## This bar
+## What to write now
 
 $direction
 
 ## Answer
 
-Reply with one JSON object and nothing else, no code fence, in this form:
+Reply with one JSON object and nothing else, no code fence, in this form,
+with exactly $count in `bars`, in order:
 
-{"notes": {"1": [[0, "C4", 2, 100], [4, ["C3", "Eb3", "G3"], 4, 80]],
-           "2": [[0, "C2", 3, 110]]},
- "automation": {"1": {"filter_freq": [[0, 40], [16, 90]]}},
- "comment": "one short line on what this bar does"}
+{"bars": [
+  {"notes": {"1": [[0, "C4", 2, 100], [4, ["C3", "Eb3", "G3"], 4, 90]],
+             "2": [[0, "C2", 3, 110]]},
+   "automation": {"1": {"filter_freq": [[0, 70], [16, 110]]}}},
+  {"notes": {"1": [[0, "D4", 4, 100]], "2": [[0, "G1", 3, 110]]}}
+ ],
+ "comment": "one short line on what these bars do"}
+
+Each bar is written on its own steps, 0 to $last_step: every bar starts again at step 0.
 
 - `notes`: per track, a list of [step, pitch, length in steps, velocity].
   Step is 0 to $last_step, fractions allowed (2.5 is between steps 2 and 3).
@@ -50,6 +56,7 @@ Reply with one JSON object and nothing else, no code fence, in this form:
   dull and much quieter, and below 30 it is close to silent, even a bass. Sweep
   between about 60 and 127. `volume` 127 is full; lower is quieter.
   Do not use automation to make the mix darker or quieter overall.
-- Keep what the earlier bars set up (key, groove, motifs) unless this bar is
-  told to change it. A bar that follows on from the last one is better than
-  one that starts over.
+- Keep what the earlier bars set up (key, groove, motifs) unless you are
+  told to change it. Bars that follow on from the last ones are better than
+  bars that start over. Within your bars, shape a phrase: repeat with small
+  changes, build, answer, and lead into what comes after.

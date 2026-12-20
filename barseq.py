@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Write a sequence one bar at a time: an LLM writes a bar, you hear it on the
-Digitone, and you approve it or have it written again, with or without a note
-on what to change. After N approvals the sequence is N bars long.
+"""Write a sequence a few bars at a time: an LLM writes the next bars (4 by
+default, --chunk N), you hear them on the Digitone, and you approve them or
+have them written again, with or without a note on what to change. The kept
+bars add up to the sequence.
 
-  barseq.py new NAME "idea" [--bars 8] [--bpm 110] [--sounds SONG.toml] [--roles "1=lead,2=bass"]
+  barseq.py new NAME "idea" [--bars 16] [--chunk 4] [--bpm 110] [--sounds SONG.toml] [--roles "1=lead,2=bass"]
   barseq.py run NAME                 the interactive loop: write, listen, approve or redo
-  barseq.py status NAME              the bars so far and the bar waiting for a verdict
+  barseq.py status NAME              the bars so far and the bars waiting for a verdict
 
 The steps of the loop, one command each (for scripts, or for working without the loop):
 
-  barseq.py gen NAME ["steer"]       write the next bar (again, if one is waiting)
+  barseq.py gen NAME ["steer"]       write the next bars (again, if some are waiting)
   barseq.py play NAME [--lead-in 1 | --loop 4 | --all | --bars A:B]
-  barseq.py approve NAME             keep the waiting bar
-  barseq.py undo NAME                take the last kept bar back, to redo it
+  barseq.py approve NAME             keep the waiting bars
+  barseq.py undo NAME                take the last kept turn back, to redo it
 
 Everything is kept in sequences/NAME/: seq.json (the idea, the sounds and the
 bars), song.toml (the kept bars, rewritten at each approval, for `digitone.py
@@ -45,7 +46,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PROMPT = os.path.join(ROOT, "prompts", "barseq", "bar.md")
 ATTEMPTS = 3            # answers asked for before giving up on one bar
 TIMEOUT = 10 * 60       # seconds for one answer
-HISTORY = 8             # earlier bars shown to the LLM in full
+HISTORY = 16            # earlier bars shown to the LLM in full
 BACKENDS = ("claude", "opencode", "http")
 DEFAULT_ROLES = {"1": "lead", "2": "bass", "3": "chords or pad", "4": "percussion"}
 AUTOMATION_NAMES = ("filter_freq", "filter_reso", "pan", "drive", "harmonics", "feedback", "mix",
@@ -125,7 +126,7 @@ def parse_roles(text):
 
 # ---------------------------------------------------------------- bars
 
-def check_bar(st, bar):
+def check_bar(st, bar, empty_ok=False):
     """Check one bar as the LLM wrote it; return it cleaned up. Raises BarError."""
     if not isinstance(bar, dict):
         raise BarError("the answer is not a JSON object")
@@ -185,7 +186,7 @@ def check_bar(st, bar):
             if not pts or not all(0 <= s <= n for s, _ in pts):
                 raise BarError(f"automation.{key}.{name}: steps must be from 0 to {n}")
             out["automation"].setdefault(key, {})[name] = [[s, v] for s, v in pts]
-    if not out["notes"] and not out["automation"]:
+    if not out["notes"] and not out["automation"] and not empty_ok:
         raise BarError("the bar is empty: no notes on any track")
     return out
 
@@ -254,7 +255,7 @@ def pitch_name(p):
     return f"{NOTE_NAMES[n % 12]}{n // 12 - 1}"
 
 
-def grid(st, bar, indent="  "):
+def grid(st, bar, indent="  ", width=None):
     """A bar as a step grid, one row per track: the note at each onset, '-'
     while it is held, '.' when nothing sounds."""
     n = per_bar(st)
@@ -272,7 +273,7 @@ def grid(st, bar, indent="  "):
                 if cells[j] == ".":
                     cells[j] = "-"
         rows[key] = cells
-    width = max([3] + [len(c) for cells in rows.values() for c in cells]) + 1
+    width = width or max([3] + [len(c) for cells in rows.values() for c in cells]) + 1
     lines = []
     beat = "".join(("|" if i % st["steps_per_beat"] == 0 else " ") + " " * (width - 1) for i in range(n))
     lines.append(f"{indent}{'':12s}{beat}")
@@ -298,8 +299,29 @@ def compact(bar):
     return json.dumps(out, separators=(",", ":"))
 
 
-def prompt(st, steer=""):
+def turn_size(st):
+    """How many bars the next turn writes: the chunk, or what is left of the target."""
+    k = st.get("chunk", 4)
+    if st.get("target"):
+        k = min(k, st["target"] - len(st["bars"]))
+    return max(1, k)
+
+
+def as_chunk(c):
+    """A waiting chunk; a single bar from before chunks existed becomes a chunk of one."""
+    if c and "notes" in c:
+        return {"bars": [{k: c[k] for k in ("notes", "automation") if k in c}],
+                "comment": c.get("comment", ""), "steer": c.get("steer", "")}
+    return c
+
+
+def span(first, count):
+    return f"bar {first}" if count == 1 else f"bars {first} to {first + count - 1}"
+
+
+def prompt(st, steer="", rejected=None):
     n = per_bar(st)
+    k = turn_size(st)
     head = st.get("header", {}).get("track", {})
     tracks = []
     for key, role in st["roles"].items():
@@ -309,7 +331,7 @@ def prompt(st, steer=""):
         tracks.append(line)
     bars = st["bars"]
     if not bars:
-        history = "None yet: this is the first bar. Set up the key, groove and sound of the piece."
+        history = "None yet: these are the first bars. Set up the key, groove and sound of the piece."
     else:
         shown = bars[-HISTORY:]
         first = len(bars) - len(shown) + 1
@@ -319,28 +341,50 @@ def prompt(st, steer=""):
     direction = []
     target = st.get("target")
     number = len(bars) + 1
+    what = span(number, k)
     if target:
-        if number == target:
-            direction.append(f"This is the last bar of {target}: bring the sequence to an end, or "
-                             f"back round to the start so that it loops.")
-        else:
-            direction.append(f"Bar {number} of {target}.")
-    rejected = st.get("rejected", [])[-2:]
+        if number + k - 1 >= target:
+            direction.append(f"Bar {target} is the last: bring the sequence to an end, or back round to "
+                             f"the start so that it loops.")
+        direction.append(f"Write {what} of {target}.")
+    rejected = (st.get("rejected", []) if rejected is None else rejected)[-2:]
     if rejected:
-        direction.append("These attempts at this bar were turned down. Write something different:")
-        direction += [f"- {compact(b)}" + (f"  (note given: {b['steer']})" if b.get("steer") else "")
-                      for b in rejected]
+        direction.append(f"These attempts at {what} were turned down. Write something different:")
+        for c in rejected:
+            c = as_chunk(c)
+            direction.append("- " + json.dumps([json.loads(compact(b)) for b in c["bars"]], separators=(",", ":"))
+                             + (f"  (note given: {c['steer']})" if c.get("steer") else ""))
     if steer:
-        direction.append(f"What the listener asks for in this bar: {steer}")
-    if not direction:
-        direction.append("Continue the piece.")
+        direction.append(f"What the listener asks for: {steer}")
+    if not target and not rejected and not steer:
+        direction.append(f"Continue the piece: write {what}.")
     return string.Template(open(PROMPT).read()).substitute(
         idea=st["idea"], bpm=f"{st['bpm']:g}", beats_per_bar=st["beats_per_bar"],
         steps_per_beat=st["steps_per_beat"], bar_steps=n, last_step=n - 1,
         step_name=STEP_NAMES.get(st["steps_per_beat"], f"1/{st['steps_per_beat']} beat"),
-        bar_number=number, of_target=f" of {target}" if target else "",
-        tracks="\n".join(tracks), history=history, direction="\n".join(direction),
+        what=what + (f" of {target}" if target else ""), only="that bar" if k == 1 else f"those {k}",
+        count="1 entry" if k == 1 else f"{k} entries", tracks="\n".join(tracks), history=history, direction="\n".join(direction),
         automation_names=", ".join(AUTOMATION_NAMES))
+
+
+def check_chunk(st, answer, count):
+    """Check the bars of an answer; return them as a chunk. Raises BarError."""
+    if isinstance(answer, dict) and "notes" in answer and "bars" not in answer:
+        answer = {"bars": [answer], "comment": answer.get("comment", "")}
+    if not isinstance(answer, dict) or not isinstance(answer.get("bars"), list):
+        raise BarError('the answer must be an object with a "bars" list')
+    if len(answer["bars"]) != count:
+        raise BarError(f"write exactly {count} bars in `bars`, not {len(answer['bars'])}")
+    bars = []
+    for i, bar in enumerate(answer["bars"]):
+        try:
+            bars.append(check_bar(st, bar, empty_ok=True))
+        except BarError as e:
+            raise BarError(f"bar {i + 1} of {count}: {e}")
+    if not any(b["notes"] for b in bars):
+        raise BarError("the bars are empty: no notes on any track")
+    comment = str(answer.get("comment", "")).strip()[:300]
+    return {"bars": bars, "comment": comment}
 
 
 # ---------------------------------------------------------------- asking the LLM
@@ -410,49 +454,58 @@ def ask_http(st, text, model):
 
 
 def generate(name, st, steer=""):
-    """Write the next bar; it becomes the bar waiting for a verdict. Each
-    unusable answer is sent back with what was wrong, up to ATTEMPTS times."""
-    # Asking again turns the waiting bar down, once there is a new one.
-    old = st.get("candidate")
-    base = prompt(dict(st, rejected=st.get("rejected", []) + [old]) if old else st, steer)
-    text, label = base, f"bar{len(st['bars']) + 1:03d}"
+    """Write the next chunk of bars; it becomes the chunk waiting for a verdict.
+    Each unusable answer is sent back with what was wrong, up to ATTEMPTS times."""
+    # Asking again turns the waiting chunk down, once there is a new one.
+    old = as_chunk(st.get("candidate"))
+    rejected = [as_chunk(c) for c in st.get("rejected", [])] + ([old] if old else [])
+    k, n = turn_size(st), per_bar(st)
+    number = len(st["bars"]) + 1
+    base = prompt(st, steer, rejected)
+    text, label = base, f"bar{number:03d}" + (f"-{number + k - 1:03d}" if k > 1 else "")
     t = time.time()
     for attempt in range(1, ATTEMPTS + 1):
         answer = ask(st, text, name, label)
         try:
-            bar = check_bar(st, parse_answer(answer))
-            data = assemble(st, st["bars"][-1:] + [bar])
+            chunk = check_chunk(st, parse_answer(answer), k)
+            before = st["bars"][-1:]
+            data = assemble(st, before + chunk["bars"])
             song.build(data)
             peak, over = song.voice_load(data)
             if over and attempt < ATTEMPTS:
-                first = over[0][0] - (per_bar(st) if len(st["bars"]) else 0)
-                raise BarError(f"up to {peak} notes sound at once (counting releases), first at step "
-                               f"{max(0, first):g}, but the Digitone has {song.VOICES} voices: use fewer "
-                               f"or shorter notes, smaller chords, or fewer overlapping tracks")
+                at = max(0, over[0][0] - len(before) * n)
+                raise BarError(f"up to {peak} notes sound at once (counting releases), first in bar "
+                               f"{number + int(at // n)} at step {at % n:g}, but the Digitone has "
+                               f"{song.VOICES} voices: use fewer or shorter notes, smaller chords, or "
+                               f"fewer overlapping tracks")
         except (BarError, song.SongError) as e:
             print(f"  attempt {attempt}: {e}", file=sys.stderr)
-            text = (base + f"\n\n## Your last answer could not be used\n\n{answer.strip()[:3000]}\n\n"
+            text = (base + f"\n\n## Your last answer could not be used\n\n{answer.strip()[:6000]}\n\n"
                     f"The problem: {e}\nAnswer again, with only the JSON object.")
             continue
-        peak, over = song.voice_load(assemble(st, [bar]))
         if over:
             print(f"  warning: up to {peak} voices at once; the Digitone has {song.VOICES}", file=sys.stderr)
-        bar["steer"] = steer
-        if old:
-            st.setdefault("rejected", []).append(old)
-        st["candidate"] = bar
+        chunk["steer"] = steer
+        st["rejected"] = rejected
+        st["candidate"] = chunk
         save(name, st)
         print(f"  written in {time.time() - t:.0f} s", file=sys.stderr)
-        return bar
-    raise BarError(f"no usable bar after {ATTEMPTS} answers (see sequences/{name}/logs/)")
+        return chunk
+    raise BarError(f"no usable bars after {ATTEMPTS} answers (see sequences/{name}/logs/)")
 
 
 def approve(name, st):
-    bar = st.get("candidate")
-    if not bar:
-        raise BarError("no bar is waiting: write one first")
-    bar["approved"] = time.strftime("%Y-%m-%d %H:%M:%S")
-    st["bars"].append(bar)
+    """Keep the waiting chunk. Returns how many bars are kept."""
+    chunk = as_chunk(st.get("candidate"))
+    if not chunk:
+        raise BarError("nothing is waiting: write some bars first")
+    first = len(st["bars"])
+    stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+    for i, bar in enumerate(chunk["bars"]):
+        bar = dict(bar, chunk=first, steer=chunk.get("steer", ""), approved=stamp)
+        if i == 0 and chunk.get("comment"):
+            bar["comment"] = chunk["comment"]
+        st["bars"].append(bar)
     st["candidate"], st["rejected"] = None, []
     save(name, st)
     write_song(name, st)
@@ -460,14 +513,33 @@ def approve(name, st):
 
 
 def undo(name, st):
+    """Take back the last kept chunk; it is waiting again. Returns it."""
     if not st["bars"]:
         raise BarError("no bars have been kept yet")
-    bar = st["bars"].pop()
-    bar.pop("approved", None)
-    st["candidate"], st["rejected"] = bar, []
+    last = st["bars"][-1].get("chunk")
+    taken = [st["bars"].pop()]
+    while last is not None and st["bars"] and st["bars"][-1].get("chunk") == last:
+        taken.insert(0, st["bars"].pop())
+    chunk = {"bars": [{k: b[k] for k in ("notes", "automation") if k in b} for b in taken],
+             "comment": taken[0].get("comment", ""), "steer": taken[0].get("steer", "")}
+    st["candidate"], st["rejected"] = chunk, []
     save(name, st)
     write_song(name, st)
-    return bar
+    return chunk
+
+
+def show_chunk(st, chunk, first):
+    """The bars of a chunk as grids, numbered from `first`."""
+    out = []
+    labels = [len(pitch_name(p[0] if isinstance(p, list) else p)) + (len(str(len(p) - 1)) + 1 if isinstance(p, list) and len(p) > 1 else 0)
+              for bar in chunk["bars"] for ns in bar["notes"].values() for _, p, _, _ in ns]
+    width = max([3] + labels) + 1
+    for i, bar in enumerate(chunk["bars"]):
+        out.append(f"  bar {first + i}")
+        out.append(grid(st, dict(bar, comment=""), width=width))
+    if chunk.get("comment"):
+        out.append(f"  \"{chunk['comment']}\"")
+    return "\n".join(out)
 
 
 # ---------------------------------------------------------------- listening
@@ -509,9 +581,9 @@ class Player:
 
 
 def audition(player, st, mode="lead", lead_in=1, loops=4, bars=None):
-    """Play the waiting bar: after `lead_in` kept bars ("lead"), alone `loops`
+    """Play the waiting bars: after `lead_in` kept bars ("lead"), alone `loops`
     times ("loop"), at the end of everything kept ("all"); or kept bars A:B."""
-    cand, kept = st.get("candidate"), st["bars"]
+    cand, kept = as_chunk(st.get("candidate")), st["bars"]
     if bars:
         a, _, b = bars.partition(":")
         a, b = int(a or 1), int(b or len(kept))
@@ -522,14 +594,13 @@ def audition(player, st, mode="lead", lead_in=1, loops=4, bars=None):
         if not kept:
             raise BarError("nothing to play yet")
         return player.play(assemble(st, kept), f"all {len(kept)} bars ")
-    number = len(kept) + 1
+    number, new = len(kept) + 1, cand["bars"]
     if mode == "loop":
-        return player.play(assemble(st, [cand], loops=loops), f"bar {number} x{loops} ")
+        return player.play(assemble(st, new, loops=loops), f"{span(number, len(new))} x{loops} ")
     if mode == "all":
-        return player.play(assemble(st, kept + [cand]), f"bars 1 to {number} ")
+        return player.play(assemble(st, kept + new), f"bars 1 to {number + len(new) - 1} ")
     before = kept[-lead_in:] if lead_in else []
-    label = f"bars {number - len(before)} to {number} " if before else f"bar {number} "
-    return player.play(assemble(st, before + [cand]), label)
+    return player.play(assemble(st, before + new), span(number - len(before), len(before) + len(new)) + " ")
 
 
 # ---------------------------------------------------------------- commands
@@ -555,7 +626,8 @@ def cmd_new(args):
     st = {"idea": args.idea, "target": args.bars, "roles": roles, "header": head,
           "bpm": args.bpm or head.get("bpm", 120),
           "steps_per_beat": head.get("steps_per_beat", 4), "beats_per_bar": head.get("beats_per_bar", 4),
-          "bars": [], "candidate": None, "rejected": [], "backend": args.backend or "claude"}
+          "chunk": args.chunk, "bars": [], "candidate": None, "rejected": [],
+          "backend": args.backend or "claude"}
     for k in ("model", "url"):
         if getattr(args, k):
             st[k] = getattr(args, k)
@@ -564,7 +636,7 @@ def cmd_new(args):
     os.makedirs(d, exist_ok=True)
     save(args.name, st)
     print(f"sequences/{args.name}: {st['target'] or 'open-ended'} bars at {st['bpm']:g} bpm, "
-          f"written by {st['backend']}")
+          f"{st['chunk']} at a time, written by {st['backend']}")
     for k, r in roles.items():
         print(f"  track {k}: {r}")
     if not args.roles:
@@ -574,7 +646,7 @@ def cmd_new(args):
 
 
 def set_backend(st, args):
-    for k in ("backend", "model", "url"):
+    for k in ("backend", "model", "url", "chunk"):
         if getattr(args, k, None):
             st[k] = getattr(args, k)
 
@@ -583,24 +655,26 @@ def cmd_status(args):
     st = load(args.name)
     print(f"{args.name}: {st['idea']}")
     print(f"{len(st['bars'])} of {st.get('target') or '?'} bars kept, {st['bpm']:g} bpm, "
-          f"written by {st.get('backend', 'claude')}{' / ' + st['model'] if st.get('model') else ''}")
+          f"{st.get('chunk', 4)} bars a turn, written by {st.get('backend', 'claude')}"
+          f"{' / ' + st['model'] if st.get('model') else ''}")
     for i, bar in enumerate(st["bars"]):
         print(f"\nbar {i + 1}" + (f"  (note: {bar['steer']})" if bar.get("steer") else ""))
         print(grid(st, bar))
-    if st.get("candidate"):
-        print(f"\nwaiting: bar {len(st['bars']) + 1}, {len(st.get('rejected', []))} turned down before it")
-        print(grid(st, st["candidate"]))
+    cand = as_chunk(st.get("candidate"))
+    if cand:
+        print(f"\nwaiting: {span(len(st['bars']) + 1, len(cand['bars']))}, "
+              f"{len(st.get('rejected', []))} turned down before")
+        print(show_chunk(st, cand, len(st["bars"]) + 1))
 
 
 def cmd_gen(args):
     st = load(args.name)
     set_backend(st, args)
     try:
-        bar = generate(args.name, st, args.steer or "")
+        chunk = generate(args.name, st, args.steer or "")
     except BarError as e:
         sys.exit(str(e))
-    print(f"bar {len(st['bars']) + 1}:")
-    print(grid(st, bar))
+    print(show_chunk(st, chunk, len(st["bars"]) + 1))
 
 
 def cmd_approve(args):
@@ -609,16 +683,16 @@ def cmd_approve(args):
         n = approve(args.name, st)
     except BarError as e:
         sys.exit(str(e))
-    print(f"kept bar {n}; sequences/{args.name}/song.toml is {n} bars")
+    print(f"{n} bars kept; sequences/{args.name}/song.toml is {n} bars")
 
 
 def cmd_undo(args):
     st = load(args.name)
     try:
-        undo(args.name, st)
+        chunk = undo(args.name, st)
     except BarError as e:
         sys.exit(str(e))
-    print(f"bar {len(st['bars']) + 1} is waiting again; {len(st['bars'])} bars kept")
+    print(f"{span(len(st['bars']) + 1, len(chunk['bars']))} waiting again; {len(st['bars'])} bars kept")
 
 
 def cmd_play(args):
@@ -633,29 +707,30 @@ def cmd_play(args):
         player.close()
 
 
-KEYS = """  enter  play again (with the bar before it)      l  loop this bar alone
-  a      approve: keep it and write the next      w  play everything with this bar at the end
-  r      write it again (asks for a note)         e  edit it by hand ($EDITOR)
-  u      undo: take back the last kept bar        i  change the idea of the piece
+KEYS = """  enter  play again (after the bar before them)   l  loop the new bars alone
+  a      approve: keep them and write more        w  play everything with them at the end
+  r      write them again (asks for a note)       e  edit them by hand ($EDITOR)
+  u      undo: take back the last kept turn       i  change the idea of the piece
   s      show the bars so far                     q  quit (all is saved; `run` resumes)"""
 
 
-def edit_bar(st, bar):
-    """Open the bar in $EDITOR as JSON; return the edited bar, checked."""
+def edit_chunk(st, chunk):
+    """Open the waiting bars in $EDITOR as JSON; return them, checked."""
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
-        json.dump({k: bar[k] for k in ("notes", "automation", "comment") if k in bar}, f, indent=1)
+        json.dump({"bars": chunk["bars"], "comment": chunk.get("comment", "")}, f, indent=1)
         path = f.name
     try:
         editor = os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi"
         subprocess.run(shlex.split(editor) + [path])
         with open(path) as f:
-            new = check_bar(st, json.load(f))
-        song.build(assemble(st, [new]))
+            data = json.load(f)
+        new = check_chunk(st, data, len(data.get("bars", [])) if isinstance(data, dict) else 0)
+        song.build(assemble(st, new["bars"]))
     except (ValueError, song.SongError) as e:
         raise BarError(f"not kept: {e}")
     finally:
         os.remove(path)
-    new["steer"] = (bar.get("steer", "") + " (edited by hand)").strip()
+    new["steer"] = (chunk.get("steer", "") + " (edited by hand)").strip()
     return new
 
 
@@ -667,7 +742,8 @@ def cmd_run(args):
     save(args.name, st)
     player = Player(not args.no_listen, args.dry_run)
     print(f"{args.name}: {st['idea']}")
-    print(f"{len(st['bars'])} of {st.get('target') or '?'} bars kept. Keys:\n{KEYS}")
+    print(f"{len(st['bars'])} of {st.get('target') or '?'} bars kept, {st.get('chunk', 4)} written a turn. "
+          f"Keys:\n{KEYS}")
     try:
         run_loop(args, st, player)
     except (KeyboardInterrupt, EOFError):
@@ -689,19 +765,20 @@ def run_loop(args, st, player):
             print(f"  {e}")
 
     def write(steer=""):
-        print(f"\nwriting bar {len(st['bars']) + 1}" + (f" ({steer})" if steer else "") + "...")
+        print(f"\nwriting {span(len(st['bars']) + 1, turn_size(st))}" + (f" ({steer})" if steer else "") + "...")
         try:
-            bar = generate(name, st, steer)
+            chunk = generate(name, st, steer)
         except BarError as e:
             print(f"  {e}")
             return False
-        print(grid(st, bar))
+        print(show_chunk(st, chunk, len(st["bars"]) + 1))
         if not args.no_autoplay:
             listen()
         return True
 
     while True:
-        if not st.get("candidate"):
+        cand = as_chunk(st.get("candidate"))
+        if not cand:
             if st.get("target") and len(st["bars"]) >= st["target"]:
                 print(f"\nall {st['target']} bars kept.")
                 return
@@ -709,7 +786,7 @@ def run_loop(args, st, player):
                 return
             continue
         number = len(st["bars"]) + 1
-        key = input(f"bar {number}> ").strip()
+        key = input(f"{span(number, len(cand['bars']))}> ").strip()
         cmd, _, rest = key.partition(" ")
         cmd = cmd.lower()
         if cmd in ("", "p"):
@@ -720,23 +797,24 @@ def run_loop(args, st, player):
             listen("all")
         elif cmd == "a":
             n = approve(name, st)
-            print(f"  kept bar {n}")
+            print(f"  kept; {n} bars")
         elif cmd == "r":
             steer = rest.strip() or input("  note for the rewrite (enter for none): ").strip()
             write(steer)
         elif cmd == "e":
             try:
-                st["candidate"] = edit_bar(st, st["candidate"])
+                st["candidate"] = edit_chunk(st, cand)
                 save(name, st)
-                print(grid(st, st["candidate"]))
+                print(show_chunk(st, st["candidate"], number))
                 listen()
             except BarError as e:
                 print(f"  {e}")
         elif cmd == "u":
             try:
-                undo(name, st)
-                print(f"  bar {len(st['bars']) + 1} is waiting again (the new bar {number} is dropped)")
-                print(grid(st, st["candidate"]))
+                chunk = undo(name, st)
+                print(f"  {span(len(st['bars']) + 1, len(chunk['bars']))} waiting again "
+                      f"(the new {span(number, len(cand['bars']))} dropped)")
+                print(show_chunk(st, chunk, len(st["bars"]) + 1))
             except BarError as e:
                 print(f"  {e}")
         elif cmd == "i":
@@ -749,8 +827,8 @@ def run_loop(args, st, player):
             for i, bar in enumerate(st["bars"]):
                 print(f"bar {i + 1}")
                 print(grid(st, bar))
-            print(f"bar {number} (waiting)")
-            print(grid(st, st["candidate"]))
+            print("waiting:")
+            print(show_chunk(st, cand, number))
         elif cmd == "q":
             return
         else:
@@ -765,6 +843,9 @@ def main():
         s.add_argument("--backend", choices=BACKENDS, help="what writes the bars (remembered)")
         s.add_argument("--model", help="model name for the backend (remembered)")
         s.add_argument("--url", help="http backend: the server's base URL, like http://HOST:8012/v1 (remembered)")
+        s.add_argument("--chunk", type=int, metavar="N",
+                       help="bars written in each turn (remembered; default 4)" if s.prog.endswith("new") else
+                            "bars written in each turn from now on (remembered)")
 
     def play_args(s):
         s.add_argument("--lead-in", type=int, default=1, metavar="BARS",
@@ -784,7 +865,7 @@ def main():
                                    'from the --sounds song, or those four)')
     s.add_argument("--clock", action="store_true", help="send MIDI clock at the tempo (for the delay)")
     backend_args(s)
-    s.set_defaults(fn=cmd_new)
+    s.set_defaults(fn=cmd_new, chunk=4)
 
     s = sub.add_parser("run", help="the interactive loop")
     s.add_argument("name")
@@ -798,29 +879,31 @@ def main():
     s.add_argument("name")
     s.set_defaults(fn=cmd_status)
 
-    s = sub.add_parser("gen", help="write the next bar (again)")
+    s = sub.add_parser("gen", help="write the next bars (again)")
     s.add_argument("name")
-    s.add_argument("steer", nargs="?", help="what to do in this bar")
+    s.add_argument("steer", nargs="?", help="what to do in these bars")
     backend_args(s)
     s.set_defaults(fn=cmd_gen)
 
-    s = sub.add_parser("play", help="play the waiting bar, or kept bars")
+    s = sub.add_parser("play", help="play the waiting bars, or kept bars")
     s.add_argument("name")
-    s.add_argument("--loop", type=int, metavar="N", help="the waiting bar alone, N times")
-    s.add_argument("--all", action="store_true", help="every kept bar, then the waiting one")
+    s.add_argument("--loop", type=int, metavar="N", help="the waiting bars alone, N times")
+    s.add_argument("--all", action="store_true", help="every kept bar, then the waiting ones")
     s.add_argument("--bars", metavar="A:B", help="kept bars A to B (counted from 1)")
     play_args(s)
     s.set_defaults(fn=cmd_play)
 
-    s = sub.add_parser("approve", help="keep the waiting bar")
+    s = sub.add_parser("approve", help="keep the waiting bars")
     s.add_argument("name")
     s.set_defaults(fn=cmd_approve)
 
-    s = sub.add_parser("undo", help="take back the last kept bar")
+    s = sub.add_parser("undo", help="take back the last kept turn")
     s.add_argument("name")
     s.set_defaults(fn=cmd_undo)
 
     args = p.parse_args()
+    if getattr(args, "chunk", None) is not None and args.chunk < 1:
+        sys.exit("--chunk must be at least 1")
     if getattr(args, "name", None) and not re.fullmatch(r"[\w.-]+", args.name):
         sys.exit("a name may use letters, digits, '.', '-' and '_'")
     sys.stdout.reconfigure(line_buffering=True)

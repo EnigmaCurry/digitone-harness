@@ -32,8 +32,8 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 ./digitone.py analyze out.wav        measure a recording bar by bar
 ./digitone.py stems SONG.toml DIR    record each track on its own
 ./extrapolate.py make SONG.toml      new parts written to each track alone: 4 stems become 16
-./barseq.py new NAME "idea" --bars 8 an LLM writes a sequence one bar at a time ...
-./barseq.py run NAME                 ... and you approve or redo each bar by ear
+./barseq.py new NAME "idea" --bars 16  an LLM writes a sequence 4 bars at a time ...
+./barseq.py run NAME                 ... and you approve or redo each turn by ear
 ./digitone.py export SONG.toml out.mid   write the song as a MIDI file
 ./digitone.py tempo 120              set the Digitone's tempo (by MIDI clock)
 ./digitone.py pattern H16            select a pattern (by program change)
@@ -148,39 +148,44 @@ fade = 3              # optional: steps it then takes to reach full depth
 `songs/glass-voice.toml` shows pitch bend and vibrato.
 `songs/echo-harbor.toml` shows effects automation: delay and reverb swells.
 
-## Writing a bar at a time
+## Writing a few bars at a time
 
-`barseq.py` is a step recorder with an LLM at the keys. It writes one bar,
-plays it on the Digitone (after the last bar you kept), and waits: approve it
-and it writes the next; turn it down and it writes the bar again, with a note
-from you if you give one ("busier hats", "resolve to the root"). After N
-approvals the sequence is N bars long.
+`barseq.py` is a step recorder with an LLM at the keys. Each turn it writes
+the next few bars (4 by default), plays them on the Digitone after the last
+bar you kept, and waits: approve them and it writes the next ones; turn them
+down and it writes them again, with a note from you if you give one ("busier
+hats", "resolve to the root"). The kept bars add up to the sequence.
 
 ```
 ./barseq.py new dub "slow dub techno in F minor, chord stabs into the delay" \
-    --bars 8 --sounds songs/cold-case.toml --roles "1=lead,2=bass,3=stabs,4=arp"
+    --bars 16 --sounds songs/cold-case.toml --roles "1=lead,2=bass,3=stabs,4=arp"
 ./barseq.py run dub
 ```
 
-In `run`: Enter plays the bar again with the bar before it, `l` loops it
-alone, `w` plays everything kept with it at the end, `a` approves, `r` writes
-it again (`r darker, fewer notes` gives the note inline), `e` opens it in
-`$EDITOR` as JSON, `u` takes back the last kept bar, `i` changes the idea for
-the bars still to come, `q` quits. Everything is saved as it happens and
-`run` picks up where it stopped; `run --bars 16` extends the target.
+In `run`: Enter plays the new bars again after the bar before them, `l`
+loops them alone, `w` plays everything kept with them at the end, `a`
+approves, `r` writes them again (`r darker, fewer notes` gives the note
+inline), `e` opens them in `$EDITOR` as JSON, `u` takes back the last kept
+turn, `i` changes the idea for the bars still to come, `q` quits. Everything
+is saved as it happens and `run` picks up where it stopped; `run --bars 32`
+extends the target.
 
+- `--chunk N` sets how many bars a turn writes (default 4; `--chunk 1` is one
+  bar at a time). It is remembered, and `run --chunk N` changes it. The last
+  turn writes only what is left of `--bars`.
 - `--sounds SONG.toml` takes the tempo, clock, effects and track sounds from a
   song (its notes are ignored). Without it the tracks keep whatever sounds are
   loaded. `--roles` tells the LLM what each track is; by default it is the
   first sentence of the comment above each `[track.N]` of that song, or lead,
   bass, chords and percussion.
-- The LLM sees the idea, the tracks, the last 8 kept bars in full, the bars
-  turned down for this one and your note. It answers with one JSON object:
-  notes per track and optional automation within the bar. An answer that is
-  not usable (bad JSON, a step outside the bar, an unknown parameter) is sent
+- The LLM sees the idea, the tracks, the last 16 kept bars in full, the
+  attempts turned down for these bars and your note. It answers with one JSON
+  object: a list of bars, each with notes per track and optional automation.
+  An answer that is not usable (bad JSON, the wrong number of bars, a step
+  outside the bar, an unknown parameter, more than 8 voices at once) is sent
   back with what was wrong, up to three times.
 - Backends, remembered per sequence: `--backend claude` (the default: Claude
-  Code with no tools; `--model sonnet` answers in about 5 to 15 s),
+  Code with no tools; with `--model sonnet` a 4-bar turn took about 8 s),
   `--backend opencode`, or `--backend http --url http://HOST:PORT/v1` for an
   OpenAI-compatible server such as llama.cpp (`$BARSEQ_URL` works too).
 - `sequences/NAME/song.toml` holds the kept bars and is rewritten at each

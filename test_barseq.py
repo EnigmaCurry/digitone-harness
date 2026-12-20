@@ -28,7 +28,7 @@ class Base(unittest.TestCase):
         os.makedirs(barseq.sdir("t"))
         self.st = {"idea": "a test", "target": 4, "roles": dict(barseq.DEFAULT_ROLES), "header": {"track": {}},
                    "bpm": 120, "steps_per_beat": 4, "beats_per_bar": 4, "bars": [], "candidate": None,
-                   "rejected": [], "backend": "claude"}
+                   "rejected": [], "backend": "claude", "chunk": 1}
         barseq.save("t", self.st)
 
     def tearDown(self):
@@ -112,7 +112,71 @@ class GenerateTest(Base):
         barseq.approve("t", self.st)
         self.gen()
         self.assertIn("Bar 1: {", self.prompts[1])
-        self.assertIn("Bar 2 of 4", self.prompts[1])
+        self.assertIn("Write bar 2 of 4.", self.prompts[1])
+
+
+def chunk(*comments):
+    return json.dumps({"bars": [dict(BAR, comment=c) for c in comments], "comment": "+".join(comments)})
+
+
+class ChunkTest(Base):
+    def setUp(self):
+        super().setUp()
+        self.st["chunk"], self.st["target"] = 4, 6
+
+    def test_four_bars_a_turn(self):
+        self.answers = [chunk("a", "b", "c")]                       # one short: sent back
+        self.answers.append(chunk("a", "b", "c", "d"))
+        out = self.gen()
+        self.assertIn("exactly 4", self.prompts[1])
+        self.assertIn("Write bars 1 to 4 of 6", self.prompts[0])
+        self.assertEqual(len(out["bars"]), 4)
+        self.assertEqual(barseq.approve("t", self.st), 4)
+        self.assertEqual([b["chunk"] for b in self.st["bars"]], [0, 0, 0, 0])
+        # the last turn writes only what is left of the target, and is told it ends the piece
+        self.answers = [chunk("e", "f")]
+        self.gen()
+        self.assertIn("Write bars 5 to 6 of 6", self.prompts[-1])
+        self.assertIn("Bar 6 is the last", self.prompts[-1])
+        self.assertEqual(barseq.approve("t", self.st), 6)
+        with open(os.path.join(barseq.sdir("t"), "song.toml"), "rb") as f:
+            self.assertEqual(tomllib.load(f)["steps"], 96)
+
+    def test_undo_takes_back_a_whole_turn(self):
+        self.answers = [chunk("a", "b", "c", "d"), chunk("e", "f")]
+        self.gen(); barseq.approve("t", self.st)
+        self.gen(); barseq.approve("t", self.st)
+        back = barseq.undo("t", self.st)
+        self.assertEqual(len(back["bars"]), 2)
+        self.assertEqual(len(self.st["bars"]), 4)
+        barseq.undo("t", self.st)
+        self.assertEqual(len(self.st["bars"]), 0)
+        self.assertEqual(len(self.st["candidate"]["bars"]), 4)
+
+    def test_a_rest_bar_inside_a_turn(self):
+        rest = json.loads(chunk("a", "b", "c", "d"))
+        rest["bars"][2] = {"notes": {}}
+        self.answers = [json.dumps(rest)]
+        self.assertEqual(self.gen()["bars"][2]["notes"], {})
+
+    def test_a_single_bar_left_waiting_from_before(self):
+        self.st["candidate"] = barseq.check_bar(self.st, BAR)        # the old format: one bar
+        self.st["candidate"]["steer"] = "old"
+        self.answers = [chunk("a", "b", "c", "d")]
+        self.gen()
+        self.assertEqual(self.st["rejected"][0]["steer"], "old")
+        self.assertIn("turned down", self.prompts[0])
+
+    def test_audition_plays_the_turn(self):
+        self.answers = [chunk("a", "b", "c", "d"), chunk("e", "f")]
+        self.gen(); barseq.approve("t", self.st)
+        self.gen()
+        player = barseq.Player(dry=True)
+        for mode, label in (("lead", "bars 4 to 6 (6.0 s"), ("loop", "bars 5 to 6 x2 (8.0 s"),
+                            ("all", "bars 1 to 6 (12.0 s")):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                barseq.audition(player, self.st, mode, lead_in=1, loops=2)
+            self.assertIn(label, err.getvalue())
 
 
 class SongTest(Base):
