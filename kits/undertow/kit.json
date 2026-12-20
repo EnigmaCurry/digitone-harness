@@ -1,0 +1,242 @@
+{
+ "description": "the sounds of songs/undertow.toml",
+ "roles": {
+  "1": "Lead: a soft, round voice with a slow attack on the modulator so each note blooms.",
+  "2": "Bass: a low, driven sub.",
+  "3": "Pad: wide, detuned chords with a slow attack.",
+  "4": "Plucks: short high notes that scatter through the delay."
+ },
+ "bpm": 72.46,
+ "fx": {
+  "delay_time": 18,
+  "delay_feedback": 50,
+  "delay_mix": 127,
+  "delay_width": 100,
+  "reverb_decay": 100,
+  "reverb_mix": 115,
+  "chorus_mix": 110
+ },
+ "tracks": {
+  "1": {
+   "role": "Lead: a soft, round voice with a slow attack on the modulator so each note blooms.",
+   "sound": {
+    "volume": 118,
+    "a_level": 32,
+    "a_attack": 40,
+    "a_decay": 80,
+    "a_end": 40,
+    "amp_attack": 20,
+    "amp_release": 40,
+    "delay_send": 110,
+    "reverb_send": 75,
+    "lfo1_dest": 72,
+    "lfo1_speed": 123,
+    "lfo1_mult": 5,
+    "lfo1_depth": 76,
+    "lfo2_dest": 71,
+    "lfo2_speed": 111,
+    "lfo2_mult": 0,
+    "lfo2_depth": 82
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "A5",
+     8,
+     100
+    ],
+    [
+     8,
+     "G5",
+     4,
+     85
+    ],
+    [
+     12,
+     "F5",
+     4,
+     85
+    ],
+    [
+     16,
+     "D5",
+     6,
+     95
+    ],
+    [
+     22,
+     "F5",
+     2,
+     80
+    ],
+    [
+     24,
+     "Bb4",
+     8,
+     90
+    ]
+   ],
+   "comment": "from songs/undertow.toml"
+  },
+  "2": {
+   "role": "Bass: a low, driven sub.",
+   "sound": {
+    "volume": 115,
+    "a_level": 100,
+    "a_decay": 90,
+    "a_end": 60,
+    "feedback": 20,
+    "drive": 45,
+    "filter_freq": 70,
+    "filter_reso": 15,
+    "amp_release": 15,
+    "lfo1_dest": 55,
+    "lfo1_speed": 121,
+    "lfo1_mult": 1,
+    "lfo1_mode": 1,
+    "lfo1_depth": 89
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "D2",
+     11,
+     110
+    ],
+    [
+     12,
+     "D2",
+     3,
+     90
+    ],
+    [
+     16,
+     "Bb1",
+     11,
+     110
+    ],
+    [
+     28,
+     "Bb1",
+     3,
+     90
+    ]
+   ],
+   "comment": "from songs/undertow.toml"
+  },
+  "3": {
+   "role": "Pad: wide, detuned chords with a slow attack.",
+   "sound": {
+    "volume": 88,
+    "a_level": 30,
+    "feedback": 25,
+    "detune": 55,
+    "harmonics": 78,
+    "filter_freq": 70,
+    "filter_reso": 15,
+    "amp_attack": 50,
+    "amp_release": 60,
+    "chorus_send": 115,
+    "reverb_send": 90,
+    "lfo1_dest": 55,
+    "lfo1_speed": 127,
+    "lfo1_mult": 0,
+    "lfo1_depth": 84,
+    "lfo2_dest": 71,
+    "lfo2_speed": 111,
+    "lfo2_mult": 1,
+    "lfo2_depth": 94
+   },
+   "transpose": 12,
+   "demo": [
+    [
+     0,
+     "F4",
+     32,
+     80
+    ],
+    [
+     0,
+     "A3",
+     13,
+     80
+    ],
+    [
+     16,
+     "Bb3",
+     13,
+     80
+    ],
+    [
+     0,
+     "D3",
+     29,
+     80
+    ]
+   ],
+   "comment": "from songs/undertow.toml"
+  },
+  "4": {
+   "role": "Plucks: short high notes that scatter through the delay.",
+   "sound": {
+    "volume": 105,
+    "a_level": 40,
+    "a_decay": 30,
+    "a_end": 0,
+    "amp_decay": 25,
+    "amp_sustain": 0,
+    "amp_release": 30,
+    "delay_send": 127,
+    "reverb_send": 60,
+    "lfo1_dest": 71,
+    "lfo1_speed": 103,
+    "lfo1_mult": 4,
+    "lfo1_depth": 127
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "D6",
+     1,
+     80
+    ],
+    [
+     3,
+     "A5",
+     1,
+     60
+    ],
+    [
+     6,
+     "G5",
+     1,
+     70
+    ],
+    [
+     10,
+     "C6",
+     1,
+     65
+    ],
+    [
+     13,
+     "F5",
+     1,
+     60
+    ]
+   ],
+   "comment": "from songs/undertow.toml"
+  }
+ },
+ "approved": [
+  "1",
+  "2",
+  "3",
+  "4"
+ ],
+ "rejected": {},
+ "backend": "claude"
+}

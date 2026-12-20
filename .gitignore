@@ -8,3 +8,5 @@ extrapolations/*/logs/
 extrapolations/*/trials/*/previews/
 extrapolations/*/stems/.recording/
 sequences/*/logs/
+kits/*/logs/
+kits/*/previews/

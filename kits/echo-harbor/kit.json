@@ -1,0 +1,239 @@
+{
+ "description": "the sounds of songs/echo-harbor.toml",
+ "roles": {
+  "1": "Lead: a soft, round voice.",
+  "2": "Bass: a low, driven sub.",
+  "3": "Stabs: short three-note chords off the beat (upper notes of Am7, Fmaj7, G).",
+  "4": "Hats: noise from maximum feedback, with a very short amp envelope."
+ },
+ "bpm": 118,
+ "fx": {
+  "delay_time": 23,
+  "delay_feedback": 36,
+  "delay_mix": 100,
+  "delay_width": 110,
+  "reverb_decay": 85,
+  "reverb_mix": 95,
+  "chorus_mix": 0
+ },
+ "tracks": {
+  "1": {
+   "role": "Lead: a soft, round voice.",
+   "sound": {
+    "phase_reset": 1,
+    "volume": 108,
+    "a_level": 38,
+    "a_attack": 40,
+    "a_decay": 80,
+    "a_end": 40,
+    "amp_attack": 20,
+    "amp_release": 35,
+    "delay_send": 90,
+    "reverb_send": 80
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "C4",
+     4,
+     100
+    ]
+   ],
+   "comment": "from songs/echo-harbor.toml"
+  },
+  "2": {
+   "role": "Bass: a low, driven sub.",
+   "sound": {
+    "volume": 118,
+    "phase_reset": 1,
+    "a_level": 98,
+    "a_decay": 90,
+    "a_end": 60,
+    "feedback": 20,
+    "drive": 45,
+    "filter_freq": 75,
+    "filter_reso": 15,
+    "amp_release": 15
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "A1",
+     4,
+     110
+    ],
+    [
+     7,
+     "A1",
+     1,
+     80
+    ],
+    [
+     8,
+     "A1",
+     3,
+     100
+    ],
+    [
+     12,
+     "A2",
+     2,
+     90
+    ],
+    [
+     16,
+     "A1",
+     4,
+     110
+    ],
+    [
+     23,
+     "A1",
+     1,
+     80
+    ],
+    [
+     24,
+     "A1",
+     3,
+     100
+    ],
+    [
+     28,
+     "A2",
+     2,
+     90
+    ]
+   ],
+   "comment": "from songs/echo-harbor.toml"
+  },
+  "3": {
+   "role": "Stabs: short three-note chords off the beat (upper notes of Am7, Fmaj7, G).",
+   "sound": {
+    "phase_reset": 1,
+    "volume": 127,
+    "level": 108,
+    "mix": 40,
+    "a_level": 60,
+    "ratio_a": 2,
+    "b_level": 30,
+    "feedback": 10,
+    "filter_freq": 76,
+    "filter_reso": 35,
+    "filter_depth": 80,
+    "filter_decay": 35,
+    "filter_sustain": 0,
+    "amp_decay": 50,
+    "amp_sustain": 0,
+    "amp_release": 30,
+    "delay_send": 120,
+    "reverb_send": 70
+   },
+   "transpose": 12,
+   "demo": [
+    [
+     3,
+     [
+      "C4",
+      "E4",
+      "G4"
+     ],
+     1,
+     100
+    ],
+    [
+     10,
+     [
+      "C4",
+      "E4",
+      "G4"
+     ],
+     1,
+     85
+    ],
+    [
+     19,
+     [
+      "C4",
+      "E4",
+      "G4"
+     ],
+     1,
+     100
+    ],
+    [
+     26,
+     [
+      "C4",
+      "E4",
+      "G4"
+     ],
+     1,
+     85
+    ]
+   ],
+   "comment": "from songs/echo-harbor.toml"
+  },
+  "4": {
+   "role": "Hats: noise from maximum feedback, with a very short amp envelope.",
+   "sound": {
+    "volume": 120,
+    "level": 127,
+    "ratio_c": 10,
+    "ratio_a": 127,
+    "a_level": 127,
+    "feedback": 127,
+    "filter_type": 2,
+    "filter_freq": 100,
+    "amp_decay": 14,
+    "amp_sustain": 0,
+    "amp_release": 10,
+    "reverb_send": 25
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     2,
+     "C6",
+     1,
+     100
+    ],
+    [
+     6,
+     "C6",
+     1,
+     70
+    ],
+    [
+     10,
+     "C6",
+     1,
+     100
+    ],
+    [
+     14,
+     "C6",
+     1,
+     70
+    ],
+    [
+     15,
+     "C6",
+     1,
+     45
+    ]
+   ],
+   "comment": "from songs/echo-harbor.toml"
+  }
+ },
+ "approved": [
+  "1",
+  "2",
+  "3",
+  "4"
+ ],
+ "rejected": {},
+ "backend": "claude"
+}

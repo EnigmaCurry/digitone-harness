@@ -1,0 +1,329 @@
+{
+ "description": "the sounds of songs/first-light.toml",
+ "roles": {
+  "1": "Lead: a pluck.",
+  "2": "Bass: feedback and drive for weight, with a filter envelope that snaps shut.",
+  "3": "Pad: slow attack, detuned, wide.",
+  "4": "Hats: noise from maximum feedback, with a very short amp envelope."
+ },
+ "bpm": 108.7,
+ "fx": {
+  "delay_time": 18,
+  "delay_feedback": 45,
+  "delay_mix": 127,
+  "delay_highpass": 0,
+  "delay_lowpass": 127,
+  "reverb_decay": 90,
+  "reverb_mix": 110
+ },
+ "tracks": {
+  "1": {
+   "role": "Lead: a pluck.",
+   "sound": {
+    "volume": 120,
+    "mix": 40,
+    "a_level": 48,
+    "a_decay": 45,
+    "a_end": 10,
+    "b_level": 30,
+    "ratio_b": 1,
+    "b_decay": 40,
+    "b_end": 0,
+    "amp_decay": 50,
+    "amp_sustain": 40,
+    "amp_release": 45,
+    "delay_send": 127,
+    "reverb_send": 50
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "C5",
+     2,
+     110
+    ],
+    [
+     3,
+     "G4",
+     2,
+     85
+    ],
+    [
+     6,
+     "Eb5",
+     2,
+     95
+    ],
+    [
+     8,
+     "D5",
+     2,
+     90
+    ],
+    [
+     11,
+     "C5",
+     2,
+     85
+    ],
+    [
+     14,
+     "G4",
+     2,
+     80
+    ],
+    [
+     16,
+     "C5",
+     2,
+     110
+    ],
+    [
+     19,
+     "Ab4",
+     2,
+     85
+    ],
+    [
+     22,
+     "Eb5",
+     2,
+     95
+    ],
+    [
+     24,
+     "D5",
+     2,
+     90
+    ],
+    [
+     27,
+     "C5",
+     2,
+     85
+    ],
+    [
+     30,
+     "Ab4",
+     2,
+     80
+    ]
+   ],
+   "comment": "from songs/first-light.toml"
+  },
+  "2": {
+   "role": "Bass: feedback and drive for weight, with a filter envelope that snaps shut.",
+   "sound": {
+    "a_level": 120,
+    "a_decay": 60,
+    "a_end": 30,
+    "feedback": 40,
+    "drive": 70,
+    "filter_freq": 75,
+    "filter_depth": 95,
+    "filter_decay": 50,
+    "filter_sustain": 0,
+    "amp_release": 15
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "C2",
+     2,
+     115
+    ],
+    [
+     3,
+     "C2",
+     1,
+     90
+    ],
+    [
+     6,
+     "C2",
+     2,
+     105
+    ],
+    [
+     8,
+     "C3",
+     1,
+     85
+    ],
+    [
+     10,
+     "C2",
+     2,
+     105
+    ],
+    [
+     14,
+     "C2",
+     2,
+     95
+    ],
+    [
+     16,
+     "Ab1",
+     2,
+     115
+    ],
+    [
+     19,
+     "Ab1",
+     1,
+     90
+    ],
+    [
+     22,
+     "Ab1",
+     2,
+     105
+    ],
+    [
+     24,
+     "Ab2",
+     1,
+     85
+    ],
+    [
+     26,
+     "Ab1",
+     2,
+     105
+    ],
+    [
+     30,
+     "Ab1",
+     2,
+     95
+    ]
+   ],
+   "comment": "from songs/first-light.toml"
+  },
+  "3": {
+   "role": "Pad: slow attack, detuned, wide.",
+   "sound": {
+    "volume": 88,
+    "a_level": 35,
+    "feedback": 30,
+    "detune": 50,
+    "harmonics": 80,
+    "filter_reso": 20,
+    "amp_attack": 45,
+    "amp_release": 75,
+    "chorus_send": 110,
+    "reverb_send": 80
+   },
+   "transpose": 12,
+   "demo": [
+    [
+     0,
+     [
+      "G3",
+      "C4",
+      "Eb4"
+     ],
+     15,
+     80
+    ],
+    [
+     16,
+     [
+      "Ab3",
+      "C4",
+      "Eb4"
+     ],
+     15,
+     80
+    ]
+   ],
+   "comment": "from songs/first-light.toml"
+  },
+  "4": {
+   "role": "Hats: noise from maximum feedback, with a very short amp envelope.",
+   "sound": {
+    "volume": 120,
+    "level": 127,
+    "ratio_c": 10,
+    "ratio_a": 127,
+    "a_level": 127,
+    "feedback": 127,
+    "filter_type": 2,
+    "filter_freq": 100,
+    "amp_decay": 14,
+    "amp_sustain": 0,
+    "amp_release": 10,
+    "reverb_send": 20
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "C6",
+     1,
+     45
+    ],
+    [
+     2,
+     "C6",
+     1,
+     105
+    ],
+    [
+     4,
+     "C6",
+     1,
+     45
+    ],
+    [
+     6,
+     "C6",
+     1,
+     105
+    ],
+    [
+     8,
+     "C6",
+     1,
+     45
+    ],
+    [
+     10,
+     "C6",
+     1,
+     105
+    ],
+    [
+     12,
+     "C6",
+     1,
+     45
+    ],
+    [
+     14,
+     "C6",
+     1,
+     105
+    ],
+    [
+     15,
+     "C6",
+     1,
+     60
+    ]
+   ],
+   "comment": "from songs/first-light.toml"
+  }
+ },
+ "approved": [
+  "1",
+  "2",
+  "3",
+  "4"
+ ],
+ "rejected": {},
+ "backend": "claude"
+}

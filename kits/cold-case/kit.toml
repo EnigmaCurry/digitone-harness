@@ -1,0 +1,114 @@
+# Kit cold-case: the sounds of songs/cold-case.toml
+# Made by kit.py; tracks approved: 1, 2, 3, 4.
+# A kit is also a song: `digitone.py play` on this file plays each track's demo together.
+# Use it with: barseq.py new SEQ "idea" --kit cold-case
+bpm = 103.3
+steps = 32
+loops = 1
+clock = true
+
+[fx]
+delay_time = 23
+delay_feedback = 48
+delay_mix = 115
+delay_width = 100
+reverb_decay = 95
+reverb_mix = 110
+chorus_mix = 100
+chorus_speed = 0
+chorus_depth = 0
+
+[track.1]
+role = "Lead: a glassy bell-like voice."
+notes = [
+  [0, "B4", 6, 95], [6, "E5", 2, 80], [8, "F#5", 8, 100], [16, "G5", 10, 100],
+  [26, "F#5", 2, 80], [28, "E5", 4, 85],
+]
+
+[track.1.sound]
+phase_reset = 1
+volume = 112
+a_level = 45
+ratio_a = 6
+a_decay = 50
+a_end = 15
+harmonics = 70
+amp_decay = 70
+amp_sustain = 50
+amp_release = 30
+delay_send = 105
+reverb_send = 85
+
+[track.2]
+role = "Bass: a driven pulse on the eighths, jumping the octave in a 3-3-2 pattern."
+notes = [
+  [0, "E2", 1, 115], [2, "E2", 1, 85], [4, "E2", 1, 90], [6, "E3", 1, 105],
+  [8, "E2", 1, 90], [10, "E2", 1, 85], [12, "E3", 1, 105], [14, "E2", 1, 90],
+  [16, "C2", 1, 115], [18, "C2", 1, 85], [20, "C2", 1, 90], [22, "C3", 1, 105],
+  [24, "C2", 1, 90], [26, "C2", 1, 85], [28, "C3", 1, 105], [30, "C2", 1, 90],
+]
+
+[track.2.sound]
+phase_reset = 1
+a_level = 115
+a_decay = 45
+a_end = 20
+feedback = 22
+drive = 50
+filter_freq = 80
+filter_depth = 78
+filter_decay = 40
+filter_sustain = 20
+filter_reso = 25
+amp_decay = 40
+amp_sustain = 60
+amp_release = 10
+
+[track.3]
+role = "Pad: three lines that hold their common notes (the Digitone has 8 voices)."
+transpose = 12
+notes = [
+  [0, "G4", 29, 80], [0, "B3", 13, 80], [16, "C4", 29, 80], [0, "E3", 32, 80],
+]
+
+[track.3.sound]
+phase_reset = 1
+volume = 120
+mix = 40
+a_level = 35
+ratio_a = 2
+b_level = 30
+ratio_b = 1
+detune = 30
+filter_freq = 64
+filter_reso = 20
+amp_attack = 55
+amp_release = 45
+chorus_send = 100
+reverb_send = 90
+
+[track.4]
+role = "Arpeggio: metallic plucks in a 3-3-2 rhythm; the delay fills the gaps."
+notes = [
+  [0, "E5", 1, 90], [3, "B4", 1, 65], [6, "G5", 1, 80], [8, "F#5", 1, 85],
+  [11, "B4", 1, 65], [14, "E5", 1, 75], [16, "E5", 1, 90], [19, "C5", 1, 65],
+  [22, "G5", 1, 80], [24, "E5", 1, 85], [27, "C5", 1, 65], [30, "B4", 1, 75],
+]
+
+[track.4.sound]
+phase_reset = 1
+volume = 100
+a_level = 70
+ratio_a = 7
+a_decay = 25
+a_end = 0
+b_level = 30
+b_decay = 20
+b_end = 0
+filter_freq = 75
+filter_reso = 35
+amp_decay = 30
+amp_sustain = 0
+amp_release = 20
+delay_send = 120
+reverb_send = 55

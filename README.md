@@ -32,7 +32,9 @@ Python 3.11+ standard library only. Recording needs PipeWire (`pw-record`).
 ./digitone.py analyze out.wav        measure a recording bar by bar
 ./digitone.py stems SONG.toml DIR    record each track on its own
 ./extrapolate.py make SONG.toml      new parts written to each track alone: 4 stems become 16
-./barseq.py new NAME "idea" --bars 16  an LLM writes a sequence 4 bars at a time ...
+./kit.py new NAME "description"       an LLM designs the four sounds and effects ...
+./kit.py run NAME                    ... and you approve or redesign each by ear
+./barseq.py new NAME "idea" --bars 16 --kit KIT   an LLM writes a sequence 4 bars at a time ...
 ./barseq.py run NAME                 ... and you approve or redo each turn by ear
 ./digitone.py export SONG.toml out.mid   write the song as a MIDI file
 ./digitone.py tempo 120              set the Digitone's tempo (by MIDI clock)
@@ -148,6 +150,47 @@ fade = 3              # optional: steps it then takes to reach full depth
 `songs/glass-voice.toml` shows pitch bend and vibrato.
 `songs/echo-harbor.toml` shows effects automation: delay and reverb swells.
 
+## Designing a kit
+
+A kit is the four track sounds and the effects, made for barseq to write
+music for. `kit.py` has an LLM design them and you approve each by ear.
+
+```
+./kit.py new dubkit "dub techno: warm round sub, a chord stab soaked in delay, a glassy lead, a dry tick" \
+    --roles "1=lead,2=bass,3=stabs,4=perc" --bpm 118
+./kit.py run dubkit
+```
+
+The first answer designs the whole kit, so the sounds are made to fit
+together: for each track a `sound` table, a `role` line (what the track is
+and how it sounds: the only thing barseq's LLM is told about it) and a 2-bar
+demo phrase in the register it will play. `run` plays each track's demo in
+turn. Keys: Enter plays it again, `1`-`4` go to a track, `t` plays all four
+together, `l` loops, `a` approves and moves to the next, `r` redesigns this
+track (with a note: `r woodier, less hiss`), `f` redesigns the effects, `k`
+redesigns every track not yet approved, `e` edits the track as JSON, `m`
+plays it while recording and prints its level (written to
+`kits/NAME/previews/`), `q` quits. A redesign shows the LLM the rest of the
+kit and the designs turned down.
+
+- The prompt carries what has been measured on this Digitone: the init patch,
+  FM ratios, envelope times, the filter, `phase_reset` for repeatable takes,
+  the delay feedback limit, LFO destinations, and the kick and hi-hat
+  recipes of `patches.py`. Answers with unknown parameters, `filter_type`
+  other than 1, `delay_feedback` above 56, or demos that need more than 8
+  voices together are sent back with the problem.
+- `kits/NAME/kit.toml` is rewritten at every change. It is also a song:
+  `./digitone.py play kits/NAME/kit.toml` plays the demos together.
+- `./kit.py from-song songs/cold-case.toml cc` makes a kit, already approved,
+  from a song's sounds and effects; the roles are the comments above its
+  `[track.N]` tables. `./kit.py list` lists the kits. `kits/` comes with
+  one made this way from each song in `songs/` (cold-case, echo-harbor,
+  first-light, glass-voice, slack-water, undertow).
+- `design NAME [--track N | --fx] ["note"]`, `play NAME [--track N]
+  [--record WAV]` and `approve NAME N` are the loop's steps as commands.
+- Measured with Claude (Sonnet): a whole kit in about 25 s, one track in
+  about 10 s.
+
 ## Writing a few bars at a time
 
 `barseq.py` is a step recorder with an LLM at the keys. Each turn it writes
@@ -157,8 +200,7 @@ down and it writes them again, with a note from you if you give one ("busier
 hats", "resolve to the root"). The kept bars add up to the sequence.
 
 ```
-./barseq.py new dub "slow dub techno in F minor, chord stabs into the delay" \
-    --bars 16 --sounds songs/cold-case.toml --roles "1=lead,2=bass,3=stabs,4=arp"
+./barseq.py new dub "slow dub techno in C minor, chord stabs into the delay" --bars 16 --kit dubkit
 ./barseq.py run dub
 ```
 
@@ -173,11 +215,12 @@ extends the target.
 - `--chunk N` sets how many bars a turn writes (default 4; `--chunk 1` is one
   bar at a time). It is remembered, and `run --chunk N` changes it. The last
   turn writes only what is left of `--bars`.
-- `--sounds SONG.toml` takes the tempo, clock, effects and track sounds from a
-  song (its notes are ignored). Without it the tracks keep whatever sounds are
-  loaded. `--roles` tells the LLM what each track is; by default it is the
-  first sentence of the comment above each `[track.N]` of that song, or lead,
-  bass, chords and percussion.
+- `--kit KIT` takes the track sounds, effects, clock, tempo and roles from a
+  kit (see Designing a kit; a path to a kit.toml works too). Every audition
+  sends the kit's sounds first. Without it the tracks keep whatever sounds
+  are loaded on the Digitone. `--roles` overrides what the LLM is told each
+  track is (default: the kit's role lines, or lead, bass, chords and
+  percussion).
 - The LLM sees the idea, the tracks, the last 16 kept bars in full, the
   attempts turned down for these bars and your note. It answers with one JSON
   object: a list of bars, each with notes per track and optional automation.

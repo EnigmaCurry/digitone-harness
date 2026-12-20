@@ -1,0 +1,237 @@
+{
+ "description": "the sounds of songs/glass-voice.toml",
+ "roles": {
+  "1": "Lead: a soft, round voice whose tone blooms after the attack.",
+  "2": "Bass: a low, driven sub that leans into each bar.",
+  "3": "Pad: three lines that hold their common notes (the Digitone has 8 voices).",
+  "4": "Plucks: soft answers on the offbeats; the delay carries them on."
+ },
+ "bpm": 84,
+ "fx": {
+  "delay_time": 23,
+  "delay_feedback": 45,
+  "delay_mix": 110,
+  "delay_width": 100,
+  "reverb_decay": 100,
+  "reverb_mix": 115,
+  "chorus_mix": 100,
+  "chorus_speed": 0,
+  "chorus_depth": 0
+ },
+ "tracks": {
+  "1": {
+   "role": "Lead: a soft, round voice whose tone blooms after the attack.",
+   "sound": {
+    "phase_reset": 1,
+    "volume": 112,
+    "a_level": 32,
+    "a_attack": 40,
+    "a_decay": 80,
+    "a_end": 40,
+    "amp_attack": 20,
+    "amp_release": 35,
+    "delay_send": 100,
+    "reverb_send": 85
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "C4",
+     4,
+     100
+    ]
+   ],
+   "comment": "from songs/glass-voice.toml"
+  },
+  "2": {
+   "role": "Bass: a low, driven sub that leans into each bar.",
+   "sound": {
+    "volume": 118,
+    "phase_reset": 1,
+    "a_level": 98,
+    "a_decay": 90,
+    "a_end": 60,
+    "feedback": 20,
+    "drive": 45,
+    "filter_freq": 75,
+    "filter_reso": 15,
+    "amp_release": 15
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "G2",
+     7,
+     110
+    ],
+    [
+     8,
+     "G2",
+     3,
+     90
+    ],
+    [
+     11,
+     "G2",
+     1,
+     80
+    ],
+    [
+     12,
+     "G2",
+     3,
+     95
+    ],
+    [
+     16,
+     "Eb2",
+     7,
+     110
+    ],
+    [
+     24,
+     "Eb2",
+     3,
+     90
+    ],
+    [
+     27,
+     "Eb2",
+     1,
+     80
+    ],
+    [
+     28,
+     "Eb2",
+     3,
+     95
+    ]
+   ],
+   "comment": "from songs/glass-voice.toml"
+  },
+  "3": {
+   "role": "Pad: three lines that hold their common notes (the Digitone has 8 voices).",
+   "sound": {
+    "phase_reset": 1,
+    "volume": 120,
+    "mix": 40,
+    "a_level": 35,
+    "ratio_a": 2,
+    "b_level": 30,
+    "ratio_b": 1,
+    "detune": 30,
+    "filter_freq": 72,
+    "filter_reso": 20,
+    "amp_attack": 55,
+    "amp_release": 45,
+    "chorus_send": 100,
+    "reverb_send": 90
+   },
+   "transpose": 12,
+   "demo": [
+    [
+     0,
+     "D4",
+     13,
+     80
+    ],
+    [
+     16,
+     "Eb4",
+     13,
+     80
+    ],
+    [
+     0,
+     "Bb3",
+     32,
+     80
+    ],
+    [
+     0,
+     "G3",
+     29,
+     80
+    ]
+   ],
+   "comment": "from songs/glass-voice.toml"
+  },
+  "4": {
+   "role": "Plucks: soft answers on the offbeats; the delay carries them on.",
+   "sound": {
+    "phase_reset": 1,
+    "volume": 115,
+    "a_level": 50,
+    "a_decay": 30,
+    "a_end": 0,
+    "amp_decay": 30,
+    "amp_sustain": 0,
+    "amp_release": 25,
+    "delay_send": 120,
+    "reverb_send": 60
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     2,
+     "G4",
+     1,
+     80
+    ],
+    [
+     6,
+     "D5",
+     1,
+     65
+    ],
+    [
+     10,
+     "Bb4",
+     1,
+     75
+    ],
+    [
+     14,
+     "D5",
+     1,
+     60
+    ],
+    [
+     18,
+     "G4",
+     1,
+     80
+    ],
+    [
+     22,
+     "Eb5",
+     1,
+     65
+    ],
+    [
+     26,
+     "Bb4",
+     1,
+     75
+    ],
+    [
+     30,
+     "Eb5",
+     1,
+     60
+    ]
+   ],
+   "comment": "from songs/glass-voice.toml"
+  }
+ },
+ "approved": [
+  "1",
+  "2",
+  "3",
+  "4"
+ ],
+ "rejected": {},
+ "backend": "claude"
+}

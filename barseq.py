@@ -4,7 +4,7 @@ default, --chunk N), you hear them on the Digitone, and you approve them or
 have them written again, with or without a note on what to change. The kept
 bars add up to the sequence.
 
-  barseq.py new NAME "idea" [--bars 16] [--chunk 4] [--bpm 110] [--sounds SONG.toml] [--roles "1=lead,2=bass"]
+  barseq.py new NAME "idea" [--bars 16] [--chunk 4] [--kit KIT] [--bpm 110] [--roles "1=lead,2=bass"]
   barseq.py run NAME                 the interactive loop: write, listen, approve or redo
   barseq.py status NAME              the bars so far and the bars waiting for a verdict
 
@@ -35,9 +35,8 @@ import sys
 import tempfile
 import time
 import tomllib
-import urllib.error
-import urllib.request
 
+import llm
 import params
 import score
 import song
@@ -45,9 +44,8 @@ import song
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PROMPT = os.path.join(ROOT, "prompts", "barseq", "bar.md")
 ATTEMPTS = 3            # answers asked for before giving up on one bar
-TIMEOUT = 10 * 60       # seconds for one answer
 HISTORY = 16            # earlier bars shown to the LLM in full
-BACKENDS = ("claude", "opencode", "http")
+BACKENDS = llm.BACKENDS
 DEFAULT_ROLES = {"1": "lead", "2": "bass", "3": "chords or pad", "4": "percussion"}
 AUTOMATION_NAMES = ("filter_freq", "filter_reso", "pan", "drive", "harmonics", "feedback", "mix",
                     "delay_send", "reverb_send", "volume")
@@ -55,8 +53,8 @@ STEP_NAMES = {1: "quarter", 2: "8th", 3: "8th-triplet", 4: "16th", 6: "16th-trip
 NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 
 
-class BarError(Exception):
-    pass
+BarError = llm.LLMError
+parse_answer = llm.parse_answer
 
 
 # ---------------------------------------------------------------- state
@@ -87,16 +85,28 @@ def per_bar(st):
 
 
 def track_comments(text):
-    """The comment line just above each `[track.N]` of a song file: what the
-    track is, in the song's own words ("# Lead: a glassy bell-like voice.")."""
+    """What each track is, in a song file's own words: the first sentence of
+    the comment block just above its `[track.N]` ("# Lead: a glassy bell-like voice.")."""
     out = {}
-    for m in re.finditer(r"^#\s*(.+)\n\[track\.(\d+)\]", text, re.M):
-        out[m.group(2)] = re.split(r"(?<=\.)\s", m.group(1).strip())[0]   # the first sentence
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        m = re.fullmatch(r"\[track\.(\d+)\]\s*(#.*)?", line.strip())
+        if not m:
+            continue
+        block, j = [], i - 1
+        while j >= 0 and lines[j].lstrip().startswith("#"):
+            block.insert(0, lines[j].lstrip().lstrip("#").strip())
+            j -= 1
+        words = " ".join(b for b in block if b)
+        if words:
+            out[m.group(1)] = re.split(r"(?<=\.)\s", words)[0]
     return out
 
 
 def header_from(path):
-    """Tempo, effects and track sounds of a song file: everything but its notes."""
+    """Tempo, effects and track sounds of a kit (or any song file): everything
+    but its notes. Returns (header, {track: role}): each track's `role` line,
+    or else the comment above its table."""
     with open(path) as f:
         text = f.read()
     data = tomllib.loads(text)
@@ -110,7 +120,9 @@ def header_from(path):
         if keep:
             tracks[key] = keep
     head["track"] = tracks
-    return head, track_comments(text)
+    roles = track_comments(text)
+    roles.update({k: tr["role"] for k, tr in data.get("track", {}).items() if tr.get("role")})
+    return head, roles
 
 
 def parse_roles(text):
@@ -189,19 +201,6 @@ def check_bar(st, bar, empty_ok=False):
     if not out["notes"] and not out["automation"] and not empty_ok:
         raise BarError("the bar is empty: no notes on any track")
     return out
-
-
-def parse_answer(text):
-    """The JSON object in an LLM's answer, which may come with a code fence or
-    words around it."""
-    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S)
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end < start:
-        raise BarError("the answer has no JSON object in it")
-    try:
-        return json.loads(text[start:end + 1])
-    except ValueError as e:
-        raise BarError(f"the answer is not valid JSON: {e}")
 
 
 def assemble(st, bars, loops=1):
@@ -391,66 +390,7 @@ def check_chunk(st, answer, count):
 
 def ask(st, text, name, label):
     """One answer from the sequence's backend, as text."""
-    logs = os.path.join(sdir(name), "logs")
-    os.makedirs(logs, exist_ok=True)
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    with open(os.path.join(logs, f"{stamp}-{label}.prompt.md"), "w") as f:
-        f.write(text)
-    backend, model = st.get("backend", "claude"), st.get("model")
-    if backend == "http":
-        answer = ask_http(st, text, model)
-    elif backend == "opencode":
-        import compose
-        try:
-            answer = compose.opencode(name, label, text, model, logs, stamp, agent="barseq")
-        except compose.Failed as e:
-            raise BarError(str(e))
-    else:
-        answer = ask_claude(text, model)
-    with open(os.path.join(logs, f"{stamp}-{label}.answer.txt"), "w") as f:
-        f.write(answer)
-    return answer
-
-
-def ask_claude(text, model):
-    cmd = ["claude", "-p", "--tools", "", "--output-format", "json"]
-    if model:
-        cmd += ["--model", model]
-    try:
-        r = subprocess.run(cmd, input=text, capture_output=True, text=True, cwd=ROOT, timeout=TIMEOUT)
-    except FileNotFoundError:
-        raise BarError("claude is not installed (or not on PATH)")
-    except subprocess.TimeoutExpired:
-        raise BarError(f"Claude Code did not answer in {TIMEOUT // 60} minutes")
-    try:
-        out = json.loads(r.stdout)
-    except ValueError:
-        raise BarError(f"Claude Code failed: {(r.stderr or r.stdout).strip()[-400:]}")
-    if out.get("is_error"):
-        raise BarError(f"Claude Code reported an error: {str(out.get('result'))[-400:]}")
-    return out.get("result", "")
-
-
-def ask_http(st, text, model):
-    url = (st.get("url") or os.environ.get("BARSEQ_URL") or "").rstrip("/")
-    if not url:
-        raise BarError("the http backend needs --url http://HOST:PORT/v1 (or $BARSEQ_URL)")
-    body = {"messages": [{"role": "user", "content": text}], "temperature": 0.9}
-    if model:
-        body["model"] = model
-    headers = {"Content-Type": "application/json"}
-    if os.environ.get("OPENAI_API_KEY"):
-        headers["Authorization"] = f"Bearer {os.environ['OPENAI_API_KEY']}"
-    req = urllib.request.Request(url + "/chat/completions", data=json.dumps(body).encode(), headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            out = json.load(r)
-    except (urllib.error.URLError, OSError, ValueError) as e:
-        raise BarError(f"{url}: {e}")
-    try:
-        return out["choices"][0]["message"]["content"] or ""
-    except (KeyError, IndexError, TypeError):
-        raise BarError(f"{url}: unexpected answer {json.dumps(out)[:300]}")
+    return llm.ask(st, text, os.path.join(sdir(name), "logs"), label, title=name)
 
 
 def generate(name, st, steer=""):
@@ -552,7 +492,8 @@ class Player:
         self.listen, self.dry = listen, dry
         self.midi = self.monitor = self.clock = None
 
-    def play(self, data, label=""):
+    def play(self, data, label="", record=None):
+        """record: a WAV path to record into; prints the level afterwards."""
         setup, events, duration = song.build(data)
         print(f"  playing {label}({duration:.1f} s, Ctrl-C stops)", file=sys.stderr)
         if self.dry:
@@ -564,10 +505,13 @@ class Player:
             self.monitor = digitone.Monitor(self.midi.card, self.listen)
             digitone.select_pattern(self.midi, data)
             self.clock, setup = digitone.start_clock(self.midi, data, setup)
+        rec = digitone.Recorder(record, self.midi.card) if record else None
         try:
             song.play(self.midi, setup, events, duration)
         except KeyboardInterrupt:
             print("  stopped", file=sys.stderr)
+        if rec:
+            digitone.show("  " + os.path.relpath(record, ROOT), rec.stop(1.5))
 
     def close(self):
         if self.midi is None:
@@ -609,14 +553,16 @@ def cmd_new(args):
     d = sdir(args.name)
     if os.path.exists(os.path.join(d, "seq.json")):
         sys.exit(f"sequences/{args.name} already exists")
-    try:
-        head, comments = header_from(args.sounds) if args.sounds else ({"track": {}}, {})
-    except FileNotFoundError:
-        songs = ", ".join(sorted(f for f in os.listdir(os.path.join(ROOT, "songs")) if f.endswith(".toml")))
-        sys.exit(f"--sounds: no such file {args.sounds} (songs/ has {songs}). Leave --sounds out to "
-                 f"keep the sounds loaded on the Digitone.")
-    except (OSError, tomllib.TOMLDecodeError) as e:
-        sys.exit(f"--sounds {args.sounds}: {e}")
+    head, comments = {"track": {}}, {}
+    if args.kit:
+        import kit
+        try:
+            head, comments = header_from(kit.kit_path(args.kit))
+        except FileNotFoundError as e:
+            sys.exit(f"--kit: {e}. Make one with ./kit.py new, or from a song with ./kit.py from-song. "
+                     f"Leave --kit out to keep the sounds loaded on the Digitone.")
+        except (OSError, tomllib.TOMLDecodeError) as e:
+            sys.exit(f"--kit {args.kit}: {e}")
     if args.roles:
         roles = parse_roles(args.roles)
     elif head["track"]:
@@ -628,6 +574,8 @@ def cmd_new(args):
           "steps_per_beat": head.get("steps_per_beat", 4), "beats_per_bar": head.get("beats_per_bar", 4),
           "chunk": args.chunk, "bars": [], "candidate": None, "rejected": [],
           "backend": args.backend or "claude"}
+    if args.kit:
+        st["kit"] = args.kit
     for k in ("model", "url"):
         if getattr(args, k):
             st[k] = getattr(args, k)
@@ -640,7 +588,7 @@ def cmd_new(args):
     for k, r in roles.items():
         print(f"  track {k}: {r}")
     if not args.roles:
-        where = f"the comments in {args.sounds}" if head["track"] else "the defaults"
+        where = f"kit {args.kit}" if head["track"] else "the defaults"
         print(f"(roles from {where}; --roles \"1=lead,2=bass,...\" sets them)")
     print(f"next: ./barseq.py run {args.name}")
 
@@ -858,11 +806,12 @@ def main():
     s.add_argument("name")
     s.add_argument("idea", help="what the piece is: style, key, mood, what each track does")
     s.add_argument("--bars", type=int, help="how many bars to keep before `run` stops (default: until you quit)")
-    s.add_argument("--bpm", type=float, help="tempo (default: the --sounds song's, or 120)")
-    s.add_argument("--sounds", metavar="SONG.toml",
-                   help="take the tempo, effects and track sounds from this song (its notes are ignored)")
+    s.add_argument("--bpm", type=float, help="tempo (default: the kit's, or 120)")
+    s.add_argument("--kit", metavar="KIT",
+                   help="the sounds and effects, from kits/KIT/ (see kit.py) or a kit.toml path; without it "
+                        "the tracks keep the sounds loaded on the Digitone")
     s.add_argument("--roles", help='what each track plays: "1=lead,2=bass,3=pad,4=drums" (default: '
-                                   'from the --sounds song, or those four)')
+                                   'the kit\'s roles, or those four)')
     s.add_argument("--clock", action="store_true", help="send MIDI clock at the tempo (for the delay)")
     backend_args(s)
     s.set_defaults(fn=cmd_new, chunk=4)

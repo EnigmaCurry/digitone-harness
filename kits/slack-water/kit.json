@@ -1,0 +1,172 @@
+{
+ "description": "the sounds of songs/slack-water.toml",
+ "roles": {
+  "1": "Bass: a sub thud that turns into a kick; the pulse and the only bass.",
+  "2": "Mallet: dry noise ticks that become a tuned mallet; carries the main motif.",
+  "3": "Pad: two held notes and one moving voice, around D4 to A4.",
+  "4": "Lead: a far-off voice that answers with echoes, then leads."
+ },
+ "bpm": 120,
+ "fx": {
+  "delay_time": 23,
+  "delay_feedback": 30,
+  "delay_mix": 100,
+  "delay_width": 64,
+  "reverb_decay": 62,
+  "reverb_mix": 100,
+  "reverb_lowpass": 60,
+  "chorus_depth": 0,
+  "chorus_speed": 0,
+  "chorus_mix": 100,
+  "pattern_volume": 127
+ },
+ "tracks": {
+  "1": {
+   "role": "Bass: a sub thud that turns into a kick; the pulse and the only bass.",
+   "sound": {
+    "phase_reset": 1,
+    "level": 127,
+    "volume": 126,
+    "amp_attack": 0,
+    "amp_decay": 80,
+    "amp_sustain": 0,
+    "amp_release": 15,
+    "drive": 20,
+    "lfo1_dest": 42,
+    "lfo1_wave": 4,
+    "lfo1_mode": 3,
+    "lfo1_speed": 127,
+    "lfo1_mult": 4,
+    "lfo1_depth": 64,
+    "a_level": 40
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     31,
+     3,
+     92
+    ],
+    [
+     10,
+     31,
+     3,
+     79
+    ],
+    [
+     16,
+     31,
+     3,
+     95
+    ],
+    [
+     26,
+     31,
+     3,
+     81
+    ]
+   ],
+   "comment": "from songs/slack-water.toml"
+  },
+  "2": {
+   "role": "Mallet: dry noise ticks that become a tuned mallet; carries the main motif.",
+   "sound": {
+    "phase_reset": 1,
+    "algorithm": 1,
+    "level": 127,
+    "ratio_a": 7,
+    "a_level": 95,
+    "a_decay": 40,
+    "a_end": 0,
+    "ratio_b": 60,
+    "b_level": 127,
+    "feedback": 127,
+    "mix": 127,
+    "filter_base": 60,
+    "amp_attack": 0,
+    "amp_decay": 26,
+    "amp_sustain": 0,
+    "amp_release": 8,
+    "volume": 117,
+    "delay_send": 20,
+    "reverb_send": 10
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     16,
+     67,
+     2,
+     63
+    ]
+   ],
+   "comment": "from songs/slack-water.toml"
+  },
+  "3": {
+   "role": "Pad: two held notes and one moving voice, around D4 to A4.",
+   "sound": {
+    "phase_reset": 1,
+    "algorithm": 1,
+    "mix": 0,
+    "ratio_a": 3,
+    "a_level": 45,
+    "b_level": 0,
+    "filter_freq": 62,
+    "filter_reso": 10,
+    "amp_attack": 105,
+    "amp_decay": 127,
+    "amp_sustain": 127,
+    "amp_release": 50,
+    "volume": 72,
+    "chorus_send": 0,
+    "reverb_send": 30
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "C4",
+     4,
+     100
+    ]
+   ],
+   "comment": "from songs/slack-water.toml"
+  },
+  "4": {
+   "role": "Lead: a far-off voice that answers with echoes, then leads.",
+   "sound": {
+    "phase_reset": 1,
+    "algorithm": 1,
+    "mix": 0,
+    "ratio_a": 3,
+    "a_level": 30,
+    "amp_attack": 25,
+    "amp_decay": 127,
+    "amp_sustain": 127,
+    "amp_release": 40,
+    "volume": 77,
+    "reverb_send": 127,
+    "delay_send": 0
+   },
+   "transpose": 0,
+   "demo": [
+    [
+     0,
+     "C4",
+     4,
+     100
+    ]
+   ],
+   "comment": "from songs/slack-water.toml"
+  }
+ },
+ "approved": [
+  "1",
+  "2",
+  "3",
+  "4"
+ ],
+ "rejected": {},
+ "backend": "claude"
+}
